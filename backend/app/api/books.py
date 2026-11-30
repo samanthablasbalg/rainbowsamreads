@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session, selectinload
 from app.crud import book_crud, book_recommendation_crud, recommender_crud
 from app.database import get_db
 from app.dependencies import get_current_user
+from app.exceptions import InvalidOperationError
 from app.models.book import Book, BookAuthor
 from app.models.engagement import Engagement
 from app.models.enums import DatePrecision, ReadingStatus
@@ -199,6 +200,10 @@ def import_book(
 def list_books(db: Session = Depends(get_db), page: int = 1) -> CatalogPageRead:
     page_size = 10
     offset = (page - 1) * page_size
+
+    if page < 1:
+        raise InvalidOperationError("Page must be a positive integer") from None
+
     items = [
         _to_catalog_book_read(book, engagement)
         for book, engagement in book_service.list_catalog(

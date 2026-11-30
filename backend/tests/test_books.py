@@ -138,6 +138,20 @@ def test_list_books_rejects_invalid_page_param(client: TestClient) -> None:
     assert response.status_code == 422
 
 
+@pytest.mark.parametrize("page_num", [-5, 0], ids=["negative", "zero"])
+def test_list_books_rejects_invalid_page_numbers(
+    client: TestClient, page_num: int
+) -> None:
+    client.post(
+        "/api/books",
+        json={"title": "A Memory Called Empire", "author": "Arkady Martine"},
+    )
+    client.post("/api/books", json={"title": "Piranesi", "author": "Susanna Clarke"})
+
+    response = client.get(f"/api/books?page={page_num}")
+    assert response.status_code == 422
+
+
 def test_list_books_returns_open_engagement_over_more_recent_ended_engagement(
     client: TestClient, owner_db: Session
 ) -> None:
