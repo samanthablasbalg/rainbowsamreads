@@ -11,7 +11,7 @@ import type {
   BookRead,
   BookRecommendationRead,
   BookSearchResult,
-  CatalogBookRead,
+  CatalogPageRead,
   EngagementRead,
 } from '../readingTracker.schemas';
 
@@ -55,10 +55,9 @@ export const getBooksCreateBookResponseMock = (
 });
 
 export const getBooksListBooksResponseMock = (
-  overrideResponse?: CatalogBookRead[]
-): CatalogBookRead[] =>
-  overrideResponse ??
-  Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+  overrideResponse: Partial<Extract<CatalogPageRead, object>> = {}
+): CatalogPageRead => ({
+  items: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
     id: faker.string.uuid(),
     title: faker.string.alpha({ length: { min: 10, max: 20 } }),
     authors: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
@@ -107,7 +106,12 @@ export const getBooksListBooksResponseMock = (
       },
       null,
     ]),
-  }));
+  })),
+  page: faker.number.int(),
+  page_size: faker.number.int(),
+  total: faker.number.int(),
+  ...overrideResponse,
+});
 
 export const getBooksSearchBooksResponseMock = (
   overrideResponse?: BookSearchResult[]

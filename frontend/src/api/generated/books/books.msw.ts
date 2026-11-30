@@ -14,7 +14,7 @@ import type {
   BookRecommendationRead,
   BookRecommendationWrite,
   BookSearchResult,
-  CatalogBookRead,
+  CatalogPageRead,
   EngagementRead,
 } from '../readingTracker.schemas';
 
@@ -66,10 +66,8 @@ export const getBooksCreateBookMockHandler = (
 
 export const getBooksListBooksMockHandler = (
   overrideResponse?:
-    | CatalogBookRead[]
-    | ((
-        info: Parameters<HttpResponseResolver>[0]
-      ) => Promise<CatalogBookRead[]> | CatalogBookRead[]),
+    | CatalogPageRead
+    | ((info: Parameters<HttpResponseResolver>[0]) => Promise<CatalogPageRead> | CatalogPageRead),
   options?: RequestHandlerOptions
 ) => {
   return http.get(

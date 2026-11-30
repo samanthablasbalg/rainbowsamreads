@@ -22,6 +22,7 @@ from app.schemas import (
     BookSearchResult,
     CatalogBookRead,
     CatalogEngagementRead,
+    CatalogPageRead,
     EngagementRead,
 )
 from app.services import books as book_service
@@ -194,16 +195,25 @@ def import_book(
     return _to_book_read(_reload(db, book.id))
 
 
-@router.get("", response_model=list[CatalogBookRead])
-def list_books(db: Session = Depends(get_db), page: int = 1) -> list[CatalogBookRead]:
+@router.get("", response_model=CatalogPageRead)
+def list_books(db: Session = Depends(get_db), page: int = 1) -> CatalogPageRead:
     page_size = 10
     offset = (page - 1) * page_size
-    return [
+    items = [
         _to_catalog_book_read(book, engagement)
         for book, engagement in book_service.list_catalog(
             db, offset=offset, limit=page_size
         )
     ]
+    # TODO: Implement a proper count query to get the total number of results
+    total = 100
+
+    return CatalogPageRead(
+        page=page,
+        page_size=page_size,
+        total=total,
+        items=items,
+    )
 
 
 @router.get("/{book_id}", response_model=BookRead)

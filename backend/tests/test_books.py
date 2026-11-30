@@ -93,10 +93,13 @@ def test_list_books_no_page_params_returns_first_page(client: TestClient) -> Non
     response = client.get("/api/books")
     assert response.status_code == 200
     data = response.json()
-    assert len(data) == 10
-    titles = {book["title"] for book in data}
+    assert len(data["items"]) == 10
+    assert data["page"] == 1
+    assert data["page_size"] == 10
+    assert data["total"] == 100
+    titles = {book["title"] for book in data["items"]}
     assert titles == book_titles
-    assert all(book["engagement"] is None for book in data)
+    assert all(book["engagement"] is None for book in data["items"])
 
 
 def test_list_books_with_page_param_returns_correct_page(client: TestClient) -> None:
@@ -110,15 +113,18 @@ def test_list_books_with_page_param_returns_correct_page(client: TestClient) -> 
     response = client.get("/api/books?page=4")
     assert response.status_code == 200
     data = response.json()
-    assert len(data) == 10
-    titles = {book["title"] for book in data}
+    assert data["page"] == 4
+    assert data["page_size"] == 10
+    assert data["total"] == 100
+    assert len(data["items"]) == 10
+    titles = {book["title"] for book in data["items"]}
     assert titles == page_4_book_titles
 
 
 def test_list_books_empty(client: TestClient) -> None:
     response = client.get("/api/books")
     assert response.status_code == 200
-    assert response.json() == []
+    assert response.json() == {"items": [], "page": 1, "page_size": 10, "total": 100}
 
 
 def test_list_books_rejects_invalid_page_param(client: TestClient) -> None:
@@ -146,7 +152,7 @@ def test_list_books_returns_open_engagement_over_more_recent_ended_engagement(
     response = client.get("/api/books")
 
     assert response.status_code == 200
-    [catalog_book] = response.json()
+    [catalog_book] = response.json()["items"]
     assert catalog_book["engagement"] == {
         "id": open_engagement["id"],
         "status": "tbr",
@@ -172,7 +178,7 @@ def test_list_books_returns_most_recently_updated_ended_engagement(
     response = client.get("/api/books")
 
     assert response.status_code == 200
-    [catalog_book] = response.json()
+    [catalog_book] = response.json()["items"]
     assert catalog_book["engagement"]["id"] == newer["id"]
 
 
@@ -195,7 +201,7 @@ def test_list_books_excludes_another_users_engagement(
     response = client.get("/api/books")
 
     assert response.status_code == 200
-    [catalog_book] = response.json()
+    [catalog_book] = response.json()["items"]
     assert catalog_book["engagement"] is None
 
 

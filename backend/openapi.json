@@ -201,11 +201,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/CatalogBookRead"
-                  },
-                  "title": "Response Books-List Books"
+                  "$ref": "#/components/schemas/CatalogPageRead"
                 }
               }
             }
@@ -2001,6 +1997,37 @@
           "cover_url"
         ],
         "title": "CatalogEngagementRead"
+      },
+      "CatalogPageRead": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CatalogBookRead"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "page_size": {
+            "type": "integer",
+            "title": "Page Size"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "page",
+          "page_size",
+          "total"
+        ],
+        "title": "CatalogPageRead"
       },
       "CurrentUser": {
         "properties": {

@@ -75,6 +75,15 @@ class CatalogBookRead(BookRead):
     engagement: CatalogEngagementRead | None
 
 
+class CatalogPageRead(BaseModel):
+    items: list[CatalogBookRead]
+    page: int
+    page_size: int
+    total: int
+
+    model_config = ConfigDict(from_attributes=True)
+
+
 class BookRecommendationRead(BaseModel):
     recommender: RecommenderRead
     note: str | None = None

@@ -128,6 +128,13 @@ export interface CatalogBookRead {
   engagement: CatalogEngagementRead | null;
 }
 
+export interface CatalogPageRead {
+  items: CatalogBookRead[];
+  page: number;
+  page_size: number;
+  total: number;
+}
+
 /**
  * The session's view of the signed-in user.
  *
