@@ -195,10 +195,14 @@ def import_book(
 
 
 @router.get("", response_model=list[CatalogBookRead])
-def list_books(db: Session = Depends(get_db)) -> list[CatalogBookRead]:
+def list_books(db: Session = Depends(get_db), page: int = 1) -> list[CatalogBookRead]:
+    page_size = 10
+    offset = (page - 1) * page_size
     return [
         _to_catalog_book_read(book, engagement)
-        for book, engagement in book_service.list_catalog(db)
+        for book, engagement in book_service.list_catalog(
+            db, offset=offset, limit=page_size
+        )
     ]
 
 

@@ -30,7 +30,9 @@ from app.models.enums import (
 from app.services.google_books import get_volume
 
 
-def list_catalog(db: Session) -> list[tuple[Book, Engagement | None]]:
+def list_catalog(
+    db: Session, offset: int, limit: int
+) -> list[tuple[Book, Engagement | None]]:
     selected_engagements = (
         select(Engagement)
         .where(
@@ -48,6 +50,9 @@ def list_catalog(db: Session) -> list[tuple[Book, Engagement | None]]:
     selected_engagement = aliased(Engagement, selected_engagements)
     rows = db.execute(
         select(Book, selected_engagement)
+        .limit(limit)
+        .offset(offset)
+        .order_by(Book.title)
         .outerjoin(selected_engagement, selected_engagement.book_id == Book.id)
         .options(
             selectinload(Book.book_authors).selectinload(BookAuthor.author),

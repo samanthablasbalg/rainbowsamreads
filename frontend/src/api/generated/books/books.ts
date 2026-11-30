@@ -34,6 +34,7 @@ import type {
   BookRecommendationRead,
   BookRecommendationWrite,
   BookSearchResult,
+  BooksListBooksParams,
   BooksSearchBooksParams,
   CatalogBookRead,
   EngagementRead,
@@ -59,207 +60,6 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
-
-/**
- * @summary List Books
- */
-export const booksListBooks = (
-  options?: SecondParameter<typeof customInstance>,
-  signal?: AbortSignal
-) => {
-  return customInstance<CatalogBookRead[]>({ url: `/api/books`, method: 'GET', signal }, options);
-};
-
-export const getBooksListBooksQueryKey = () => {
-  return [`/api/books`] as const;
-};
-
-export const getBooksListBooksQueryOptions = <
-  TData = Awaited<ReturnType<typeof booksListBooks>>,
-  TError = ErrorType<unknown>,
->(options?: {
-  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof booksListBooks>>, TError, TData>>;
-  request?: SecondParameter<typeof customInstance>;
-}) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
-
-  const queryKey = queryOptions?.queryKey ?? getBooksListBooksQueryKey();
-
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof booksListBooks>>> = ({ signal }) =>
-    booksListBooks(requestOptions, signal);
-
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof booksListBooks>>,
-    TError,
-    TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
-};
-
-export type BooksListBooksQueryResult = NonNullable<Awaited<ReturnType<typeof booksListBooks>>>;
-export type BooksListBooksQueryError = ErrorType<unknown>;
-
-/** @summary List Books */
-export function useBooksListBooks<
-  TData = Awaited<ReturnType<typeof booksListBooks>>,
-  TError = ErrorType<unknown>,
->(
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof booksListBooks>>, TError, TData>> &
-      Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof booksListBooks>>,
-          TError,
-          Awaited<ReturnType<typeof booksListBooks>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof customInstance>;
-  },
-  queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary List Books */
-export function useBooksListBooks<
-  TData = Awaited<ReturnType<typeof booksListBooks>>,
-  TError = ErrorType<unknown>,
->(
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof booksListBooks>>, TError, TData>> &
-      Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof booksListBooks>>,
-          TError,
-          Awaited<ReturnType<typeof booksListBooks>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof customInstance>;
-  },
-  queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary List Books */
-export function useBooksListBooks<
-  TData = Awaited<ReturnType<typeof booksListBooks>>,
-  TError = ErrorType<unknown>,
->(
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof booksListBooks>>, TError, TData>>;
-    request?: SecondParameter<typeof customInstance>;
-  },
-  queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary List Books */
-export function useBooksListBooks<
-  TData = Awaited<ReturnType<typeof booksListBooks>>,
-  TError = ErrorType<unknown>,
->(
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof booksListBooks>>, TError, TData>>;
-    request?: SecondParameter<typeof customInstance>;
-  },
-  queryClient?: QueryClient
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getBooksListBooksQueryOptions(options);
-
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-export const getBooksListBooksSuspenseQueryOptions = <
-  TData = Awaited<ReturnType<typeof booksListBooks>>,
-  TError = ErrorType<unknown>,
->(options?: {
-  query?: Partial<
-    UseSuspenseQueryOptions<Awaited<ReturnType<typeof booksListBooks>>, TError, TData>
-  >;
-  request?: SecondParameter<typeof customInstance>;
-}) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
-
-  const queryKey = queryOptions?.queryKey ?? getBooksListBooksQueryKey();
-
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof booksListBooks>>> = ({ signal }) =>
-    booksListBooks(requestOptions, signal);
-
-  return queryOptionsBuilder({
-    queryKey,
-    ...queryOptions,
-    queryFn: queryOptions?.queryFn ?? queryFn,
-  }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof booksListBooks>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  } & {
-    throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
-  };
-};
-
-export type BooksListBooksSuspenseQueryResult = NonNullable<
-  Awaited<ReturnType<typeof booksListBooks>>
->;
-export type BooksListBooksSuspenseQueryError = ErrorType<unknown>;
-
-/** @summary List Books */
-export function useBooksListBooksSuspense<
-  TData = Awaited<ReturnType<typeof booksListBooks>>,
-  TError = ErrorType<unknown>,
->(
-  options: {
-    query: Partial<
-      UseSuspenseQueryOptions<Awaited<ReturnType<typeof booksListBooks>>, TError, TData>
-    >;
-    request?: SecondParameter<typeof customInstance>;
-  },
-  queryClient?: QueryClient
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary List Books */
-export function useBooksListBooksSuspense<
-  TData = Awaited<ReturnType<typeof booksListBooks>>,
-  TError = ErrorType<unknown>,
->(
-  options?: {
-    query?: Partial<
-      UseSuspenseQueryOptions<Awaited<ReturnType<typeof booksListBooks>>, TError, TData>
-    >;
-    request?: SecondParameter<typeof customInstance>;
-  },
-  queryClient?: QueryClient
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary List Books */
-export function useBooksListBooksSuspense<
-  TData = Awaited<ReturnType<typeof booksListBooks>>,
-  TError = ErrorType<unknown>,
->(
-  options?: {
-    query?: Partial<
-      UseSuspenseQueryOptions<Awaited<ReturnType<typeof booksListBooks>>, TError, TData>
-    >;
-    request?: SecondParameter<typeof customInstance>;
-  },
-  queryClient?: QueryClient
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/** @summary List Books */
-export function useBooksListBooksSuspense<
-  TData = Awaited<ReturnType<typeof booksListBooks>>,
-  TError = ErrorType<unknown>,
->(
-  options?: {
-    query?: Partial<
-      UseSuspenseQueryOptions<Awaited<ReturnType<typeof booksListBooks>>, TError, TData>
-    >;
-    request?: SecondParameter<typeof customInstance>;
-  },
-  queryClient?: QueryClient
-): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getBooksListBooksSuspenseQueryOptions(options);
-
-  const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
-    TData,
-    TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
 
 /**
  * @summary Create Book
@@ -346,6 +146,225 @@ export const useBooksCreateBook = <TError = ErrorType<HTTPValidationError>, TCon
 > => {
   return useMutation(getBooksCreateBookMutationOptions(options), queryClient);
 };
+/**
+ * @summary List Books
+ */
+export const booksListBooks = (
+  params?: BooksListBooksParams,
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal
+) => {
+  return customInstance<CatalogBookRead[]>(
+    { url: `/api/books`, method: 'GET', params, signal },
+    options
+  );
+};
+
+export const getBooksListBooksQueryKey = (params?: BooksListBooksParams) => {
+  return [`/api/books`, ...(params ? [params] : [])] as const;
+};
+
+export const getBooksListBooksQueryOptions = <
+  TData = Awaited<ReturnType<typeof booksListBooks>>,
+  TError = ErrorType<HTTPValidationError>,
+>(
+  params?: BooksListBooksParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof booksListBooks>>, TError, TData>>;
+    request?: SecondParameter<typeof customInstance>;
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getBooksListBooksQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof booksListBooks>>> = ({ signal }) =>
+    booksListBooks(params, requestOptions, signal);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof booksListBooks>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type BooksListBooksQueryResult = NonNullable<Awaited<ReturnType<typeof booksListBooks>>>;
+export type BooksListBooksQueryError = ErrorType<HTTPValidationError>;
+
+/** @summary List Books */
+export function useBooksListBooks<
+  TData = Awaited<ReturnType<typeof booksListBooks>>,
+  TError = ErrorType<HTTPValidationError>,
+>(
+  params: undefined | BooksListBooksParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof booksListBooks>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof booksListBooks>>,
+          TError,
+          Awaited<ReturnType<typeof booksListBooks>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customInstance>;
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary List Books */
+export function useBooksListBooks<
+  TData = Awaited<ReturnType<typeof booksListBooks>>,
+  TError = ErrorType<HTTPValidationError>,
+>(
+  params?: BooksListBooksParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof booksListBooks>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof booksListBooks>>,
+          TError,
+          Awaited<ReturnType<typeof booksListBooks>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customInstance>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary List Books */
+export function useBooksListBooks<
+  TData = Awaited<ReturnType<typeof booksListBooks>>,
+  TError = ErrorType<HTTPValidationError>,
+>(
+  params?: BooksListBooksParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof booksListBooks>>, TError, TData>>;
+    request?: SecondParameter<typeof customInstance>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary List Books */
+export function useBooksListBooks<
+  TData = Awaited<ReturnType<typeof booksListBooks>>,
+  TError = ErrorType<HTTPValidationError>,
+>(
+  params?: BooksListBooksParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof booksListBooks>>, TError, TData>>;
+    request?: SecondParameter<typeof customInstance>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getBooksListBooksQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getBooksListBooksSuspenseQueryOptions = <
+  TData = Awaited<ReturnType<typeof booksListBooks>>,
+  TError = ErrorType<HTTPValidationError>,
+>(
+  params?: BooksListBooksParams,
+  options?: {
+    query?: Partial<
+      UseSuspenseQueryOptions<Awaited<ReturnType<typeof booksListBooks>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customInstance>;
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getBooksListBooksQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof booksListBooks>>> = ({ signal }) =>
+    booksListBooks(params, requestOptions, signal);
+
+  return queryOptionsBuilder({
+    queryKey,
+    ...queryOptions,
+    queryFn: queryOptions?.queryFn ?? queryFn,
+  }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof booksListBooks>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  } & {
+    throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
+  };
+};
+
+export type BooksListBooksSuspenseQueryResult = NonNullable<
+  Awaited<ReturnType<typeof booksListBooks>>
+>;
+export type BooksListBooksSuspenseQueryError = ErrorType<HTTPValidationError>;
+
+/** @summary List Books */
+export function useBooksListBooksSuspense<
+  TData = Awaited<ReturnType<typeof booksListBooks>>,
+  TError = ErrorType<HTTPValidationError>,
+>(
+  params: undefined | BooksListBooksParams,
+  options: {
+    query: Partial<
+      UseSuspenseQueryOptions<Awaited<ReturnType<typeof booksListBooks>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customInstance>;
+  },
+  queryClient?: QueryClient
+): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary List Books */
+export function useBooksListBooksSuspense<
+  TData = Awaited<ReturnType<typeof booksListBooks>>,
+  TError = ErrorType<HTTPValidationError>,
+>(
+  params?: BooksListBooksParams,
+  options?: {
+    query?: Partial<
+      UseSuspenseQueryOptions<Awaited<ReturnType<typeof booksListBooks>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customInstance>;
+  },
+  queryClient?: QueryClient
+): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary List Books */
+export function useBooksListBooksSuspense<
+  TData = Awaited<ReturnType<typeof booksListBooks>>,
+  TError = ErrorType<HTTPValidationError>,
+>(
+  params?: BooksListBooksParams,
+  options?: {
+    query?: Partial<
+      UseSuspenseQueryOptions<Awaited<ReturnType<typeof booksListBooks>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customInstance>;
+  },
+  queryClient?: QueryClient
+): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary List Books */
+export function useBooksListBooksSuspense<
+  TData = Awaited<ReturnType<typeof booksListBooks>>,
+  TError = ErrorType<HTTPValidationError>,
+>(
+  params?: BooksListBooksParams,
+  options?: {
+    query?: Partial<
+      UseSuspenseQueryOptions<Awaited<ReturnType<typeof booksListBooks>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customInstance>;
+  },
+  queryClient?: QueryClient
+): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getBooksListBooksSuspenseQueryOptions(params, options);
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
 /**
  * @summary Search Books
  */

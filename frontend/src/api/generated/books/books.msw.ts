@@ -30,8 +30,8 @@ import {
 } from './books.faker';
 
 export {
-  getBooksListBooksResponseMock,
   getBooksCreateBookResponseMock,
+  getBooksListBooksResponseMock,
   getBooksSearchBooksResponseMock,
   getBooksImportBookResponseMock,
   getBooksGetBookResponseMock,
@@ -39,30 +39,6 @@ export {
   getBooksAddRecommenderResponseMock,
   getBooksListBookRecommendationsResponseMock,
 } from './books.faker';
-
-export const getBooksListBooksMockHandler = (
-  overrideResponse?:
-    | CatalogBookRead[]
-    | ((
-        info: Parameters<HttpResponseResolver>[0]
-      ) => Promise<CatalogBookRead[]> | CatalogBookRead[]),
-  options?: RequestHandlerOptions
-) => {
-  return http.get(
-    '*/api/books',
-    async (info: Parameters<HttpResponseResolver>[0]) => {
-      return HttpResponse.json(
-        overrideResponse !== undefined
-          ? typeof overrideResponse === 'function'
-            ? await overrideResponse(info)
-            : overrideResponse
-          : getBooksListBooksResponseMock(),
-        { status: 200 }
-      );
-    },
-    options
-  );
-};
 
 export const getBooksCreateBookMockHandler = (
   overrideResponse?:
@@ -82,6 +58,30 @@ export const getBooksCreateBookMockHandler = (
             : overrideResponse
           : getBooksCreateBookResponseMock(),
         { status: 201 }
+      );
+    },
+    options
+  );
+};
+
+export const getBooksListBooksMockHandler = (
+  overrideResponse?:
+    | CatalogBookRead[]
+    | ((
+        info: Parameters<HttpResponseResolver>[0]
+      ) => Promise<CatalogBookRead[]> | CatalogBookRead[]),
+  options?: RequestHandlerOptions
+) => {
+  return http.get(
+    '*/api/books',
+    async (info: Parameters<HttpResponseResolver>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getBooksListBooksResponseMock(),
+        { status: 200 }
       );
     },
     options
@@ -276,8 +276,8 @@ export const getBooksDeleteRecommendationMockHandler = (
   );
 };
 export const getBooksMock = () => [
-  getBooksListBooksMockHandler(),
   getBooksCreateBookMockHandler(),
+  getBooksListBooksMockHandler(),
   getBooksSearchBooksMockHandler(),
   getBooksImportBookMockHandler(),
   getBooksGetBookMockHandler(),

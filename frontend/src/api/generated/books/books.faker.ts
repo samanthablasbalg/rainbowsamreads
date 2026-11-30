@@ -15,6 +15,45 @@ import type {
   EngagementRead,
 } from '../readingTracker.schemas';
 
+export const getBooksCreateBookResponseMock = (
+  overrideResponse: Partial<Extract<BookRead, object>> = {}
+): BookRead => ({
+  id: faker.string.uuid(),
+  title: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  authors: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({ id: faker.string.uuid(), name: faker.string.alpha({ length: { min: 10, max: 20 } }) })
+  ),
+  google_books_id: faker.helpers.arrayElement([
+    faker.string.alpha({ length: { min: 10, max: 20 } }),
+    null,
+  ]),
+  default_cover_url: faker.helpers.arrayElement([
+    faker.string.alpha({ length: { min: 10, max: 20 } }),
+    null,
+  ]),
+  default_page_count: faker.helpers.arrayElement([faker.number.int(), null]),
+  default_audio_minutes: faker.helpers.arrayElement([faker.number.int(), null]),
+  original_language: faker.helpers.arrayElement([
+    faker.string.alpha({ length: { min: 10, max: 20 } }),
+    null,
+  ]),
+  description: faker.helpers.arrayElement([
+    faker.string.alpha({ length: { min: 10, max: 20 } }),
+    null,
+  ]),
+  genres: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+    faker.string.alpha({ length: { min: 10, max: 20 } })
+  ),
+  publication_date: faker.helpers.arrayElement([
+    faker.date.past().toISOString().slice(0, 10),
+    null,
+  ]),
+  publication_date_precision: faker.helpers.arrayElement(Object.values(DatePrecision)),
+  created_at: faker.date.past().toISOString().slice(0, 19) + 'Z',
+  updated_at: faker.date.past().toISOString().slice(0, 19) + 'Z',
+  ...overrideResponse,
+});
+
 export const getBooksListBooksResponseMock = (
   overrideResponse?: CatalogBookRead[]
 ): CatalogBookRead[] =>
@@ -69,45 +108,6 @@ export const getBooksListBooksResponseMock = (
       null,
     ]),
   }));
-
-export const getBooksCreateBookResponseMock = (
-  overrideResponse: Partial<Extract<BookRead, object>> = {}
-): BookRead => ({
-  id: faker.string.uuid(),
-  title: faker.string.alpha({ length: { min: 10, max: 20 } }),
-  authors: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
-    () => ({ id: faker.string.uuid(), name: faker.string.alpha({ length: { min: 10, max: 20 } }) })
-  ),
-  google_books_id: faker.helpers.arrayElement([
-    faker.string.alpha({ length: { min: 10, max: 20 } }),
-    null,
-  ]),
-  default_cover_url: faker.helpers.arrayElement([
-    faker.string.alpha({ length: { min: 10, max: 20 } }),
-    null,
-  ]),
-  default_page_count: faker.helpers.arrayElement([faker.number.int(), null]),
-  default_audio_minutes: faker.helpers.arrayElement([faker.number.int(), null]),
-  original_language: faker.helpers.arrayElement([
-    faker.string.alpha({ length: { min: 10, max: 20 } }),
-    null,
-  ]),
-  description: faker.helpers.arrayElement([
-    faker.string.alpha({ length: { min: 10, max: 20 } }),
-    null,
-  ]),
-  genres: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
-    faker.string.alpha({ length: { min: 10, max: 20 } })
-  ),
-  publication_date: faker.helpers.arrayElement([
-    faker.date.past().toISOString().slice(0, 10),
-    null,
-  ]),
-  publication_date_precision: faker.helpers.arrayElement(Object.values(DatePrecision)),
-  created_at: faker.date.past().toISOString().slice(0, 19) + 'Z',
-  updated_at: faker.date.past().toISOString().slice(0, 19) + 'Z',
-  ...overrideResponse,
-});
 
 export const getBooksSearchBooksResponseMock = (
   overrideResponse?: BookSearchResult[]
@@ -292,7 +292,7 @@ export const getBooksListBookEngagementsResponseMock = (
     review: faker.helpers.arrayElement([
       {
         rating: faker.helpers.arrayElement([
-          faker.string.alpha({ length: { min: 10, max: 20 } }),
+          faker.helpers.fromRegExp('^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$'),
           null,
         ]),
         body: faker.helpers.arrayElement([

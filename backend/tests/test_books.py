@@ -82,26 +82,54 @@ def test_create_book_reuses_existing_author(client: TestClient) -> None:
     assert first_author["id"] == second_author["id"]
 
 
-def test_list_books_returns_all(client: TestClient) -> None:
-    client.post(
-        "/api/books",
-        json={"title": "A Memory Called Empire", "author": "Arkady Martine"},
-    )
-    client.post("/api/books", json={"title": "Piranesi", "author": "Susanna Clarke"})
+def test_list_books_no_page_params_returns_first_page(client: TestClient) -> None:
+    for x in range(10, 25):
+        client.post(
+            "/api/books",
+            json={"title": f"Book {x}", "author": f"Author {x}"},
+        )
+    book_titles = {f"Book {x}" for x in range(10, 20)}
 
     response = client.get("/api/books")
     assert response.status_code == 200
     data = response.json()
-    assert len(data) == 2
+    assert len(data) == 10
     titles = {book["title"] for book in data}
-    assert titles == {"A Memory Called Empire", "Piranesi"}
+    assert titles == book_titles
     assert all(book["engagement"] is None for book in data)
+
+
+def test_list_books_with_page_param_returns_correct_page(client: TestClient) -> None:
+    for x in range(10, 55):
+        client.post(
+            "/api/books",
+            json={"title": f"Book {x}", "author": f"Author {x}"},
+        )
+    page_4_book_titles = {f"Book {x}" for x in range(40, 50)}
+
+    response = client.get("/api/books?page=4")
+    assert response.status_code == 200
+    data = response.json()
+    assert len(data) == 10
+    titles = {book["title"] for book in data}
+    assert titles == page_4_book_titles
 
 
 def test_list_books_empty(client: TestClient) -> None:
     response = client.get("/api/books")
     assert response.status_code == 200
     assert response.json() == []
+
+
+def test_list_books_rejects_invalid_page_param(client: TestClient) -> None:
+    client.post(
+        "/api/books",
+        json={"title": "A Memory Called Empire", "author": "Arkady Martine"},
+    )
+    client.post("/api/books", json={"title": "Piranesi", "author": "Susanna Clarke"})
+
+    response = client.get("/api/books?page=invalid")
+    assert response.status_code == 422
 
 
 def test_list_books_returns_open_engagement_over_more_recent_ended_engagement(

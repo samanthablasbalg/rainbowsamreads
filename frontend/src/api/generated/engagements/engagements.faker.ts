@@ -88,7 +88,7 @@ export const getEngagementsWriteEngagementResponseMock = (
       review: faker.helpers.arrayElement([
         {
           rating: faker.helpers.arrayElement([
-            faker.string.alpha({ length: { min: 10, max: 20 } }),
+            faker.helpers.fromRegExp('^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$'),
             null,
           ]),
           body: faker.helpers.arrayElement([
@@ -172,7 +172,7 @@ export const getEngagementsWriteEngagementResponseMock = (
       review: faker.helpers.arrayElement([
         {
           rating: faker.helpers.arrayElement([
-            faker.string.alpha({ length: { min: 10, max: 20 } }),
+            faker.helpers.fromRegExp('^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$'),
             null,
           ]),
           body: faker.helpers.arrayElement([
@@ -256,7 +256,7 @@ export const getEngagementsListEngagementsResponseMock = (
     review: faker.helpers.arrayElement([
       {
         rating: faker.helpers.arrayElement([
-          faker.string.alpha({ length: { min: 10, max: 20 } }),
+          faker.helpers.fromRegExp('^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$'),
           null,
         ]),
         body: faker.helpers.arrayElement([
@@ -336,7 +336,7 @@ export const getEngagementsUpdateEngagementDatesResponseMock = (
   review: faker.helpers.arrayElement([
     {
       rating: faker.helpers.arrayElement([
-        faker.string.alpha({ length: { min: 10, max: 20 } }),
+        faker.helpers.fromRegExp('^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$'),
         null,
       ]),
       body: faker.helpers.arrayElement([
@@ -417,7 +417,7 @@ export const getEngagementsGetEngagementResponseMock = (
   review: faker.helpers.arrayElement([
     {
       rating: faker.helpers.arrayElement([
-        faker.string.alpha({ length: { min: 10, max: 20 } }),
+        faker.helpers.fromRegExp('^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$'),
         null,
       ]),
       body: faker.helpers.arrayElement([
@@ -654,7 +654,7 @@ export const getEngagementsUpsertReviewResponseMock = (
   review: faker.helpers.arrayElement([
     {
       rating: faker.helpers.arrayElement([
-        faker.string.alpha({ length: { min: 10, max: 20 } }),
+        faker.helpers.fromRegExp('^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$'),
         null,
       ]),
       body: faker.helpers.arrayElement([
