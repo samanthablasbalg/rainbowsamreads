@@ -3,7 +3,7 @@ from __future__ import annotations
 import datetime
 import uuid
 
-from sqlalchemy import case, or_, select
+from sqlalchemy import case, or_, select, true
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, aliased, selectinload
 
@@ -40,27 +40,27 @@ def list_catalog(
         .offset(offset)
         .cte("page_books")
     )
-    selected_engagements = (
+    representative = (
         select(Engagement)
         .where(
+            Engagement.book_id == Book.id,
             Engagement.status.in_(OPEN_STATUSES | ENDED_STATUSES),
-            Engagement.book_id.in_(select(page_books.c.id)),
         )
-        .distinct(Engagement.book_id)
         .order_by(
-            Engagement.book_id,
             case((Engagement.status.in_(OPEN_STATUSES), 0), else_=1),
             Engagement.updated_at.desc(),
             Engagement.id,
         )
-        .subquery()
+        .limit(1)
+        .correlate(Book)
+        .lateral("representative_engagement")
     )
-    selected_engagement = aliased(Engagement, selected_engagements)
+    selected_engagement = aliased(Engagement, representative)
     rows = db.execute(
         select(Book, selected_engagement)
         .join(page_books, page_books.c.id == Book.id)
         .order_by(Book.title, Book.id)
-        .outerjoin(selected_engagement, selected_engagement.book_id == Book.id)
+        .outerjoin(selected_engagement, true())
         .options(
             selectinload(Book.book_authors).selectinload(BookAuthor.author),
             selectinload(Book.editions),

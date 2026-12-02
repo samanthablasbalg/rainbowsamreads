@@ -38,6 +38,7 @@ class Engagement(TimestampMixin, Base):
             unique=True,
             postgresql_where=text("status IN ('tbr', 'reading', 'paused')"),
         ),
+        Index("ix_engagements_user_book", "user_id", "book_id"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)

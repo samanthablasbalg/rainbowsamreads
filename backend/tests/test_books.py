@@ -13,7 +13,13 @@ from app.models.engagement import Engagement
 from app.models.enums import ReadingStatus
 from app.models.user import User
 from tests.conftest import app_engine
-from tests.helpers import _create_book, _create_engagement, _fake_volume, _patch_google
+from tests.helpers import (
+    _create_bare_book,
+    _create_book,
+    _create_engagement,
+    _fake_volume,
+    _patch_google,
+)
 
 
 @pytest.mark.parametrize(
@@ -245,6 +251,57 @@ def test_list_books_excludes_another_users_engagement(
     assert response.status_code == 200
     [catalog_book] = response.json()["items"]
     assert catalog_book["engagement"] is None
+
+
+def test_list_books_loads_related_data_only_for_page_books(client: TestClient) -> None:
+    for number in range(1, 10):
+        _create_bare_book(client, title=f"Book {number:02}", author=f"Author {number}")
+    off_page_book = _create_book(client, title="Book 10", author="Off-page author")
+    _create_engagement(client, off_page_book["id"], status="finished")
+    page_book = _create_book(client, title="Book 11", author="Page author")
+    _create_engagement(client, page_book["id"], status="finished")
+    representative = _create_engagement(client, page_book["id"], status="tbr")
+
+    related_queries = {
+        "book authors": "FROM book_authors ",
+        "book editions": "WHERE editions.book_id ",
+        "engagement editions": "JOIN engagement_editions ",
+    }
+    loaded_ids: dict[str, list[set[uuid.UUID]]] = {}
+
+    def capture_relationship_query(
+        _connection: object,
+        _cursor: object,
+        statement: str,
+        parameters: dict[str, object],
+        _context: object,
+        _executemany: bool,
+    ) -> None:
+        sql = " ".join(statement.split())
+        for relationship, fragment in related_queries.items():
+            if fragment in sql:
+                ids = {
+                    value
+                    for value in parameters.values()
+                    if isinstance(value, uuid.UUID)
+                }
+                loaded_ids.setdefault(relationship, []).append(ids)
+
+    event.listen(app_engine, "before_cursor_execute", capture_relationship_query)
+    try:
+        response = client.get("/api/books", params={"page": 2})
+    finally:
+        event.remove(app_engine, "before_cursor_execute", capture_relationship_query)
+
+    assert response.status_code == 200
+    [item] = response.json()["items"]
+    assert item["id"] == page_book["id"]
+    assert item["engagement"]["id"] == representative["id"]
+    assert loaded_ids == {
+        "book authors": [{uuid.UUID(page_book["id"])}],
+        "book editions": [{uuid.UUID(page_book["id"])}],
+        "engagement editions": [{uuid.UUID(representative["id"])}],
+    }
 
 
 def test_list_books_query_count_is_constant_as_catalog_grows(
