@@ -33,10 +33,18 @@ from app.services.google_books import get_volume
 def list_catalog(
     db: Session, offset: int, limit: int
 ) -> list[tuple[Book, Engagement | None]]:
+    page_books = (
+        select(Book.id)
+        .order_by(Book.title, Book.id)
+        .limit(limit)
+        .offset(offset)
+        .cte("page_books")
+    )
     selected_engagements = (
         select(Engagement)
         .where(
             Engagement.status.in_(OPEN_STATUSES | ENDED_STATUSES),
+            Engagement.book_id.in_(select(page_books.c.id)),
         )
         .distinct(Engagement.book_id)
         .order_by(
@@ -50,8 +58,7 @@ def list_catalog(
     selected_engagement = aliased(Engagement, selected_engagements)
     rows = db.execute(
         select(Book, selected_engagement)
-        .limit(limit)
-        .offset(offset)
+        .join(page_books, page_books.c.id == Book.id)
         .order_by(Book.title, Book.id)
         .outerjoin(selected_engagement, selected_engagement.book_id == Book.id)
         .options(
