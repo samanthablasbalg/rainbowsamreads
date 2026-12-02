@@ -121,6 +121,34 @@ def test_list_books_with_page_param_returns_correct_page(client: TestClient) -> 
     assert titles == page_4_book_titles
 
 
+def test_list_books_with_duplicate_titles_returns_each_book_once(
+    client: TestClient,
+) -> None:
+    for x in range(10, 55):
+        client.post(
+            "/api/books",
+            json={"title": f"Book {x}", "author": f"Author {x}"},
+        )
+    client.post(
+        "/api/books",
+        json={"title": "Book 39", "author": "Another Author"},
+    )
+
+    response = client.get("/api/books?page=3")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["items"][9]["title"] == "Book 39"
+    page_3_id = data["items"][9]["id"]
+
+    response = client.get("/api/books?page=4")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["items"][0]["title"] == "Book 39"
+    page_4_id = data["items"][0]["id"]
+
+    assert page_3_id < page_4_id
+
+
 def test_list_books_empty(client: TestClient) -> None:
     response = client.get("/api/books")
     assert response.status_code == 200

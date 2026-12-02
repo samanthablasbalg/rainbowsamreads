@@ -52,7 +52,7 @@ def list_catalog(
         select(Book, selected_engagement)
         .limit(limit)
         .offset(offset)
-        .order_by(Book.title)
+        .order_by(Book.title, Book.id)
         .outerjoin(selected_engagement, selected_engagement.book_id == Book.id)
         .options(
             selectinload(Book.book_authors).selectinload(BookAuthor.author),
