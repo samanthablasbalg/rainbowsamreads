@@ -210,8 +210,7 @@ def list_books(db: Session = Depends(get_db), page: int = 1) -> CatalogPageRead:
             db, offset=offset, limit=page_size
         )
     ]
-    # TODO: Implement a proper count query to get the total number of results
-    total = 100
+    total = book_crud.count(db)
 
     return CatalogPageRead(
         page=page,

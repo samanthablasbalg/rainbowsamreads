@@ -102,7 +102,7 @@ def test_list_books_no_page_params_returns_first_page(client: TestClient) -> Non
     assert len(data["items"]) == 10
     assert data["page"] == 1
     assert data["page_size"] == 10
-    assert data["total"] == 100
+    assert data["total"] == 15
     titles = {book["title"] for book in data["items"]}
     assert titles == book_titles
     assert all(book["engagement"] is None for book in data["items"])
@@ -121,7 +121,7 @@ def test_list_books_with_page_param_returns_correct_page(client: TestClient) -> 
     data = response.json()
     assert data["page"] == 4
     assert data["page_size"] == 10
-    assert data["total"] == 100
+    assert data["total"] == 45
     assert len(data["items"]) == 10
     titles = {book["title"] for book in data["items"]}
     assert titles == page_4_book_titles
@@ -158,7 +158,7 @@ def test_list_books_with_duplicate_titles_returns_each_book_once(
 def test_list_books_empty(client: TestClient) -> None:
     response = client.get("/api/books")
     assert response.status_code == 200
-    assert response.json() == {"items": [], "page": 1, "page_size": 10, "total": 100}
+    assert response.json() == {"items": [], "page": 1, "page_size": 10, "total": 0}
 
 
 def test_list_books_rejects_invalid_page_param(client: TestClient) -> None:
