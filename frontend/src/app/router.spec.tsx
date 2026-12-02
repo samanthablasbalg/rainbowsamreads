@@ -18,7 +18,12 @@ import { destinations } from '@/config/destinations';
 import { expectConsoleError } from '@/test/setup';
 import { server } from '@/test/msw-server';
 import { renderRoute, screen, waitFor } from '@/test/render';
-import { buildBook, buildCatalogBook, buildEngagement } from '@/test/data-generators';
+import {
+  buildBook,
+  buildCatalogBook,
+  buildCatalogPage,
+  buildEngagement,
+} from '@/test/data-generators';
 import { ReadingStatus } from '@/api/generated/readingTracker.schemas';
 
 describe('the route tree', () => {
@@ -29,7 +34,7 @@ describe('the route tree', () => {
       getBooksListBooksMockHandler(async () => {
         catalogRequested();
         await delay('infinite');
-        return [];
+        return buildCatalogPage();
       })
     );
 
@@ -56,7 +61,7 @@ describe('the route tree', () => {
   it('/library/catalog renders its book list under the library nav', async () => {
     server.use(
       getAuthMeMockHandler(),
-      getBooksListBooksMockHandler([buildCatalogBook({ title: 'Dune' })])
+      getBooksListBooksMockHandler(buildCatalogPage([buildCatalogBook({ title: 'Dune' })]))
     );
 
     renderRoute('/library/catalog');
@@ -155,7 +160,9 @@ describe('the route tree', () => {
       getEngagementsListEngagementsMockHandler(),
       http.get('*/api/books', () => {
         attempts += 1;
-        return attempts === 1 ? new HttpResponse(null, { status: 500 }) : HttpResponse.json([]);
+        return attempts === 1
+          ? new HttpResponse(null, { status: 500 })
+          : HttpResponse.json(buildCatalogPage());
       })
     );
 

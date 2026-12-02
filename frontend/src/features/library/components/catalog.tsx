@@ -3,20 +3,20 @@ import { EmptyState } from '@/components/common/empty-state';
 import { CatalogRow } from './catalog-row';
 
 export function Catalog() {
-  const { data: books } = useBooksListBooksSuspense();
+  const { data: data } = useBooksListBooksSuspense();
 
   return (
     <section>
       <h1 className="sr-only">Catalog</h1>
 
-      {books.length === 0 ? (
+      {data.items.length === 0 ? (
         <EmptyState
           title="No books yet"
           description="Books you add show up here, whether or not you've read them."
         />
       ) : (
         <ul className="flex flex-col gap-3">
-          {books.map((book) => (
+          {data.items.map((book) => (
             <CatalogRow key={book.id} book={book} engagement={book.engagement} />
           ))}
         </ul>

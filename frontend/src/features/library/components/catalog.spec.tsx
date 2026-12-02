@@ -1,16 +1,18 @@
 import { getBooksListBooksMockHandler } from '@/api/generated/books/books.msw';
 import { server } from '@/test/msw-server';
 import { render, screen } from '@/test/render';
-import { buildCatalogBook } from '@/test/data-generators';
+import { buildCatalogBook, buildCatalogPage } from '@/test/data-generators';
 import { Catalog } from './catalog';
 
 describe('Catalog', () => {
   it('renders a row per book in the order the API returns them', async () => {
     server.use(
-      getBooksListBooksMockHandler([
-        buildCatalogBook({ title: 'Dune' }),
-        buildCatalogBook({ title: 'Piranesi' }),
-      ])
+      getBooksListBooksMockHandler(
+        buildCatalogPage([
+          buildCatalogBook({ title: 'Dune' }),
+          buildCatalogBook({ title: 'Piranesi' }),
+        ])
+      )
     );
 
     render(<Catalog />);
@@ -21,7 +23,7 @@ describe('Catalog', () => {
   });
 
   it('shows an empty state when there are no books', async () => {
-    server.use(getBooksListBooksMockHandler([]));
+    server.use(getBooksListBooksMockHandler(buildCatalogPage([])));
 
     render(<Catalog />);
 
@@ -29,7 +31,7 @@ describe('Catalog', () => {
   });
 
   it('keeps a heading in the accessibility tree', async () => {
-    server.use(getBooksListBooksMockHandler([]));
+    server.use(getBooksListBooksMockHandler(buildCatalogPage([])));
 
     render(<Catalog />);
 
