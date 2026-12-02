@@ -268,8 +268,8 @@ def test_list_books_query_count_is_constant_as_catalog_grows(
     _create_engagement(client, first["id"], status="finished")
     first_status, first_count = get_books_with_statement_count()
 
-    for title in ("Babel", "Yellowface", "Katabasis"):
-        book = _create_book(client, title=title)
+    for x in range(10, 55):
+        book = _create_book(client, title=f"Book {x}")
         _create_engagement(client, book["id"], status="finished")
     larger_status, larger_count = get_books_with_statement_count()
 
