@@ -52,7 +52,7 @@ function PaginationLink({
     <Button
       variant={isActive ? 'outline' : 'ghost'}
       size={size}
-      className={cn('data-disabled:opacity-50', className)}
+      className={cn('data-disabled:pointer-events-none data-disabled:opacity-50', className)}
       nativeButton={false}
       disabled={disabled}
       render={
