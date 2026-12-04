@@ -24,15 +24,12 @@ describe('Catalog', () => {
 
   it('renders pagination controls when there are more than ten books', async () => {
     const titles = Array.from(
-      { length: 10 },
+      { length: 53 },
       (_, index) => `book ${String(index + 1).padStart(2, '0')}`
     );
     server.use(
       getBooksListBooksMockHandler(
-        buildCatalogPage(
-          titles.map((title) => buildCatalogBook({ title })),
-          { total: 53, page_size: 10, page: 1 }
-        )
+        buildCatalogPage(titles.map((title) => buildCatalogBook({ title })))
       )
     );
 

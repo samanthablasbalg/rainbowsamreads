@@ -1,4 +1,4 @@
-import { booksListBooks } from '@/api/generated/books/books';
+import { useBooksListBooksSuspense } from '@/api/generated/books/books';
 import { EmptyState } from '@/components/common/empty-state';
 import { CatalogRow } from './catalog-row';
 import {
@@ -10,25 +10,19 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from '@/components/ui/pagination';
-import { useState } from 'react';
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { startTransition, useState } from 'react';
 import { useSearchParams } from 'react-router';
 
 export function Catalog() {
   const [page, setPage] = useState(1);
   const [, setSearchParams] = useSearchParams('');
-  const { isPending, isError, error, data } = useQuery({
-    queryKey: ['books', page],
-    queryFn: () => booksListBooks({ page: page }),
-    placeholderData: keepPreviousData,
-  });
+  const { data: data } = useBooksListBooksSuspense({ page: page });
 
   const pages = data
     ? Array.from({ length: Math.ceil(data.total / data.page_size) }, (_, i) => i + 1)
     : undefined;
 
   // TODO:
-  // - Refactor to go back to using the suspense book list hook
   // - Bust cache when a book is added or removed from the catalog, so that the catalog
   // updates automatically without needing to refresh the page
   // - Only show 5 page numbers at a time, with ellipses for the rest, and make the
@@ -39,11 +33,7 @@ export function Catalog() {
     <section>
       <h1 className="sr-only">Catalog</h1>
 
-      {isPending ? (
-        <div>Loading...</div>
-      ) : isError ? (
-        <div>Error: {error.message}</div>
-      ) : data.items.length === 0 ? (
+      {data.items.length === 0 ? (
         <EmptyState
           title="No books yet"
           description="Books you add show up here, whether or not you've read them."
@@ -61,8 +51,10 @@ export function Catalog() {
                 <PaginationPrevious
                   disabled={page <= 1}
                   onClick={() => {
-                    setPage((old) => Math.max(old - 1, 0));
-                    setSearchParams({ page: (page - 1).toString() });
+                    startTransition(() => {
+                      setPage((old) => Math.max(old - 1, 0));
+                      setSearchParams({ page: (page - 1).toString() });
+                    });
                   }}
                 />
               </PaginationItem>
@@ -70,8 +62,10 @@ export function Catalog() {
                 <PaginationItem key={pageNum}>
                   <PaginationLink
                     onClick={() => {
-                      setPage(() => pageNum);
-                      setSearchParams({ page: pageNum.toString() });
+                      startTransition(() => {
+                        setPage(() => pageNum);
+                        setSearchParams({ page: pageNum.toString() });
+                      });
                     }}
                     isActive={pageNum === page}
                   >
@@ -86,8 +80,10 @@ export function Catalog() {
                 <PaginationNext
                   disabled={page >= Math.ceil(data.total / data.page_size)}
                   onClick={() => {
-                    setPage((old) => Math.max(old + 1, 0));
-                    setSearchParams({ page: (page + 1).toString() });
+                    startTransition(() => {
+                      setPage((old) => Math.max(old + 1, 0));
+                      setSearchParams({ page: (page + 1).toString() });
+                    });
                   }}
                 />
               </PaginationItem>
