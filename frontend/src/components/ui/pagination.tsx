@@ -1,7 +1,9 @@
 import * as React from 'react';
 import { cn } from 'cn';
 
-import { Button } from '@/components/ui/button';
+import { useRender } from '@base-ui/react/use-render';
+import type { VariantProps } from 'class-variance-authority';
+import { buttonVariants } from '@/components/ui/button';
 import { HugeiconsIcon } from '@hugeicons/react';
 import {
   ArrowLeft01Icon,
@@ -37,35 +39,40 @@ function PaginationItem({ ...props }: React.ComponentProps<'li'>) {
 
 type PaginationLinkProps = {
   isActive?: boolean;
-} & Pick<React.ComponentProps<typeof Button>, 'size' | 'disabled'> &
-  React.ComponentProps<'a'>;
+  disabled?: boolean;
+} & Pick<VariantProps<typeof buttonVariants>, 'size'> &
+  useRender.ComponentProps<'a'>;
 
 function PaginationLink({
   className,
   isActive,
   size = 'icon',
   disabled,
+  href,
   onClick,
+  render,
   ...props
 }: PaginationLinkProps) {
-  return (
-    <Button
-      variant={isActive ? 'outline' : 'ghost'}
-      size={size}
-      className={cn('data-disabled:pointer-events-none data-disabled:opacity-50', className)}
-      nativeButton={false}
-      disabled={disabled}
-      render={
-        <a
-          aria-current={isActive ? 'page' : undefined}
-          data-slot="pagination-link"
-          data-active={isActive}
-          onClick={disabled ? undefined : onClick}
-          {...props}
-        />
-      }
-    />
-  );
+  return useRender({
+    defaultTagName: 'a',
+    render: disabled ? undefined : render,
+    props: {
+      ...props,
+      className: cn(
+        buttonVariants({ variant: isActive ? 'outline' : 'ghost', size }),
+        'data-disabled:pointer-events-none data-disabled:opacity-50',
+        className
+      ),
+      href: disabled ? undefined : href,
+      onClick: disabled ? undefined : onClick,
+      role: disabled ? 'link' : props.role,
+      'aria-current': isActive ? 'page' : undefined,
+      'aria-disabled': disabled || undefined,
+      'data-slot': 'pagination-link',
+      'data-active': isActive,
+      'data-disabled': disabled ? '' : undefined,
+    },
+  });
 }
 
 function PaginationPrevious({

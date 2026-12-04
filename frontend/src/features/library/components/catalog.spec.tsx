@@ -234,6 +234,49 @@ describe('Catalog', () => {
   });
 
   describe('pagination behavior', () => {
+    it('links to catalog pages and loads the linked page on click', async () => {
+      const user = userEvent.setup();
+      const books = ['Dune', 'Piranesi', 'Kindred'].map((title) => buildCatalogBook({ title }));
+
+      server.use(
+        getBooksListBooksMockHandler(({ request }) => {
+          const page = Number(new URL(request.url).searchParams.get('page') ?? '1');
+
+          return buildCatalogPage(books.slice(page - 1, page), {
+            page,
+            page_size: 1,
+            total: books.length,
+          });
+        })
+      );
+
+      render(<Catalog />, { initialEntries: ['/library/catalog'] });
+
+      const pagination = within(await screen.findByRole('navigation', { name: 'pagination' }));
+      const firstPagePrevious = pagination.getByRole('link', { name: 'Go to previous page' });
+      expect(firstPagePrevious).toHaveAttribute('aria-disabled', 'true');
+      expect(firstPagePrevious).not.toHaveAttribute('href');
+
+      const pageTwo = pagination.getByRole('link', { name: '2' });
+      expect(pageTwo).toHaveAttribute('href', '/library/catalog?page=2');
+      await user.click(pageTwo);
+      expect(await screen.findByRole('listitem', { name: 'Piranesi' })).toBeVisible();
+
+      const next = pagination.getByRole('link', { name: 'Go to next page' });
+      expect(next).toHaveAttribute('href', '/library/catalog?page=3');
+      await user.click(next);
+      expect(await screen.findByRole('listitem', { name: 'Kindred' })).toBeVisible();
+
+      const lastPageNext = pagination.getByRole('link', { name: 'Go to next page' });
+      expect(lastPageNext).toHaveAttribute('aria-disabled', 'true');
+      expect(lastPageNext).not.toHaveAttribute('href');
+
+      const previous = pagination.getByRole('link', { name: 'Go to previous page' });
+      expect(previous).toHaveAttribute('href', '/library/catalog?page=2');
+      await user.click(previous);
+      expect(await screen.findByRole('listitem', { name: 'Piranesi' })).toBeVisible();
+    });
+
     it('navigates to the correct page when a query param is manually set', async () => {
       const titles = Array.from(
         { length: 53 },
