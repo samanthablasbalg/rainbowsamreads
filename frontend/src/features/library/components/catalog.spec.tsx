@@ -1,4 +1,8 @@
-import { getBooksListBooksMockHandler } from '@/api/generated/books/books.msw';
+import userEvent from '@testing-library/user-event';
+import {
+  getBooksDeleteBookMockHandler,
+  getBooksListBooksMockHandler,
+} from '@/api/generated/books/books.msw';
 import { server } from '@/test/msw-server';
 import { render, screen, within } from '@/test/render';
 import { buildCatalogBook, buildCatalogPage } from '@/test/data-generators';
@@ -227,7 +231,9 @@ describe('Catalog', () => {
         'Next',
       ]);
     });
+  });
 
+  describe('pagination behavior', () => {
     it('navigates to the correct page when a query param is manually set', async () => {
       const titles = Array.from(
         { length: 53 },
@@ -258,6 +264,76 @@ describe('Catalog', () => {
       expect(rows.map((row) => row.getAttribute('aria-label'))).toEqual(
         Array.from({ length: 10 }, (_, index) => `book ${String(index + 11).padStart(2, '0')}`)
       );
+    });
+
+    it('navigates to page 1 when an invalid query param is manually set', async () => {
+      const titles = Array.from(
+        { length: 53 },
+        (_, index) => `book ${String(index + 1).padStart(2, '0')}`
+      );
+      const books = titles.map((title) => buildCatalogBook({ title }));
+      const pageSize = 10;
+
+      server.use(
+        getBooksListBooksMockHandler(({ request }) => {
+          const page = Number(new URL(request.url).searchParams.get('page') ?? '1');
+          const start = (page - 1) * pageSize;
+
+          return buildCatalogPage(books.slice(start, start + pageSize), {
+            page,
+            page_size: pageSize,
+            total: books.length,
+          });
+        })
+      );
+
+      render(<Catalog />, { initialEntries: ['/?page=300'] });
+
+      const pagination = await screen.findByRole('navigation', { name: 'pagination' });
+      expect(within(pagination).getByText('1')).toHaveAttribute('aria-current', 'page');
+    });
+
+    it('returns to the previous page after deleting the only book on the last page', async () => {
+      const user = userEvent.setup();
+      const pageSize = 10;
+      const earlierBooks = Array.from({ length: pageSize * 2 }, (_, index) =>
+        buildCatalogBook({ title: `Book ${index + 1}` })
+      );
+      const lastBook = buildCatalogBook({ title: 'Piranesi' });
+      let books = [...earlierBooks, lastBook];
+
+      server.use(
+        getBooksListBooksMockHandler(({ request }) => {
+          const page = Number(new URL(request.url).searchParams.get('page') ?? '1');
+          const start = (page - 1) * pageSize;
+
+          return buildCatalogPage(books.slice(start, start + pageSize), {
+            page,
+            page_size: pageSize,
+            total: books.length,
+          });
+        }),
+        getBooksDeleteBookMockHandler(({ params }) => {
+          books = books.filter((book) => book.id !== params.bookId);
+        })
+      );
+
+      render(<Catalog />, { initialEntries: ['/?page=3'] });
+
+      const pagination = await screen.findByRole('navigation', { name: 'pagination' });
+      expect(within(pagination).getByText('3')).toHaveAttribute('aria-current', 'page');
+      const bookList = await screen.findByRole('list', { name: 'Catalog List' });
+      const rows = within(bookList).getAllByRole('listitem');
+      expect(rows.map((row) => row.getAttribute('aria-label'))).toEqual(['Piranesi']);
+
+      await user.click(await screen.findByRole('button', { name: 'More actions for Piranesi' }));
+      await user.click(await screen.findByRole('menuitem', { name: 'Delete Piranesi' }));
+      await user.click(await screen.findByRole('button', { name: 'Delete' }));
+
+      expect(await screen.findByRole('listitem', { name: 'Book 11' })).toBeVisible();
+      const previousPagePagination = screen.getByRole('navigation', { name: 'pagination' });
+      expect(within(previousPagePagination).getByText('2')).toHaveAttribute('aria-current', 'page');
+      expect(screen.queryByText('No books yet')).not.toBeInTheDocument();
     });
   });
 });

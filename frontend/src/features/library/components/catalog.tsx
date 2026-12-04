@@ -1,5 +1,6 @@
 import { useBooksListBooksSuspense } from '@/api/generated/books/books';
 import { EmptyState } from '@/components/common/empty-state';
+import { Pending } from '@/components/common/pending';
 import { CatalogRow } from './catalog-row';
 import {
   Pagination,
@@ -10,26 +11,43 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from '@/components/ui/pagination';
-import { startTransition } from 'react';
-import { useSearchParams } from 'react-router';
+import { startTransition, useEffect, useRef } from 'react';
+import { useLocation, useSearchParams } from 'react-router';
 
 export function Catalog() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const { data: data } = useBooksListBooksSuspense({
-    page: searchParams.get('page') ? Number(searchParams.get('page')) : 1,
-  });
+  const { key: locationKey } = useLocation();
+  const lastValidLocationKey = useRef<string | null>(null);
+  const page = Number(searchParams.get('page') || '1');
+  const { data, isFetching } = useBooksListBooksSuspense({ page });
 
   const totalPages = Math.ceil(data.total / data.page_size);
-  const pages = getPageNumbers(
-    searchParams.get('page') ? Number(searchParams.get('page')) : 1,
-    totalPages
-  );
+  const lastPage = Math.max(1, totalPages);
+  const pageOutOfRange = page > lastPage;
+
+  useEffect(() => {
+    if (isFetching) return;
+
+    if (!pageOutOfRange) {
+      lastValidLocationKey.current = locationKey;
+      return;
+    }
+
+    const fallbackPage = lastValidLocationKey.current === locationKey ? lastPage : 1;
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.set('page', String(fallbackPage));
+    setSearchParams(nextParams, { replace: true });
+  }, [isFetching, lastPage, locationKey, pageOutOfRange, searchParams, setSearchParams]);
+
+  if (pageOutOfRange) return <Pending />;
+
+  const pages = getPageNumbers(page, totalPages);
 
   return (
     <section>
       <h1 className="sr-only">Catalog</h1>
 
-      {data.items.length === 0 ? (
+      {data.total === 0 ? (
         <EmptyState
           title="No books yet"
           description="Books you add show up here, whether or not you've read them."
@@ -46,19 +64,15 @@ export function Catalog() {
               <PaginationContent>
                 <PaginationItem>
                   <PaginationPrevious
-                    disabled={Number(searchParams.get('page')) <= 1}
+                    disabled={page <= 1}
                     onClick={() => {
                       startTransition(() => {
-                        setSearchParams({
-                          page: (
-                            (searchParams.get('page') ? Number(searchParams.get('page')) : 1) - 1
-                          ).toString(),
-                        });
+                        setSearchParams({ page: String(page - 1) });
                       });
                     }}
                   />
                 </PaginationItem>
-                {totalPages > 5 && Number(searchParams.get('page')) > 3 && (
+                {totalPages > 5 && page > 3 && (
                   <PaginationItem>
                     <PaginationEllipsis />
                   </PaginationItem>
@@ -71,30 +85,23 @@ export function Catalog() {
                           setSearchParams({ page: pageNum.toString() });
                         });
                       }}
-                      isActive={
-                        pageNum ===
-                        (searchParams.get('page') ? Number(searchParams.get('page')) : 1)
-                      }
+                      isActive={pageNum === page}
                     >
                       {pageNum}
                     </PaginationLink>
                   </PaginationItem>
                 ))}
-                {totalPages > 5 && Number(searchParams.get('page')) < totalPages - 2 && (
+                {totalPages > 5 && page < totalPages - 2 && (
                   <PaginationItem>
                     <PaginationEllipsis />
                   </PaginationItem>
                 )}
                 <PaginationItem>
                   <PaginationNext
-                    disabled={Number(searchParams.get('page')) >= totalPages}
+                    disabled={page >= totalPages}
                     onClick={() => {
                       startTransition(() => {
-                        setSearchParams({
-                          page: (
-                            (searchParams.get('page') ? Number(searchParams.get('page')) : 1) + 1
-                          ).toString(),
-                        });
+                        setSearchParams({ page: String(page + 1) });
                       });
                     }}
                   />
