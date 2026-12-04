@@ -98,7 +98,10 @@ describe('Catalog', () => {
       expect(await screen.findByRole('list', { name: 'Catalog List' })).toBeVisible();
       const pagination = await screen.findByRole('navigation', { name: 'pagination' });
       expect(pagination).toBeVisible();
-      expect(within(pagination).getByText('1')).toHaveAttribute('aria-current', 'page');
+      expect(within(pagination).getByRole('link', { name: '1' })).toHaveAttribute(
+        'aria-current',
+        'page'
+      );
     });
 
     it('does not show ellipses when there are fewer than five pages', async () => {
@@ -309,32 +312,35 @@ describe('Catalog', () => {
       );
     });
 
-    it('navigates to page 1 when an invalid query param is manually set', async () => {
-      const titles = Array.from(
-        { length: 53 },
-        (_, index) => `book ${String(index + 1).padStart(2, '0')}`
-      );
-      const books = titles.map((title) => buildCatalogBook({ title }));
-      const pageSize = 10;
+    it.each(['0', '-1', 'abc', '1.5', '', '9007199254740992'])(
+      'requests page 1 when the page parameter is "%s"',
+      async (invalidPage) => {
+        const titles = Array.from(
+          { length: 53 },
+          (_, index) => `book ${String(index + 1).padStart(2, '0')}`
+        );
+        const books = titles.map((title) => buildCatalogBook({ title }));
+        const pageSize = 10;
 
-      server.use(
-        getBooksListBooksMockHandler(({ request }) => {
-          const page = Number(new URL(request.url).searchParams.get('page') ?? '1');
-          const start = (page - 1) * pageSize;
+        server.use(
+          getBooksListBooksMockHandler(({ request }) => {
+            const page = Number(new URL(request.url).searchParams.get('page') ?? '1');
+            const start = (page - 1) * pageSize;
 
-          return buildCatalogPage(books.slice(start, start + pageSize), {
-            page,
-            page_size: pageSize,
-            total: books.length,
-          });
-        })
-      );
+            return buildCatalogPage(books.slice(start, start + pageSize), {
+              page,
+              page_size: pageSize,
+              total: books.length,
+            });
+          })
+        );
 
-      render(<Catalog />, { initialEntries: ['/?page=300'] });
+        render(<Catalog />, { initialEntries: [`/?page=${invalidPage}`] });
 
-      const pagination = within(await screen.findByRole('navigation', { name: 'pagination' }));
-      expect(pagination.getByRole('link', { name: '1' })).toHaveAttribute('aria-current', 'page');
-    });
+        const pagination = within(await screen.findByRole('navigation', { name: 'pagination' }));
+        expect(pagination.getByRole('link', { name: '1' })).toHaveAttribute('aria-current', 'page');
+      }
+    );
 
     it('returns to the previous page after deleting the only book on the last page', async () => {
       const user = userEvent.setup();

@@ -18,7 +18,11 @@ export function Catalog() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { key: locationKey } = useLocation();
   const lastValidLocationKey = useRef<string | null>(null);
-  const page = Number(searchParams.get('page') || '1');
+  const pageParam = searchParams.get('page') ?? '1';
+  const requestedPage = Number(pageParam);
+  const validPage =
+    /^\d+$/.test(pageParam) && Number.isSafeInteger(requestedPage) && requestedPage > 0;
+  const page = validPage ? requestedPage : 1;
   const { data, isFetching } = useBooksListBooksSuspense({ page });
 
   const totalPages = Math.ceil(data.total / data.page_size);
@@ -28,12 +32,12 @@ export function Catalog() {
   useEffect(() => {
     if (isFetching) return;
 
-    if (!pageOutOfRange) {
+    if (validPage && !pageOutOfRange) {
       lastValidLocationKey.current = locationKey;
       return;
     }
 
-    const fallbackPage = lastValidLocationKey.current === locationKey ? lastPage : 1;
+    const fallbackPage = validPage && lastValidLocationKey.current === locationKey ? lastPage : 1;
     setSearchParams(
       (currentParams) => {
         const nextParams = createSearchParams(currentParams);
@@ -42,7 +46,7 @@ export function Catalog() {
       },
       { replace: true }
     );
-  }, [isFetching, lastPage, locationKey, pageOutOfRange, setSearchParams]);
+  }, [isFetching, lastPage, locationKey, pageOutOfRange, setSearchParams, validPage]);
 
   if (pageOutOfRange) return <Pending />;
 
