@@ -10,13 +10,14 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from '@/components/ui/pagination';
-import { startTransition, useState } from 'react';
+import { startTransition } from 'react';
 import { useSearchParams } from 'react-router';
 
 export function Catalog() {
-  const [page, setPage] = useState(1);
-  const [, setSearchParams] = useSearchParams('');
-  const { data: data } = useBooksListBooksSuspense({ page: page });
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { data: data } = useBooksListBooksSuspense({
+    page: searchParams.get('page') ? Number(searchParams.get('page')) : 1,
+  });
 
   const pages = data
     ? Array.from({ length: Math.ceil(data.total / data.page_size) }, (_, i) => i + 1)
@@ -28,7 +29,6 @@ export function Catalog() {
   // - Only show 5 page numbers at a time, with ellipses for the rest, and make the
   // current page number centered in the list of page numbers when possible
   // - Look at tanstack query example for potentially prefetching the next page?
-  // - The component needs to READ from the url not just write to it
   return (
     <section>
       <h1 className="sr-only">Catalog</h1>
@@ -49,11 +49,14 @@ export function Catalog() {
             <PaginationContent>
               <PaginationItem>
                 <PaginationPrevious
-                  disabled={page <= 1}
+                  disabled={Number(searchParams.get('page')) <= 1}
                   onClick={() => {
                     startTransition(() => {
-                      setPage((old) => Math.max(old - 1, 0));
-                      setSearchParams({ page: (page - 1).toString() });
+                      setSearchParams({
+                        page: (
+                          (searchParams.get('page') ? Number(searchParams.get('page')) : 1) - 1
+                        ).toString(),
+                      });
                     });
                   }}
                 />
@@ -63,11 +66,12 @@ export function Catalog() {
                   <PaginationLink
                     onClick={() => {
                       startTransition(() => {
-                        setPage(() => pageNum);
                         setSearchParams({ page: pageNum.toString() });
                       });
                     }}
-                    isActive={pageNum === page}
+                    isActive={
+                      pageNum === (searchParams.get('page') ? Number(searchParams.get('page')) : 1)
+                    }
                   >
                     {pageNum}
                   </PaginationLink>
@@ -78,11 +82,16 @@ export function Catalog() {
               </PaginationItem>
               <PaginationItem>
                 <PaginationNext
-                  disabled={page >= Math.ceil(data.total / data.page_size)}
+                  disabled={
+                    Number(searchParams.get('page')) >= Math.ceil(data.total / data.page_size)
+                  }
                   onClick={() => {
                     startTransition(() => {
-                      setPage((old) => Math.max(old + 1, 0));
-                      setSearchParams({ page: (page + 1).toString() });
+                      setSearchParams({
+                        page: (
+                          (searchParams.get('page') ? Number(searchParams.get('page')) : 1) + 1
+                        ).toString(),
+                      });
                     });
                   }}
                 />

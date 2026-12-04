@@ -49,6 +49,38 @@ describe('Catalog', () => {
     expect(await screen.findByText('No books yet')).toBeVisible();
   });
 
+  it('navigates to the correct page when a query param is manually set', async () => {
+    const titles = Array.from(
+      { length: 53 },
+      (_, index) => `book ${String(index + 1).padStart(2, '0')}`
+    );
+    const books = titles.map((title) => buildCatalogBook({ title }));
+    const pageSize = 10;
+
+    server.use(
+      getBooksListBooksMockHandler(({ request }) => {
+        const page = Number(new URL(request.url).searchParams.get('page') ?? '1');
+        const start = (page - 1) * pageSize;
+
+        return buildCatalogPage(books.slice(start, start + pageSize), {
+          page,
+          page_size: pageSize,
+          total: books.length,
+        });
+      })
+    );
+
+    render(<Catalog />, { initialEntries: ['/?page=2'] });
+
+    const pagination = await screen.findByRole('navigation', { name: 'pagination' });
+    expect(within(pagination).getByText('2')).toHaveAttribute('aria-current', 'page');
+    const bookList = await screen.findByRole('list', { name: 'Catalog List' });
+    const rows = within(bookList).getAllByRole('listitem');
+    expect(rows.map((row) => row.getAttribute('aria-label'))).toEqual(
+      Array.from({ length: 10 }, (_, index) => `book ${String(index + 11).padStart(2, '0')}`)
+    );
+  });
+
   it('keeps a heading in the accessibility tree', async () => {
     server.use(getBooksListBooksMockHandler(buildCatalogPage([])));
 
