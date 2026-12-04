@@ -29,7 +29,6 @@ export function Catalog() {
 
   // TODO:
   // - Refactor to go back to using the suspense book list hook
-  // - Disable the Next button when on the last page (and First button as well)
   // - Bust cache when a book is added or removed from the catalog, so that the catalog
   // updates automatically without needing to refresh the page
   // - Only show 5 page numbers at a time, with ellipses for the rest, and make the
@@ -60,6 +59,7 @@ export function Catalog() {
             <PaginationContent>
               <PaginationItem>
                 <PaginationPrevious
+                  disabled={page <= 1}
                   onClick={() => {
                     setPage((old) => Math.max(old - 1, 0));
                     setSearchParams({ page: (page - 1).toString() });
@@ -84,6 +84,7 @@ export function Catalog() {
               </PaginationItem>
               <PaginationItem>
                 <PaginationNext
+                  disabled={page >= Math.ceil(data.total / data.page_size)}
                   onClick={() => {
                     setPage((old) => Math.max(old + 1, 0));
                     setSearchParams({ page: (page + 1).toString() });
