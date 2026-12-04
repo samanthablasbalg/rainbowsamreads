@@ -19,16 +19,12 @@ export function Catalog() {
     page: searchParams.get('page') ? Number(searchParams.get('page')) : 1,
   });
 
-  const pages = data
-    ? Array.from({ length: Math.ceil(data.total / data.page_size) }, (_, i) => i + 1)
-    : undefined;
+  const totalPages = Math.ceil(data.total / data.page_size);
+  const pages = getPageNumbers(
+    searchParams.get('page') ? Number(searchParams.get('page')) : 1,
+    totalPages
+  );
 
-  // TODO:
-  // - Bust cache when a book is added or removed from the catalog, so that the catalog
-  // updates automatically without needing to refresh the page
-  // - Only show 5 page numbers at a time, with ellipses for the rest, and make the
-  // current page number centered in the list of page numbers when possible
-  // - Look at tanstack query example for potentially prefetching the next page?
   return (
     <section>
       <h1 className="sr-only">Catalog</h1>
@@ -45,61 +41,83 @@ export function Catalog() {
               <CatalogRow key={book.id} book={book} engagement={book.engagement} />
             ))}
           </ul>
-          <Pagination>
-            <PaginationContent>
-              <PaginationItem>
-                <PaginationPrevious
-                  disabled={Number(searchParams.get('page')) <= 1}
-                  onClick={() => {
-                    startTransition(() => {
-                      setSearchParams({
-                        page: (
-                          (searchParams.get('page') ? Number(searchParams.get('page')) : 1) - 1
-                        ).toString(),
-                      });
-                    });
-                  }}
-                />
-              </PaginationItem>
-              {pages?.map((pageNum) => (
-                <PaginationItem key={pageNum}>
-                  <PaginationLink
+          {totalPages > 1 && (
+            <Pagination className="mt-6">
+              <PaginationContent>
+                <PaginationItem>
+                  <PaginationPrevious
+                    disabled={Number(searchParams.get('page')) <= 1}
                     onClick={() => {
                       startTransition(() => {
-                        setSearchParams({ page: pageNum.toString() });
+                        setSearchParams({
+                          page: (
+                            (searchParams.get('page') ? Number(searchParams.get('page')) : 1) - 1
+                          ).toString(),
+                        });
                       });
                     }}
-                    isActive={
-                      pageNum === (searchParams.get('page') ? Number(searchParams.get('page')) : 1)
-                    }
-                  >
-                    {pageNum}
-                  </PaginationLink>
+                  />
                 </PaginationItem>
-              ))}
-              <PaginationItem>
-                <PaginationEllipsis />
-              </PaginationItem>
-              <PaginationItem>
-                <PaginationNext
-                  disabled={
-                    Number(searchParams.get('page')) >= Math.ceil(data.total / data.page_size)
-                  }
-                  onClick={() => {
-                    startTransition(() => {
-                      setSearchParams({
-                        page: (
-                          (searchParams.get('page') ? Number(searchParams.get('page')) : 1) + 1
-                        ).toString(),
+                {totalPages > 5 && Number(searchParams.get('page')) > 3 && (
+                  <PaginationItem>
+                    <PaginationEllipsis />
+                  </PaginationItem>
+                )}
+                {pages.map((pageNum) => (
+                  <PaginationItem key={pageNum}>
+                    <PaginationLink
+                      onClick={() => {
+                        startTransition(() => {
+                          setSearchParams({ page: pageNum.toString() });
+                        });
+                      }}
+                      isActive={
+                        pageNum ===
+                        (searchParams.get('page') ? Number(searchParams.get('page')) : 1)
+                      }
+                    >
+                      {pageNum}
+                    </PaginationLink>
+                  </PaginationItem>
+                ))}
+                {totalPages > 5 && Number(searchParams.get('page')) < totalPages - 2 && (
+                  <PaginationItem>
+                    <PaginationEllipsis />
+                  </PaginationItem>
+                )}
+                <PaginationItem>
+                  <PaginationNext
+                    disabled={Number(searchParams.get('page')) >= totalPages}
+                    onClick={() => {
+                      startTransition(() => {
+                        setSearchParams({
+                          page: (
+                            (searchParams.get('page') ? Number(searchParams.get('page')) : 1) + 1
+                          ).toString(),
+                        });
                       });
-                    });
-                  }}
-                />
-              </PaginationItem>
-            </PaginationContent>
-          </Pagination>
+                    }}
+                  />
+                </PaginationItem>
+              </PaginationContent>
+            </Pagination>
+          )}
         </>
       )}
     </section>
   );
+}
+
+function getPageNumbers(currentPage: number, totalPages: number): number[] {
+  if (totalPages <= 5) {
+    return Array.from({ length: totalPages }, (_, i) => i + 1);
+  } else {
+    if (currentPage <= 3) {
+      return Array.from({ length: 5 }, (_, i) => i + 1);
+    } else if (currentPage >= totalPages - 2) {
+      return Array.from({ length: 5 }, (_, i) => totalPages - 4 + i);
+    } else {
+      return Array.from({ length: 5 }, (_, i) => currentPage - 2 + i);
+    }
+  }
 }
