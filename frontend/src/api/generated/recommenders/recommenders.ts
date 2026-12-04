@@ -91,6 +91,7 @@ export type RecommendersListRecommendersQueryResult = NonNullable<
 >;
 export type RecommendersListRecommendersQueryError = ErrorType<unknown>;
 
+/** @summary List Recommenders */
 export function useRecommendersListRecommenders<
   TData = Awaited<ReturnType<typeof recommendersListRecommenders>>,
   TError = ErrorType<unknown>,
@@ -111,6 +112,7 @@ export function useRecommendersListRecommenders<
   },
   queryClient?: QueryClient
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary List Recommenders */
 export function useRecommendersListRecommenders<
   TData = Awaited<ReturnType<typeof recommendersListRecommenders>>,
   TError = ErrorType<unknown>,
@@ -131,6 +133,7 @@ export function useRecommendersListRecommenders<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary List Recommenders */
 export function useRecommendersListRecommenders<
   TData = Awaited<ReturnType<typeof recommendersListRecommenders>>,
   TError = ErrorType<unknown>,
@@ -143,10 +146,7 @@ export function useRecommendersListRecommenders<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary List Recommenders
- */
-
+/** @summary List Recommenders */
 export function useRecommendersListRecommenders<
   TData = Awaited<ReturnType<typeof recommendersListRecommenders>>,
   TError = ErrorType<unknown>,
@@ -203,6 +203,7 @@ export type RecommendersListRecommendersSuspenseQueryResult = NonNullable<
 >;
 export type RecommendersListRecommendersSuspenseQueryError = ErrorType<unknown>;
 
+/** @summary List Recommenders */
 export function useRecommendersListRecommendersSuspense<
   TData = Awaited<ReturnType<typeof recommendersListRecommenders>>,
   TError = ErrorType<unknown>,
@@ -219,6 +220,7 @@ export function useRecommendersListRecommendersSuspense<
   },
   queryClient?: QueryClient
 ): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary List Recommenders */
 export function useRecommendersListRecommendersSuspense<
   TData = Awaited<ReturnType<typeof recommendersListRecommenders>>,
   TError = ErrorType<unknown>,
@@ -235,6 +237,7 @@ export function useRecommendersListRecommendersSuspense<
   },
   queryClient?: QueryClient
 ): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary List Recommenders */
 export function useRecommendersListRecommendersSuspense<
   TData = Awaited<ReturnType<typeof recommendersListRecommenders>>,
   TError = ErrorType<unknown>,
@@ -251,10 +254,7 @@ export function useRecommendersListRecommendersSuspense<
   },
   queryClient?: QueryClient
 ): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary List Recommenders
- */
-
+/** @summary List Recommenders */
 export function useRecommendersListRecommendersSuspense<
   TData = Awaited<ReturnType<typeof recommendersListRecommenders>>,
   TError = ErrorType<unknown>,
@@ -334,6 +334,7 @@ export type RecommendersGetRecommenderQueryResult = NonNullable<
 >;
 export type RecommendersGetRecommenderQueryError = ErrorType<HTTPValidationError>;
 
+/** @summary Get Recommender */
 export function useRecommendersGetRecommender<
   TData = Awaited<ReturnType<typeof recommendersGetRecommender>>,
   TError = ErrorType<HTTPValidationError>,
@@ -355,6 +356,7 @@ export function useRecommendersGetRecommender<
   },
   queryClient?: QueryClient
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Get Recommender */
 export function useRecommendersGetRecommender<
   TData = Awaited<ReturnType<typeof recommendersGetRecommender>>,
   TError = ErrorType<HTTPValidationError>,
@@ -376,6 +378,7 @@ export function useRecommendersGetRecommender<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Get Recommender */
 export function useRecommendersGetRecommender<
   TData = Awaited<ReturnType<typeof recommendersGetRecommender>>,
   TError = ErrorType<HTTPValidationError>,
@@ -389,10 +392,7 @@ export function useRecommendersGetRecommender<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Get Recommender
- */
-
+/** @summary Get Recommender */
 export function useRecommendersGetRecommender<
   TData = Awaited<ReturnType<typeof recommendersGetRecommender>>,
   TError = ErrorType<HTTPValidationError>,
@@ -453,6 +453,7 @@ export type RecommendersGetRecommenderSuspenseQueryResult = NonNullable<
 >;
 export type RecommendersGetRecommenderSuspenseQueryError = ErrorType<HTTPValidationError>;
 
+/** @summary Get Recommender */
 export function useRecommendersGetRecommenderSuspense<
   TData = Awaited<ReturnType<typeof recommendersGetRecommender>>,
   TError = ErrorType<HTTPValidationError>,
@@ -466,6 +467,7 @@ export function useRecommendersGetRecommenderSuspense<
   },
   queryClient?: QueryClient
 ): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Get Recommender */
 export function useRecommendersGetRecommenderSuspense<
   TData = Awaited<ReturnType<typeof recommendersGetRecommender>>,
   TError = ErrorType<HTTPValidationError>,
@@ -479,6 +481,7 @@ export function useRecommendersGetRecommenderSuspense<
   },
   queryClient?: QueryClient
 ): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Get Recommender */
 export function useRecommendersGetRecommenderSuspense<
   TData = Awaited<ReturnType<typeof recommendersGetRecommender>>,
   TError = ErrorType<HTTPValidationError>,
@@ -492,10 +495,7 @@ export function useRecommendersGetRecommenderSuspense<
   },
   queryClient?: QueryClient
 ): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Get Recommender
- */
-
+/** @summary Get Recommender */
 export function useRecommendersGetRecommenderSuspense<
   TData = Awaited<ReturnType<typeof recommendersGetRecommender>>,
   TError = ErrorType<HTTPValidationError>,

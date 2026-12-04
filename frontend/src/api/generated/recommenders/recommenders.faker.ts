@@ -8,7 +8,10 @@ import { faker } from '@faker-js/faker';
 
 import type { RecommenderRead } from '../readingTracker.schemas';
 
-export const getRecommendersListRecommendersResponseMock = (): RecommenderRead[] =>
+export const getRecommendersListRecommendersResponseMock = (
+  overrideResponse?: RecommenderRead[]
+): RecommenderRead[] =>
+  overrideResponse ??
   Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
     id: faker.string.uuid(),
     name: faker.string.alpha({ length: { min: 10, max: 20 } }),

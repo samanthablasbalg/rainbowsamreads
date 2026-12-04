@@ -96,6 +96,7 @@ export type InsightsGetStreakQueryResult = NonNullable<
 >;
 export type InsightsGetStreakQueryError = ErrorType<HTTPValidationError>;
 
+/** @summary Get Streak */
 export function useInsightsGetStreak<
   TData = Awaited<ReturnType<typeof insightsGetStreak>>,
   TError = ErrorType<HTTPValidationError>,
@@ -115,6 +116,7 @@ export function useInsightsGetStreak<
   },
   queryClient?: QueryClient
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Get Streak */
 export function useInsightsGetStreak<
   TData = Awaited<ReturnType<typeof insightsGetStreak>>,
   TError = ErrorType<HTTPValidationError>,
@@ -134,6 +136,7 @@ export function useInsightsGetStreak<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Get Streak */
 export function useInsightsGetStreak<
   TData = Awaited<ReturnType<typeof insightsGetStreak>>,
   TError = ErrorType<HTTPValidationError>,
@@ -145,10 +148,7 @@ export function useInsightsGetStreak<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Get Streak
- */
-
+/** @summary Get Streak */
 export function useInsightsGetStreak<
   TData = Awaited<ReturnType<typeof insightsGetStreak>>,
   TError = ErrorType<HTTPValidationError>,
@@ -204,6 +204,7 @@ export type InsightsGetStreakSuspenseQueryResult = NonNullable<
 >;
 export type InsightsGetStreakSuspenseQueryError = ErrorType<HTTPValidationError>;
 
+/** @summary Get Streak */
 export function useInsightsGetStreakSuspense<
   TData = Awaited<ReturnType<typeof insightsGetStreak>>,
   TError = ErrorType<HTTPValidationError>,
@@ -217,6 +218,7 @@ export function useInsightsGetStreakSuspense<
   },
   queryClient?: QueryClient
 ): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Get Streak */
 export function useInsightsGetStreakSuspense<
   TData = Awaited<ReturnType<typeof insightsGetStreak>>,
   TError = ErrorType<HTTPValidationError>,
@@ -230,6 +232,7 @@ export function useInsightsGetStreakSuspense<
   },
   queryClient?: QueryClient
 ): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Get Streak */
 export function useInsightsGetStreakSuspense<
   TData = Awaited<ReturnType<typeof insightsGetStreak>>,
   TError = ErrorType<HTTPValidationError>,
@@ -243,10 +246,7 @@ export function useInsightsGetStreakSuspense<
   },
   queryClient?: QueryClient
 ): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Get Streak
- */
-
+/** @summary Get Streak */
 export function useInsightsGetStreakSuspense<
   TData = Awaited<ReturnType<typeof insightsGetStreak>>,
   TError = ErrorType<HTTPValidationError>,
