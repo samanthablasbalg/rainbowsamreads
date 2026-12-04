@@ -119,9 +119,7 @@ export type EditionsCreateEditionMutationBody = EditionCreate;
 export type EditionsCreateEditionMutationError = ErrorType<HTTPValidationError>;
 export type EditionsCreateEditionMutationVariables = { data: EditionCreate };
 
-/**
- * @summary Create Edition
- */
+/** @summary Create Edition */
 export const useEditionsCreateEdition = <
   TError = ErrorType<HTTPValidationError>,
   TContext = unknown,
@@ -194,6 +192,7 @@ export type EditionsGetEditionQueryResult = NonNullable<
 >;
 export type EditionsGetEditionQueryError = ErrorType<HTTPValidationError>;
 
+/** @summary Get Edition */
 export function useEditionsGetEdition<
   TData = Awaited<ReturnType<typeof editionsGetEdition>>,
   TError = ErrorType<HTTPValidationError>,
@@ -213,6 +212,7 @@ export function useEditionsGetEdition<
   },
   queryClient?: QueryClient
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Get Edition */
 export function useEditionsGetEdition<
   TData = Awaited<ReturnType<typeof editionsGetEdition>>,
   TError = ErrorType<HTTPValidationError>,
@@ -234,6 +234,7 @@ export function useEditionsGetEdition<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Get Edition */
 export function useEditionsGetEdition<
   TData = Awaited<ReturnType<typeof editionsGetEdition>>,
   TError = ErrorType<HTTPValidationError>,
@@ -245,10 +246,7 @@ export function useEditionsGetEdition<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Get Edition
- */
-
+/** @summary Get Edition */
 export function useEditionsGetEdition<
   TData = Awaited<ReturnType<typeof editionsGetEdition>>,
   TError = ErrorType<HTTPValidationError>,
@@ -304,6 +302,7 @@ export type EditionsGetEditionSuspenseQueryResult = NonNullable<
 >;
 export type EditionsGetEditionSuspenseQueryError = ErrorType<HTTPValidationError>;
 
+/** @summary Get Edition */
 export function useEditionsGetEditionSuspense<
   TData = Awaited<ReturnType<typeof editionsGetEdition>>,
   TError = ErrorType<HTTPValidationError>,
@@ -317,6 +316,7 @@ export function useEditionsGetEditionSuspense<
   },
   queryClient?: QueryClient
 ): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Get Edition */
 export function useEditionsGetEditionSuspense<
   TData = Awaited<ReturnType<typeof editionsGetEdition>>,
   TError = ErrorType<HTTPValidationError>,
@@ -330,6 +330,7 @@ export function useEditionsGetEditionSuspense<
   },
   queryClient?: QueryClient
 ): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Get Edition */
 export function useEditionsGetEditionSuspense<
   TData = Awaited<ReturnType<typeof editionsGetEdition>>,
   TError = ErrorType<HTTPValidationError>,
@@ -343,10 +344,7 @@ export function useEditionsGetEditionSuspense<
   },
   queryClient?: QueryClient
 ): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Get Edition
- */
-
+/** @summary Get Edition */
 export function useEditionsGetEditionSuspense<
   TData = Awaited<ReturnType<typeof editionsGetEdition>>,
   TError = ErrorType<HTTPValidationError>,
@@ -436,9 +434,7 @@ export type EditionsUpdateEditionMutationBody = EditionUpdate;
 export type EditionsUpdateEditionMutationError = ErrorType<HTTPValidationError>;
 export type EditionsUpdateEditionMutationVariables = { editionId: string; data: EditionUpdate };
 
-/**
- * @summary Update Edition
- */
+/** @summary Update Edition */
 export const useEditionsUpdateEdition = <
   TError = ErrorType<HTTPValidationError>,
   TContext = unknown,

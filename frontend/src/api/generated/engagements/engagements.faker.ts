@@ -188,7 +188,10 @@ export const getEngagementsWriteEngagementResponseMock = (
     },
   ]);
 
-export const getEngagementsListEngagementsResponseMock = (): EngagementRead[] =>
+export const getEngagementsListEngagementsResponseMock = (
+  overrideResponse?: EngagementRead[]
+): EngagementRead[] =>
+  overrideResponse ??
   Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
     id: faker.string.uuid(),
     book: {
@@ -504,9 +507,10 @@ export const getEngagementsListProgressLogsResponseMinuteProgressLogReadMock = (
   ...overrideResponse,
 });
 
-export const getEngagementsListProgressLogsResponseMock = (): (
-  PageProgressLogRead | MinuteProgressLogRead
-)[] =>
+export const getEngagementsListProgressLogsResponseMock = (
+  overrideResponse?: (PageProgressLogRead | MinuteProgressLogRead)[]
+): (PageProgressLogRead | MinuteProgressLogRead)[] =>
+  overrideResponse ??
   Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
     faker.helpers.arrayElement([
       { ...getEngagementsListProgressLogsResponsePageProgressLogReadMock() },
@@ -555,7 +559,10 @@ export const getEngagementsUpdateProgressLogResponseMock = ():
     { ...getEngagementsUpdateProgressLogResponseMinuteProgressLogReadMock() },
   ]);
 
-export const getEngagementsListBindingsResponseMock = (): EngagementEditionRead[] =>
+export const getEngagementsListBindingsResponseMock = (
+  overrideResponse?: EngagementEditionRead[]
+): EngagementEditionRead[] =>
+  overrideResponse ??
   Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
     edition: {
       id: faker.string.uuid(),

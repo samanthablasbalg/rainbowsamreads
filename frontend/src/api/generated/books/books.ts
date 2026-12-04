@@ -98,6 +98,7 @@ export const getBooksListBooksQueryOptions = <
 export type BooksListBooksQueryResult = NonNullable<Awaited<ReturnType<typeof booksListBooks>>>;
 export type BooksListBooksQueryError = ErrorType<unknown>;
 
+/** @summary List Books */
 export function useBooksListBooks<
   TData = Awaited<ReturnType<typeof booksListBooks>>,
   TError = ErrorType<unknown>,
@@ -116,6 +117,7 @@ export function useBooksListBooks<
   },
   queryClient?: QueryClient
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary List Books */
 export function useBooksListBooks<
   TData = Awaited<ReturnType<typeof booksListBooks>>,
   TError = ErrorType<unknown>,
@@ -134,6 +136,7 @@ export function useBooksListBooks<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary List Books */
 export function useBooksListBooks<
   TData = Awaited<ReturnType<typeof booksListBooks>>,
   TError = ErrorType<unknown>,
@@ -144,10 +147,7 @@ export function useBooksListBooks<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary List Books
- */
-
+/** @summary List Books */
 export function useBooksListBooks<
   TData = Awaited<ReturnType<typeof booksListBooks>>,
   TError = ErrorType<unknown>,
@@ -199,6 +199,7 @@ export type BooksListBooksSuspenseQueryResult = NonNullable<
 >;
 export type BooksListBooksSuspenseQueryError = ErrorType<unknown>;
 
+/** @summary List Books */
 export function useBooksListBooksSuspense<
   TData = Awaited<ReturnType<typeof booksListBooks>>,
   TError = ErrorType<unknown>,
@@ -211,6 +212,7 @@ export function useBooksListBooksSuspense<
   },
   queryClient?: QueryClient
 ): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary List Books */
 export function useBooksListBooksSuspense<
   TData = Awaited<ReturnType<typeof booksListBooks>>,
   TError = ErrorType<unknown>,
@@ -223,6 +225,7 @@ export function useBooksListBooksSuspense<
   },
   queryClient?: QueryClient
 ): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary List Books */
 export function useBooksListBooksSuspense<
   TData = Awaited<ReturnType<typeof booksListBooks>>,
   TError = ErrorType<unknown>,
@@ -235,10 +238,7 @@ export function useBooksListBooksSuspense<
   },
   queryClient?: QueryClient
 ): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary List Books
- */
-
+/** @summary List Books */
 export function useBooksListBooksSuspense<
   TData = Awaited<ReturnType<typeof booksListBooks>>,
   TError = ErrorType<unknown>,
@@ -326,9 +326,7 @@ export type BooksCreateBookMutationBody = BookCreate;
 export type BooksCreateBookMutationError = ErrorType<HTTPValidationError>;
 export type BooksCreateBookMutationVariables = { data: BookCreate };
 
-/**
- * @summary Create Book
- */
+/** @summary Create Book */
 export const useBooksCreateBook = <TError = ErrorType<HTTPValidationError>, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
@@ -393,6 +391,7 @@ export const getBooksSearchBooksQueryOptions = <
 export type BooksSearchBooksQueryResult = NonNullable<Awaited<ReturnType<typeof booksSearchBooks>>>;
 export type BooksSearchBooksQueryError = ErrorType<HTTPValidationError>;
 
+/** @summary Search Books */
 export function useBooksSearchBooks<
   TData = Awaited<ReturnType<typeof booksSearchBooks>>,
   TError = ErrorType<HTTPValidationError>,
@@ -412,6 +411,7 @@ export function useBooksSearchBooks<
   },
   queryClient?: QueryClient
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Search Books */
 export function useBooksSearchBooks<
   TData = Awaited<ReturnType<typeof booksSearchBooks>>,
   TError = ErrorType<HTTPValidationError>,
@@ -431,6 +431,7 @@ export function useBooksSearchBooks<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Search Books */
 export function useBooksSearchBooks<
   TData = Awaited<ReturnType<typeof booksSearchBooks>>,
   TError = ErrorType<HTTPValidationError>,
@@ -442,10 +443,7 @@ export function useBooksSearchBooks<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Search Books
- */
-
+/** @summary Search Books */
 export function useBooksSearchBooks<
   TData = Awaited<ReturnType<typeof booksSearchBooks>>,
   TError = ErrorType<HTTPValidationError>,
@@ -501,6 +499,7 @@ export type BooksSearchBooksSuspenseQueryResult = NonNullable<
 >;
 export type BooksSearchBooksSuspenseQueryError = ErrorType<HTTPValidationError>;
 
+/** @summary Search Books */
 export function useBooksSearchBooksSuspense<
   TData = Awaited<ReturnType<typeof booksSearchBooks>>,
   TError = ErrorType<HTTPValidationError>,
@@ -514,6 +513,7 @@ export function useBooksSearchBooksSuspense<
   },
   queryClient?: QueryClient
 ): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Search Books */
 export function useBooksSearchBooksSuspense<
   TData = Awaited<ReturnType<typeof booksSearchBooks>>,
   TError = ErrorType<HTTPValidationError>,
@@ -527,6 +527,7 @@ export function useBooksSearchBooksSuspense<
   },
   queryClient?: QueryClient
 ): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Search Books */
 export function useBooksSearchBooksSuspense<
   TData = Awaited<ReturnType<typeof booksSearchBooks>>,
   TError = ErrorType<HTTPValidationError>,
@@ -540,10 +541,7 @@ export function useBooksSearchBooksSuspense<
   },
   queryClient?: QueryClient
 ): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Search Books
- */
-
+/** @summary Search Books */
 export function useBooksSearchBooksSuspense<
   TData = Awaited<ReturnType<typeof booksSearchBooks>>,
   TError = ErrorType<HTTPValidationError>,
@@ -632,9 +630,7 @@ export type BooksImportBookMutationBody = BookImportRequest;
 export type BooksImportBookMutationError = ErrorType<HTTPValidationError>;
 export type BooksImportBookMutationVariables = { data: BookImportRequest };
 
-/**
- * @summary Import Book
- */
+/** @summary Import Book */
 export const useBooksImportBook = <TError = ErrorType<HTTPValidationError>, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
@@ -699,6 +695,7 @@ export const getBooksGetBookQueryOptions = <
 export type BooksGetBookQueryResult = NonNullable<Awaited<ReturnType<typeof booksGetBook>>>;
 export type BooksGetBookQueryError = ErrorType<HTTPValidationError>;
 
+/** @summary Get Book */
 export function useBooksGetBook<
   TData = Awaited<ReturnType<typeof booksGetBook>>,
   TError = ErrorType<HTTPValidationError>,
@@ -718,6 +715,7 @@ export function useBooksGetBook<
   },
   queryClient?: QueryClient
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Get Book */
 export function useBooksGetBook<
   TData = Awaited<ReturnType<typeof booksGetBook>>,
   TError = ErrorType<HTTPValidationError>,
@@ -737,6 +735,7 @@ export function useBooksGetBook<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Get Book */
 export function useBooksGetBook<
   TData = Awaited<ReturnType<typeof booksGetBook>>,
   TError = ErrorType<HTTPValidationError>,
@@ -748,10 +747,7 @@ export function useBooksGetBook<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Get Book
- */
-
+/** @summary Get Book */
 export function useBooksGetBook<
   TData = Awaited<ReturnType<typeof booksGetBook>>,
   TError = ErrorType<HTTPValidationError>,
@@ -805,6 +801,7 @@ export const getBooksGetBookSuspenseQueryOptions = <
 export type BooksGetBookSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof booksGetBook>>>;
 export type BooksGetBookSuspenseQueryError = ErrorType<HTTPValidationError>;
 
+/** @summary Get Book */
 export function useBooksGetBookSuspense<
   TData = Awaited<ReturnType<typeof booksGetBook>>,
   TError = ErrorType<HTTPValidationError>,
@@ -818,6 +815,7 @@ export function useBooksGetBookSuspense<
   },
   queryClient?: QueryClient
 ): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Get Book */
 export function useBooksGetBookSuspense<
   TData = Awaited<ReturnType<typeof booksGetBook>>,
   TError = ErrorType<HTTPValidationError>,
@@ -831,6 +829,7 @@ export function useBooksGetBookSuspense<
   },
   queryClient?: QueryClient
 ): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Get Book */
 export function useBooksGetBookSuspense<
   TData = Awaited<ReturnType<typeof booksGetBook>>,
   TError = ErrorType<HTTPValidationError>,
@@ -844,10 +843,7 @@ export function useBooksGetBookSuspense<
   },
   queryClient?: QueryClient
 ): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Get Book
- */
-
+/** @summary Get Book */
 export function useBooksGetBookSuspense<
   TData = Awaited<ReturnType<typeof booksGetBook>>,
   TError = ErrorType<HTTPValidationError>,
@@ -927,9 +923,7 @@ export type BooksDeleteBookMutationResult = NonNullable<
 export type BooksDeleteBookMutationError = ErrorType<HTTPValidationError>;
 export type BooksDeleteBookMutationVariables = { bookId: string };
 
-/**
- * @summary Delete Book
- */
+/** @summary Delete Book */
 export const useBooksDeleteBook = <TError = ErrorType<HTTPValidationError>, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
@@ -1002,6 +996,7 @@ export type BooksListBookEngagementsQueryResult = NonNullable<
 >;
 export type BooksListBookEngagementsQueryError = ErrorType<HTTPValidationError>;
 
+/** @summary List Book Engagements */
 export function useBooksListBookEngagements<
   TData = Awaited<ReturnType<typeof booksListBookEngagements>>,
   TError = ErrorType<HTTPValidationError>,
@@ -1023,6 +1018,7 @@ export function useBooksListBookEngagements<
   },
   queryClient?: QueryClient
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary List Book Engagements */
 export function useBooksListBookEngagements<
   TData = Awaited<ReturnType<typeof booksListBookEngagements>>,
   TError = ErrorType<HTTPValidationError>,
@@ -1044,6 +1040,7 @@ export function useBooksListBookEngagements<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary List Book Engagements */
 export function useBooksListBookEngagements<
   TData = Awaited<ReturnType<typeof booksListBookEngagements>>,
   TError = ErrorType<HTTPValidationError>,
@@ -1057,10 +1054,7 @@ export function useBooksListBookEngagements<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary List Book Engagements
- */
-
+/** @summary List Book Engagements */
 export function useBooksListBookEngagements<
   TData = Awaited<ReturnType<typeof booksListBookEngagements>>,
   TError = ErrorType<HTTPValidationError>,
@@ -1121,6 +1115,7 @@ export type BooksListBookEngagementsSuspenseQueryResult = NonNullable<
 >;
 export type BooksListBookEngagementsSuspenseQueryError = ErrorType<HTTPValidationError>;
 
+/** @summary List Book Engagements */
 export function useBooksListBookEngagementsSuspense<
   TData = Awaited<ReturnType<typeof booksListBookEngagements>>,
   TError = ErrorType<HTTPValidationError>,
@@ -1134,6 +1129,7 @@ export function useBooksListBookEngagementsSuspense<
   },
   queryClient?: QueryClient
 ): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary List Book Engagements */
 export function useBooksListBookEngagementsSuspense<
   TData = Awaited<ReturnType<typeof booksListBookEngagements>>,
   TError = ErrorType<HTTPValidationError>,
@@ -1147,6 +1143,7 @@ export function useBooksListBookEngagementsSuspense<
   },
   queryClient?: QueryClient
 ): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary List Book Engagements */
 export function useBooksListBookEngagementsSuspense<
   TData = Awaited<ReturnType<typeof booksListBookEngagements>>,
   TError = ErrorType<HTTPValidationError>,
@@ -1160,10 +1157,7 @@ export function useBooksListBookEngagementsSuspense<
   },
   queryClient?: QueryClient
 ): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary List Book Engagements
- */
-
+/** @summary List Book Engagements */
 export function useBooksListBookEngagementsSuspense<
   TData = Awaited<ReturnType<typeof booksListBookEngagements>>,
   TError = ErrorType<HTTPValidationError>,
@@ -1256,9 +1250,7 @@ export type BooksAddRecommenderMutationVariables = {
   data: BookRecommendationWrite;
 };
 
-/**
- * @summary Add Recommender
- */
+/** @summary Add Recommender */
 export const useBooksAddRecommender = <TError = ErrorType<HTTPValidationError>, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
@@ -1331,6 +1323,7 @@ export type BooksListBookRecommendationsQueryResult = NonNullable<
 >;
 export type BooksListBookRecommendationsQueryError = ErrorType<HTTPValidationError>;
 
+/** @summary List Book Recommendations */
 export function useBooksListBookRecommendations<
   TData = Awaited<ReturnType<typeof booksListBookRecommendations>>,
   TError = ErrorType<HTTPValidationError>,
@@ -1352,6 +1345,7 @@ export function useBooksListBookRecommendations<
   },
   queryClient?: QueryClient
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary List Book Recommendations */
 export function useBooksListBookRecommendations<
   TData = Awaited<ReturnType<typeof booksListBookRecommendations>>,
   TError = ErrorType<HTTPValidationError>,
@@ -1373,6 +1367,7 @@ export function useBooksListBookRecommendations<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary List Book Recommendations */
 export function useBooksListBookRecommendations<
   TData = Awaited<ReturnType<typeof booksListBookRecommendations>>,
   TError = ErrorType<HTTPValidationError>,
@@ -1386,10 +1381,7 @@ export function useBooksListBookRecommendations<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary List Book Recommendations
- */
-
+/** @summary List Book Recommendations */
 export function useBooksListBookRecommendations<
   TData = Awaited<ReturnType<typeof booksListBookRecommendations>>,
   TError = ErrorType<HTTPValidationError>,
@@ -1454,6 +1446,7 @@ export type BooksListBookRecommendationsSuspenseQueryResult = NonNullable<
 >;
 export type BooksListBookRecommendationsSuspenseQueryError = ErrorType<HTTPValidationError>;
 
+/** @summary List Book Recommendations */
 export function useBooksListBookRecommendationsSuspense<
   TData = Awaited<ReturnType<typeof booksListBookRecommendations>>,
   TError = ErrorType<HTTPValidationError>,
@@ -1471,6 +1464,7 @@ export function useBooksListBookRecommendationsSuspense<
   },
   queryClient?: QueryClient
 ): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary List Book Recommendations */
 export function useBooksListBookRecommendationsSuspense<
   TData = Awaited<ReturnType<typeof booksListBookRecommendations>>,
   TError = ErrorType<HTTPValidationError>,
@@ -1488,6 +1482,7 @@ export function useBooksListBookRecommendationsSuspense<
   },
   queryClient?: QueryClient
 ): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary List Book Recommendations */
 export function useBooksListBookRecommendationsSuspense<
   TData = Awaited<ReturnType<typeof booksListBookRecommendations>>,
   TError = ErrorType<HTTPValidationError>,
@@ -1505,10 +1500,7 @@ export function useBooksListBookRecommendationsSuspense<
   },
   queryClient?: QueryClient
 ): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary List Book Recommendations
- */
-
+/** @summary List Book Recommendations */
 export function useBooksListBookRecommendationsSuspense<
   TData = Awaited<ReturnType<typeof booksListBookRecommendations>>,
   TError = ErrorType<HTTPValidationError>,
@@ -1596,9 +1588,7 @@ export type BooksDeleteRecommendationMutationResult = NonNullable<
 export type BooksDeleteRecommendationMutationError = ErrorType<HTTPValidationError>;
 export type BooksDeleteRecommendationMutationVariables = { bookId: string; recommenderId: string };
 
-/**
- * @summary Delete Recommendation
- */
+/** @summary Delete Recommendation */
 export const useBooksDeleteRecommendation = <
   TError = ErrorType<HTTPValidationError>,
   TContext = unknown,

@@ -127,9 +127,7 @@ export type EngagementsWriteEngagementMutationBody = EngagementWrite;
 export type EngagementsWriteEngagementMutationError = ErrorType<HTTPValidationError>;
 export type EngagementsWriteEngagementMutationVariables = { data: EngagementWrite };
 
-/**
- * @summary Write Engagement
- */
+/** @summary Write Engagement */
 export const useEngagementsWriteEngagement = <
   TError = ErrorType<HTTPValidationError>,
   TContext = unknown,
@@ -204,6 +202,7 @@ export type EngagementsListEngagementsQueryResult = NonNullable<
 >;
 export type EngagementsListEngagementsQueryError = ErrorType<HTTPValidationError>;
 
+/** @summary List Engagements */
 export function useEngagementsListEngagements<
   TData = Awaited<ReturnType<typeof engagementsListEngagements>>,
   TError = ErrorType<HTTPValidationError>,
@@ -225,6 +224,7 @@ export function useEngagementsListEngagements<
   },
   queryClient?: QueryClient
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary List Engagements */
 export function useEngagementsListEngagements<
   TData = Awaited<ReturnType<typeof engagementsListEngagements>>,
   TError = ErrorType<HTTPValidationError>,
@@ -246,6 +246,7 @@ export function useEngagementsListEngagements<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary List Engagements */
 export function useEngagementsListEngagements<
   TData = Awaited<ReturnType<typeof engagementsListEngagements>>,
   TError = ErrorType<HTTPValidationError>,
@@ -259,10 +260,7 @@ export function useEngagementsListEngagements<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary List Engagements
- */
-
+/** @summary List Engagements */
 export function useEngagementsListEngagements<
   TData = Awaited<ReturnType<typeof engagementsListEngagements>>,
   TError = ErrorType<HTTPValidationError>,
@@ -323,6 +321,7 @@ export type EngagementsListEngagementsSuspenseQueryResult = NonNullable<
 >;
 export type EngagementsListEngagementsSuspenseQueryError = ErrorType<HTTPValidationError>;
 
+/** @summary List Engagements */
 export function useEngagementsListEngagementsSuspense<
   TData = Awaited<ReturnType<typeof engagementsListEngagements>>,
   TError = ErrorType<HTTPValidationError>,
@@ -336,6 +335,7 @@ export function useEngagementsListEngagementsSuspense<
   },
   queryClient?: QueryClient
 ): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary List Engagements */
 export function useEngagementsListEngagementsSuspense<
   TData = Awaited<ReturnType<typeof engagementsListEngagements>>,
   TError = ErrorType<HTTPValidationError>,
@@ -349,6 +349,7 @@ export function useEngagementsListEngagementsSuspense<
   },
   queryClient?: QueryClient
 ): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary List Engagements */
 export function useEngagementsListEngagementsSuspense<
   TData = Awaited<ReturnType<typeof engagementsListEngagements>>,
   TError = ErrorType<HTTPValidationError>,
@@ -362,10 +363,7 @@ export function useEngagementsListEngagementsSuspense<
   },
   queryClient?: QueryClient
 ): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary List Engagements
- */
-
+/** @summary List Engagements */
 export function useEngagementsListEngagementsSuspense<
   TData = Awaited<ReturnType<typeof engagementsListEngagements>>,
   TError = ErrorType<HTTPValidationError>,
@@ -459,9 +457,7 @@ export type EngagementsUpdateEngagementDatesMutationVariables = {
   data: EngagementDatesUpdate;
 };
 
-/**
- * @summary Update Engagement Dates
- */
+/** @summary Update Engagement Dates */
 export const useEngagementsUpdateEngagementDates = <
   TError = ErrorType<HTTPValidationError>,
   TContext = unknown,
@@ -537,6 +533,7 @@ export type EngagementsGetEngagementQueryResult = NonNullable<
 >;
 export type EngagementsGetEngagementQueryError = ErrorType<HTTPValidationError>;
 
+/** @summary Get Engagement */
 export function useEngagementsGetEngagement<
   TData = Awaited<ReturnType<typeof engagementsGetEngagement>>,
   TError = ErrorType<HTTPValidationError>,
@@ -558,6 +555,7 @@ export function useEngagementsGetEngagement<
   },
   queryClient?: QueryClient
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Get Engagement */
 export function useEngagementsGetEngagement<
   TData = Awaited<ReturnType<typeof engagementsGetEngagement>>,
   TError = ErrorType<HTTPValidationError>,
@@ -579,6 +577,7 @@ export function useEngagementsGetEngagement<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Get Engagement */
 export function useEngagementsGetEngagement<
   TData = Awaited<ReturnType<typeof engagementsGetEngagement>>,
   TError = ErrorType<HTTPValidationError>,
@@ -592,10 +591,7 @@ export function useEngagementsGetEngagement<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Get Engagement
- */
-
+/** @summary Get Engagement */
 export function useEngagementsGetEngagement<
   TData = Awaited<ReturnType<typeof engagementsGetEngagement>>,
   TError = ErrorType<HTTPValidationError>,
@@ -656,6 +652,7 @@ export type EngagementsGetEngagementSuspenseQueryResult = NonNullable<
 >;
 export type EngagementsGetEngagementSuspenseQueryError = ErrorType<HTTPValidationError>;
 
+/** @summary Get Engagement */
 export function useEngagementsGetEngagementSuspense<
   TData = Awaited<ReturnType<typeof engagementsGetEngagement>>,
   TError = ErrorType<HTTPValidationError>,
@@ -669,6 +666,7 @@ export function useEngagementsGetEngagementSuspense<
   },
   queryClient?: QueryClient
 ): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Get Engagement */
 export function useEngagementsGetEngagementSuspense<
   TData = Awaited<ReturnType<typeof engagementsGetEngagement>>,
   TError = ErrorType<HTTPValidationError>,
@@ -682,6 +680,7 @@ export function useEngagementsGetEngagementSuspense<
   },
   queryClient?: QueryClient
 ): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Get Engagement */
 export function useEngagementsGetEngagementSuspense<
   TData = Awaited<ReturnType<typeof engagementsGetEngagement>>,
   TError = ErrorType<HTTPValidationError>,
@@ -695,10 +694,7 @@ export function useEngagementsGetEngagementSuspense<
   },
   queryClient?: QueryClient
 ): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Get Engagement
- */
-
+/** @summary Get Engagement */
 export function useEngagementsGetEngagementSuspense<
   TData = Awaited<ReturnType<typeof engagementsGetEngagement>>,
   TError = ErrorType<HTTPValidationError>,
@@ -782,9 +778,7 @@ export type EngagementsDeleteEngagementMutationResult = NonNullable<
 export type EngagementsDeleteEngagementMutationError = ErrorType<HTTPValidationError>;
 export type EngagementsDeleteEngagementMutationVariables = { engagementId: string };
 
-/**
- * @summary Delete Engagement
- */
+/** @summary Delete Engagement */
 export const useEngagementsDeleteEngagement = <
   TError = ErrorType<HTTPValidationError>,
   TContext = unknown,
@@ -876,9 +870,7 @@ export type EngagementsLogProgressMutationVariables = {
   data: ProgressLogCreate;
 };
 
-/**
- * @summary Log Progress
- */
+/** @summary Log Progress */
 export const useEngagementsLogProgress = <
   TError = ErrorType<HTTPValidationError>,
   TContext = unknown,
@@ -954,6 +946,7 @@ export type EngagementsListProgressLogsQueryResult = NonNullable<
 >;
 export type EngagementsListProgressLogsQueryError = ErrorType<HTTPValidationError>;
 
+/** @summary List Progress Logs */
 export function useEngagementsListProgressLogs<
   TData = Awaited<ReturnType<typeof engagementsListProgressLogs>>,
   TError = ErrorType<HTTPValidationError>,
@@ -975,6 +968,7 @@ export function useEngagementsListProgressLogs<
   },
   queryClient?: QueryClient
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary List Progress Logs */
 export function useEngagementsListProgressLogs<
   TData = Awaited<ReturnType<typeof engagementsListProgressLogs>>,
   TError = ErrorType<HTTPValidationError>,
@@ -996,6 +990,7 @@ export function useEngagementsListProgressLogs<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary List Progress Logs */
 export function useEngagementsListProgressLogs<
   TData = Awaited<ReturnType<typeof engagementsListProgressLogs>>,
   TError = ErrorType<HTTPValidationError>,
@@ -1009,10 +1004,7 @@ export function useEngagementsListProgressLogs<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary List Progress Logs
- */
-
+/** @summary List Progress Logs */
 export function useEngagementsListProgressLogs<
   TData = Awaited<ReturnType<typeof engagementsListProgressLogs>>,
   TError = ErrorType<HTTPValidationError>,
@@ -1077,6 +1069,7 @@ export type EngagementsListProgressLogsSuspenseQueryResult = NonNullable<
 >;
 export type EngagementsListProgressLogsSuspenseQueryError = ErrorType<HTTPValidationError>;
 
+/** @summary List Progress Logs */
 export function useEngagementsListProgressLogsSuspense<
   TData = Awaited<ReturnType<typeof engagementsListProgressLogs>>,
   TError = ErrorType<HTTPValidationError>,
@@ -1094,6 +1087,7 @@ export function useEngagementsListProgressLogsSuspense<
   },
   queryClient?: QueryClient
 ): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary List Progress Logs */
 export function useEngagementsListProgressLogsSuspense<
   TData = Awaited<ReturnType<typeof engagementsListProgressLogs>>,
   TError = ErrorType<HTTPValidationError>,
@@ -1111,6 +1105,7 @@ export function useEngagementsListProgressLogsSuspense<
   },
   queryClient?: QueryClient
 ): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary List Progress Logs */
 export function useEngagementsListProgressLogsSuspense<
   TData = Awaited<ReturnType<typeof engagementsListProgressLogs>>,
   TError = ErrorType<HTTPValidationError>,
@@ -1128,10 +1123,7 @@ export function useEngagementsListProgressLogsSuspense<
   },
   queryClient?: QueryClient
 ): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary List Progress Logs
- */
-
+/** @summary List Progress Logs */
 export function useEngagementsListProgressLogsSuspense<
   TData = Awaited<ReturnType<typeof engagementsListProgressLogs>>,
   TError = ErrorType<HTTPValidationError>,
@@ -1231,9 +1223,7 @@ export type EngagementsUpdateProgressLogMutationVariables = {
   data: ProgressLogUpdate;
 };
 
-/**
- * @summary Update Progress Log
- */
+/** @summary Update Progress Log */
 export const useEngagementsUpdateProgressLog = <
   TError = ErrorType<HTTPValidationError>,
   TContext = unknown,
@@ -1317,9 +1307,7 @@ export type EngagementsDeleteProgressLogMutationResult = NonNullable<
 export type EngagementsDeleteProgressLogMutationError = ErrorType<HTTPValidationError>;
 export type EngagementsDeleteProgressLogMutationVariables = { engagementId: string; logId: string };
 
-/**
- * @summary Delete Progress Log
- */
+/** @summary Delete Progress Log */
 export const useEngagementsDeleteProgressLog = <
   TError = ErrorType<HTTPValidationError>,
   TContext = unknown,
@@ -1395,6 +1383,7 @@ export type EngagementsListBindingsQueryResult = NonNullable<
 >;
 export type EngagementsListBindingsQueryError = ErrorType<HTTPValidationError>;
 
+/** @summary List Bindings */
 export function useEngagementsListBindings<
   TData = Awaited<ReturnType<typeof engagementsListBindings>>,
   TError = ErrorType<HTTPValidationError>,
@@ -1416,6 +1405,7 @@ export function useEngagementsListBindings<
   },
   queryClient?: QueryClient
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary List Bindings */
 export function useEngagementsListBindings<
   TData = Awaited<ReturnType<typeof engagementsListBindings>>,
   TError = ErrorType<HTTPValidationError>,
@@ -1437,6 +1427,7 @@ export function useEngagementsListBindings<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary List Bindings */
 export function useEngagementsListBindings<
   TData = Awaited<ReturnType<typeof engagementsListBindings>>,
   TError = ErrorType<HTTPValidationError>,
@@ -1450,10 +1441,7 @@ export function useEngagementsListBindings<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary List Bindings
- */
-
+/** @summary List Bindings */
 export function useEngagementsListBindings<
   TData = Awaited<ReturnType<typeof engagementsListBindings>>,
   TError = ErrorType<HTTPValidationError>,
@@ -1514,6 +1502,7 @@ export type EngagementsListBindingsSuspenseQueryResult = NonNullable<
 >;
 export type EngagementsListBindingsSuspenseQueryError = ErrorType<HTTPValidationError>;
 
+/** @summary List Bindings */
 export function useEngagementsListBindingsSuspense<
   TData = Awaited<ReturnType<typeof engagementsListBindings>>,
   TError = ErrorType<HTTPValidationError>,
@@ -1527,6 +1516,7 @@ export function useEngagementsListBindingsSuspense<
   },
   queryClient?: QueryClient
 ): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary List Bindings */
 export function useEngagementsListBindingsSuspense<
   TData = Awaited<ReturnType<typeof engagementsListBindings>>,
   TError = ErrorType<HTTPValidationError>,
@@ -1540,6 +1530,7 @@ export function useEngagementsListBindingsSuspense<
   },
   queryClient?: QueryClient
 ): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary List Bindings */
 export function useEngagementsListBindingsSuspense<
   TData = Awaited<ReturnType<typeof engagementsListBindings>>,
   TError = ErrorType<HTTPValidationError>,
@@ -1553,10 +1544,7 @@ export function useEngagementsListBindingsSuspense<
   },
   queryClient?: QueryClient
 ): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary List Bindings
- */
-
+/** @summary List Bindings */
 export function useEngagementsListBindingsSuspense<
   TData = Awaited<ReturnType<typeof engagementsListBindings>>,
   TError = ErrorType<HTTPValidationError>,
@@ -1640,9 +1628,7 @@ export type EngagementsDeleteBindingMutationResult = NonNullable<
 export type EngagementsDeleteBindingMutationError = ErrorType<HTTPValidationError>;
 export type EngagementsDeleteBindingMutationVariables = { engagementId: string; editionId: string };
 
-/**
- * @summary Delete Binding
- */
+/** @summary Delete Binding */
 export const useEngagementsDeleteBinding = <
   TError = ErrorType<HTTPValidationError>,
   TContext = unknown,
@@ -1731,9 +1717,7 @@ export type EngagementsUpsertReviewMutationBody = ReviewUpsert;
 export type EngagementsUpsertReviewMutationError = ErrorType<HTTPValidationError>;
 export type EngagementsUpsertReviewMutationVariables = { engagementId: string; data: ReviewUpsert };
 
-/**
- * @summary Upsert Review
- */
+/** @summary Upsert Review */
 export const useEngagementsUpsertReview = <
   TError = ErrorType<HTTPValidationError>,
   TContext = unknown,

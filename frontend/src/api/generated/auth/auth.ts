@@ -93,6 +93,7 @@ export const getAuthLoginQueryOptions = <
 export type AuthLoginQueryResult = NonNullable<Awaited<ReturnType<typeof authLogin>>>;
 export type AuthLoginQueryError = ErrorType<unknown>;
 
+/** @summary Login */
 export function useAuthLogin<
   TData = Awaited<ReturnType<typeof authLogin>>,
   TError = ErrorType<unknown>,
@@ -111,6 +112,7 @@ export function useAuthLogin<
   },
   queryClient?: QueryClient
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Login */
 export function useAuthLogin<
   TData = Awaited<ReturnType<typeof authLogin>>,
   TError = ErrorType<unknown>,
@@ -129,6 +131,7 @@ export function useAuthLogin<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Login */
 export function useAuthLogin<
   TData = Awaited<ReturnType<typeof authLogin>>,
   TError = ErrorType<unknown>,
@@ -139,10 +142,7 @@ export function useAuthLogin<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Login
- */
-
+/** @summary Login */
 export function useAuthLogin<
   TData = Awaited<ReturnType<typeof authLogin>>,
   TError = ErrorType<unknown>,
@@ -190,6 +190,7 @@ export const getAuthLoginSuspenseQueryOptions = <
 export type AuthLoginSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof authLogin>>>;
 export type AuthLoginSuspenseQueryError = ErrorType<unknown>;
 
+/** @summary Login */
 export function useAuthLoginSuspense<
   TData = Awaited<ReturnType<typeof authLogin>>,
   TError = ErrorType<unknown>,
@@ -200,6 +201,7 @@ export function useAuthLoginSuspense<
   },
   queryClient?: QueryClient
 ): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Login */
 export function useAuthLoginSuspense<
   TData = Awaited<ReturnType<typeof authLogin>>,
   TError = ErrorType<unknown>,
@@ -210,6 +212,7 @@ export function useAuthLoginSuspense<
   },
   queryClient?: QueryClient
 ): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Login */
 export function useAuthLoginSuspense<
   TData = Awaited<ReturnType<typeof authLogin>>,
   TError = ErrorType<unknown>,
@@ -220,10 +223,7 @@ export function useAuthLoginSuspense<
   },
   queryClient?: QueryClient
 ): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Login
- */
-
+/** @summary Login */
 export function useAuthLoginSuspense<
   TData = Awaited<ReturnType<typeof authLogin>>,
   TError = ErrorType<unknown>,
@@ -282,6 +282,7 @@ export const getAuthCallbackQueryOptions = <
 export type AuthCallbackQueryResult = NonNullable<Awaited<ReturnType<typeof authCallback>>>;
 export type AuthCallbackQueryError = ErrorType<unknown>;
 
+/** @summary Callback */
 export function useAuthCallback<
   TData = Awaited<ReturnType<typeof authCallback>>,
   TError = ErrorType<unknown>,
@@ -300,6 +301,7 @@ export function useAuthCallback<
   },
   queryClient?: QueryClient
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Callback */
 export function useAuthCallback<
   TData = Awaited<ReturnType<typeof authCallback>>,
   TError = ErrorType<unknown>,
@@ -318,6 +320,7 @@ export function useAuthCallback<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Callback */
 export function useAuthCallback<
   TData = Awaited<ReturnType<typeof authCallback>>,
   TError = ErrorType<unknown>,
@@ -328,10 +331,7 @@ export function useAuthCallback<
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Callback
- */
-
+/** @summary Callback */
 export function useAuthCallback<
   TData = Awaited<ReturnType<typeof authCallback>>,
   TError = ErrorType<unknown>,
@@ -379,6 +379,7 @@ export const getAuthCallbackSuspenseQueryOptions = <
 export type AuthCallbackSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof authCallback>>>;
 export type AuthCallbackSuspenseQueryError = ErrorType<unknown>;
 
+/** @summary Callback */
 export function useAuthCallbackSuspense<
   TData = Awaited<ReturnType<typeof authCallback>>,
   TError = ErrorType<unknown>,
@@ -391,6 +392,7 @@ export function useAuthCallbackSuspense<
   },
   queryClient?: QueryClient
 ): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Callback */
 export function useAuthCallbackSuspense<
   TData = Awaited<ReturnType<typeof authCallback>>,
   TError = ErrorType<unknown>,
@@ -403,6 +405,7 @@ export function useAuthCallbackSuspense<
   },
   queryClient?: QueryClient
 ): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Callback */
 export function useAuthCallbackSuspense<
   TData = Awaited<ReturnType<typeof authCallback>>,
   TError = ErrorType<unknown>,
@@ -415,10 +418,7 @@ export function useAuthCallbackSuspense<
   },
   queryClient?: QueryClient
 ): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Callback
- */
-
+/** @summary Callback */
 export function useAuthCallbackSuspense<
   TData = Awaited<ReturnType<typeof authCallback>>,
   TError = ErrorType<unknown>,
@@ -476,6 +476,7 @@ export const getAuthMeQueryOptions = <
 export type AuthMeQueryResult = NonNullable<Awaited<ReturnType<typeof authMe>>>;
 export type AuthMeQueryError = ErrorType<unknown>;
 
+/** @summary Me */
 export function useAuthMe<TData = Awaited<ReturnType<typeof authMe>>, TError = ErrorType<unknown>>(
   options: {
     query: Partial<UseQueryOptions<Awaited<ReturnType<typeof authMe>>, TError, TData>> &
@@ -491,6 +492,7 @@ export function useAuthMe<TData = Awaited<ReturnType<typeof authMe>>, TError = E
   },
   queryClient?: QueryClient
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Me */
 export function useAuthMe<TData = Awaited<ReturnType<typeof authMe>>, TError = ErrorType<unknown>>(
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof authMe>>, TError, TData>> &
@@ -506,6 +508,7 @@ export function useAuthMe<TData = Awaited<ReturnType<typeof authMe>>, TError = E
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Me */
 export function useAuthMe<TData = Awaited<ReturnType<typeof authMe>>, TError = ErrorType<unknown>>(
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof authMe>>, TError, TData>>;
@@ -513,10 +516,7 @@ export function useAuthMe<TData = Awaited<ReturnType<typeof authMe>>, TError = E
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Me
- */
-
+/** @summary Me */
 export function useAuthMe<TData = Awaited<ReturnType<typeof authMe>>, TError = ErrorType<unknown>>(
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof authMe>>, TError, TData>>;
@@ -561,6 +561,7 @@ export const getAuthMeSuspenseQueryOptions = <
 export type AuthMeSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof authMe>>>;
 export type AuthMeSuspenseQueryError = ErrorType<unknown>;
 
+/** @summary Me */
 export function useAuthMeSuspense<
   TData = Awaited<ReturnType<typeof authMe>>,
   TError = ErrorType<unknown>,
@@ -571,6 +572,7 @@ export function useAuthMeSuspense<
   },
   queryClient?: QueryClient
 ): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Me */
 export function useAuthMeSuspense<
   TData = Awaited<ReturnType<typeof authMe>>,
   TError = ErrorType<unknown>,
@@ -581,6 +583,7 @@ export function useAuthMeSuspense<
   },
   queryClient?: QueryClient
 ): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Me */
 export function useAuthMeSuspense<
   TData = Awaited<ReturnType<typeof authMe>>,
   TError = ErrorType<unknown>,
@@ -591,10 +594,7 @@ export function useAuthMeSuspense<
   },
   queryClient?: QueryClient
 ): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * @summary Me
- */
-
+/** @summary Me */
 export function useAuthMeSuspense<
   TData = Awaited<ReturnType<typeof authMe>>,
   TError = ErrorType<unknown>,
@@ -655,9 +655,7 @@ export type AuthLogoutMutationResult = NonNullable<Awaited<ReturnType<typeof aut
 
 export type AuthLogoutMutationError = ErrorType<unknown>;
 
-/**
- * @summary Logout
- */
+/** @summary Logout */
 export const useAuthLogout = <TError = ErrorType<unknown>, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<Awaited<ReturnType<typeof authLogout>>, TError, void, TContext>;
@@ -730,9 +728,7 @@ export type AuthTestLoginMutationBody = TestLoginRequest | undefined;
 export type AuthTestLoginMutationError = ErrorType<HTTPValidationError>;
 export type AuthTestLoginMutationVariables = { data?: TestLoginRequest };
 
-/**
- * @summary Test Login
- */
+/** @summary Test Login */
 export const useAuthTestLogin = <TError = ErrorType<HTTPValidationError>, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<

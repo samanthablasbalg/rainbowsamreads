@@ -15,7 +15,10 @@ import type {
   EngagementRead,
 } from '../readingTracker.schemas';
 
-export const getBooksListBooksResponseMock = (): CatalogBookRead[] =>
+export const getBooksListBooksResponseMock = (
+  overrideResponse?: CatalogBookRead[]
+): CatalogBookRead[] =>
+  overrideResponse ??
   Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
     id: faker.string.uuid(),
     title: faker.string.alpha({ length: { min: 10, max: 20 } }),
@@ -106,7 +109,10 @@ export const getBooksCreateBookResponseMock = (
   ...overrideResponse,
 });
 
-export const getBooksSearchBooksResponseMock = (): BookSearchResult[] =>
+export const getBooksSearchBooksResponseMock = (
+  overrideResponse?: BookSearchResult[]
+): BookSearchResult[] =>
+  overrideResponse ??
   Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
     state: faker.helpers.arrayElement(['in_library', 'in_catalog', 'not_in_app'] as const),
     book_id: faker.helpers.arrayElement([faker.string.uuid(), null]),
@@ -218,7 +224,10 @@ export const getBooksGetBookResponseMock = (
   ...overrideResponse,
 });
 
-export const getBooksListBookEngagementsResponseMock = (): EngagementRead[] =>
+export const getBooksListBookEngagementsResponseMock = (
+  overrideResponse?: EngagementRead[]
+): EngagementRead[] =>
+  overrideResponse ??
   Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
     id: faker.string.uuid(),
     book: {
@@ -308,7 +317,10 @@ export const getBooksAddRecommenderResponseMock = (
   ...overrideResponse,
 });
 
-export const getBooksListBookRecommendationsResponseMock = (): BookRecommendationRead[] =>
+export const getBooksListBookRecommendationsResponseMock = (
+  overrideResponse?: BookRecommendationRead[]
+): BookRecommendationRead[] =>
+  overrideResponse ??
   Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
     recommender: {
       id: faker.string.uuid(),

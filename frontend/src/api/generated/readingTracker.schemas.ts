@@ -346,9 +346,7 @@ export type AuthLogout200 = { [key: string]: boolean };
 export type AuthTestLogin200 = { [key: string]: boolean };
 
 export type BooksSearchBooksParams = {
-  /**
-   * @minLength 1
-   */
+  /** @minLength 1 */
   q: string;
 };
 
