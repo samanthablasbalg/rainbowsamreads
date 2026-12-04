@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Catalog Query Performance</title>
+    <link rel="stylesheet" href="../assets/learning.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Catalog query performance</h1>
+        <p class="lede">
+          Follow the work from the page response to the SQL statements and down into the execution
+          plan.
+        </p>
+      </header>
+
+      <section>
+        <h2>Choose the evidence for the question</h2>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Question</th>
+              <th scope="col">What to inspect</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Does the app issue an extra query per item?</td>
+              <td>Count the SQL statements for a partial page and a full page.</td>
+            </tr>
+            <tr>
+              <td>Does the app ask for relationships outside the page?</td>
+              <td>
+                Compare the follow-up queries’ bound IDs with the returned books and engagements.
+              </td>
+            </tr>
+            <tr>
+              <td>How much does PostgreSQL read and sort?</td>
+              <td>
+                Replay the statement and parameters with <code>EXPLAIN (ANALYZE, BUFFERS)</code>.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          Keep the first two as regression tests. For a plan comparison, use the app role in a
+          disposable database and grow data outside the requested page. Read the scan feeding the
+          result, including <code>Rows Removed by Filter</code>. PostgreSQL averages
+          <code>actual rows</code> over <code>loops</code>, so <code>rows=0.20 loops=10</code>
+          means two rows were returned across ten executions.
+          <a href="../backend/tests/test_books.py">Catalog tests</a> ·
+          <a href="https://www.postgresql.org/docs/18/using-explain.html#USING-EXPLAIN-ANALYZE"
+            >PostgreSQL execution plans</a
+          >
+        </p>
+      </section>
+
+      <section>
+        <h2>What changed in the Catalog plan</h2>
+        <p>
+          Pages 1 and 50 returned the same books when the synthetic catalog grew from 1,000 to
+          10,000 books. The experiment ran under the restricted app role with another reader’s
+          engagements present.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Query shape</th>
+              <th scope="col">Engagement work observed</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Choose the representative before paging</td>
+              <td>
+                The scan grew from 883 to 8,833 rows and the sort from 383 to 3,833 eligible rows.
+              </td>
+            </tr>
+            <tr>
+              <td>Choose page IDs in a CTE before ranking</td>
+              <td>
+                The sort dropped to two candidates on page 1 and five on page 50. The scan still
+                grew.
+              </td>
+            </tr>
+            <tr>
+              <td>Choose a representative per book with an indexed lateral lookup</td>
+              <td>PostgreSQL performed ten indexed lookups per page at both catalog sizes.</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          A lateral join lets the inner query use the current book’s ID. Without a usable index,
+          PostgreSQL scanned the engagement table once for each page book in the experiment,
+          including books with no match. The full <code>(user_id, book_id)</code> index provides a
+          direct lookup for both open and ended engagements. The partial unique index enforces one
+          open engagement per reader and book.
+          <a
+            href="https://www.postgresql.org/docs/18/queries-table-expressions.html#QUERIES-LATERAL"
+            >Lateral joins</a
+          >
+          · <a href="https://www.postgresql.org/docs/18/indexes-partial.html">Partial indexes</a> ·
+          <a href="../backend/app/models/engagement.py">Engagement indexes</a>
+        </p>
+      </section>
+
+      <section>
+        <h2>Apply it to the next page query</h2>
+        <ul class="checklist">
+          <li>
+            Apply the offset and limit once, after sorting with a unique tie-breaker. Order the
+            final response too. Applying the offset again after joining the page rows wiped out
+            later pages.
+            <a href="../backend/app/services/books.py">Catalog query</a>
+          </li>
+          <li>
+            Fetch an exact total with a separate <code>COUNT(*)</code> so the total is available
+            even when the page is empty. The count cost grows with the data and took about 0.5–0.7
+            ms for 10,000 books in the local run.
+            <a href="https://www.postgresql.org/docs/18/functions-aggregate.html">Exact counts</a>
+          </li>
+          <li>
+            For personal shelves, filter by reader and status, sort by the shelf’s date, and load
+            related data for the selected page. In the synthetic Finished experiment, paging 1,800
+            rows down to 12 reduced JSON from 1.65 MB to 11 KB. PostgreSQL selected and sorted the
+            original shelf in about 1 ms. Measure the page before choosing a shelf index.
+            <a href="https://github.com/samanthablasbalg/rainbowsamreads/issues/367"
+              >Personal shelf pagination</a
+            >
+          </li>
+        </ul>
+      </section>
+    </main>
+  </body>
+</html>

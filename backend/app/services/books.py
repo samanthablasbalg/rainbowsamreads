@@ -3,7 +3,7 @@ from __future__ import annotations
 import datetime
 import uuid
 
-from sqlalchemy import case, or_, select
+from sqlalchemy import case, or_, select, true
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, aliased, selectinload
 
@@ -30,25 +30,37 @@ from app.models.enums import (
 from app.services.google_books import get_volume
 
 
-def list_catalog(db: Session) -> list[tuple[Book, Engagement | None]]:
-    selected_engagements = (
+def list_catalog(
+    db: Session, offset: int, limit: int
+) -> list[tuple[Book, Engagement | None]]:
+    page_books = (
+        select(Book.id)
+        .order_by(Book.title, Book.id)
+        .limit(limit)
+        .offset(offset)
+        .cte("page_books")
+    )
+    representative = (
         select(Engagement)
         .where(
+            Engagement.book_id == Book.id,
             Engagement.status.in_(OPEN_STATUSES | ENDED_STATUSES),
         )
-        .distinct(Engagement.book_id)
         .order_by(
-            Engagement.book_id,
             case((Engagement.status.in_(OPEN_STATUSES), 0), else_=1),
             Engagement.updated_at.desc(),
             Engagement.id,
         )
-        .subquery()
+        .limit(1)
+        .correlate(Book)
+        .lateral("representative_engagement")
     )
-    selected_engagement = aliased(Engagement, selected_engagements)
+    selected_engagement = aliased(Engagement, representative)
     rows = db.execute(
         select(Book, selected_engagement)
-        .outerjoin(selected_engagement, selected_engagement.book_id == Book.id)
+        .join(page_books, page_books.c.id == Book.id)
+        .order_by(Book.title, Book.id)
+        .outerjoin(selected_engagement, true())
         .options(
             selectinload(Book.book_authors).selectinload(BookAuthor.author),
             selectinload(Book.editions),

@@ -1,38 +1,394 @@
-import { getBooksListBooksMockHandler } from '@/api/generated/books/books.msw';
+import userEvent from '@testing-library/user-event';
+import {
+  getBooksDeleteBookMockHandler,
+  getBooksListBooksMockHandler,
+} from '@/api/generated/books/books.msw';
 import { server } from '@/test/msw-server';
-import { render, screen } from '@/test/render';
-import { buildCatalogBook } from '@/test/data-generators';
+import { render, screen, within } from '@/test/render';
+import { buildCatalogBook, buildCatalogPage } from '@/test/data-generators';
 import { Catalog } from './catalog';
 
 describe('Catalog', () => {
-  it('renders a row per book in the order the API returns them', async () => {
-    server.use(
-      getBooksListBooksMockHandler([
-        buildCatalogBook({ title: 'Dune' }),
-        buildCatalogBook({ title: 'Piranesi' }),
-      ])
+  describe('rendering', () => {
+    it('renders a row per book in the order the API returns them', async () => {
+      server.use(
+        getBooksListBooksMockHandler(
+          buildCatalogPage([
+            buildCatalogBook({ title: 'Dune' }),
+            buildCatalogBook({ title: 'Piranesi' }),
+          ])
+        )
+      );
+
+      render(<Catalog />);
+
+      const bookList = await screen.findByRole('list', { name: 'Catalog List' });
+      const rows = within(bookList).getAllByRole('listitem');
+      expect(rows.map((row) => row.getAttribute('aria-label'))).toEqual(['Dune', 'Piranesi']);
+    });
+
+    it('shows an empty state when there are no books', async () => {
+      server.use(getBooksListBooksMockHandler(buildCatalogPage([])));
+
+      render(<Catalog />);
+
+      expect(await screen.findByText('No books yet')).toBeVisible();
+    });
+
+    it('keeps a heading in the accessibility tree', async () => {
+      server.use(getBooksListBooksMockHandler(buildCatalogPage([])));
+
+      render(<Catalog />);
+
+      expect(await screen.findByRole('heading', { level: 1, name: 'Catalog' })).toBeInTheDocument();
+    });
+  });
+
+  describe('pagination controls', () => {
+    it('does not render pagination controls when there are ten or fewer books', async () => {
+      const titles = Array.from(
+        { length: 7 },
+        (_, index) => `book ${String(index + 1).padStart(2, '0')}`
+      );
+      const books = titles.map((title) => buildCatalogBook({ title }));
+      const pageSize = 10;
+
+      server.use(
+        getBooksListBooksMockHandler(({ request }) => {
+          const page = Number(new URL(request.url).searchParams.get('page') ?? '1');
+          const start = (page - 1) * pageSize;
+
+          return buildCatalogPage(books.slice(start, start + pageSize), {
+            page,
+            page_size: pageSize,
+            total: books.length,
+          });
+        })
+      );
+
+      render(<Catalog />);
+
+      expect(await screen.findByRole('list', { name: 'Catalog List' })).toBeVisible();
+      expect(screen.queryByRole('navigation', { name: 'pagination' })).not.toBeInTheDocument();
+    });
+
+    it('renders pagination controls when there are more than ten books', async () => {
+      const titles = Array.from(
+        { length: 73 },
+        (_, index) => `book ${String(index + 1).padStart(2, '0')}`
+      );
+      const books = titles.map((title) => buildCatalogBook({ title }));
+      const pageSize = 10;
+
+      server.use(
+        getBooksListBooksMockHandler(({ request }) => {
+          const page = Number(new URL(request.url).searchParams.get('page') ?? '1');
+          const start = (page - 1) * pageSize;
+
+          return buildCatalogPage(books.slice(start, start + pageSize), {
+            page,
+            page_size: pageSize,
+            total: books.length,
+          });
+        })
+      );
+
+      render(<Catalog />);
+
+      expect(await screen.findByRole('list', { name: 'Catalog List' })).toBeVisible();
+      const pagination = await screen.findByRole('navigation', { name: 'pagination' });
+      expect(pagination).toBeVisible();
+      expect(within(pagination).getByRole('link', { name: '1' })).toHaveAttribute(
+        'aria-current',
+        'page'
+      );
+    });
+
+    it('does not show ellipses when there are fewer than five pages', async () => {
+      const titles = Array.from(
+        { length: 43 },
+        (_, index) => `book ${String(index + 1).padStart(2, '0')}`
+      );
+      const books = titles.map((title) => buildCatalogBook({ title }));
+      const pageSize = 10;
+
+      server.use(
+        getBooksListBooksMockHandler(({ request }) => {
+          const page = Number(new URL(request.url).searchParams.get('page') ?? '1');
+          const start = (page - 1) * pageSize;
+
+          return buildCatalogPage(books.slice(start, start + pageSize), {
+            page,
+            page_size: pageSize,
+            total: books.length,
+          });
+        })
+      );
+
+      render(<Catalog />, { initialEntries: ['/?page=3'] });
+
+      const pagination = await screen.findByRole('navigation', { name: 'pagination' });
+      expect(within(pagination).queryByText('More pages')).not.toBeInTheDocument();
+      const paginationItems = within(pagination).getAllByRole('listitem');
+      const itemTexts = paginationItems.map((item) => item.textContent);
+      expect(itemTexts).toEqual(['Previous', '1', '2', '3', '4', '5', 'Next']);
+    });
+
+    it('renders a trailing ellipsis when there are more pages ahead of the current page', async () => {
+      const titles = Array.from(
+        { length: 73 },
+        (_, index) => `book ${String(index + 1).padStart(2, '0')}`
+      );
+      const books = titles.map((title) => buildCatalogBook({ title }));
+      const pageSize = 10;
+
+      server.use(
+        getBooksListBooksMockHandler(({ request }) => {
+          const page = Number(new URL(request.url).searchParams.get('page') ?? '1');
+          const start = (page - 1) * pageSize;
+
+          return buildCatalogPage(books.slice(start, start + pageSize), {
+            page,
+            page_size: pageSize,
+            total: books.length,
+          });
+        })
+      );
+
+      render(<Catalog />, { initialEntries: ['/?page=2'] });
+
+      const pagination = await screen.findByRole('navigation', { name: 'pagination' });
+      const paginationItems = within(pagination).getAllByRole('listitem');
+      const itemTexts = paginationItems.map((item) => item.textContent);
+      expect(itemTexts).toEqual(['Previous', '1', '2', '3', '4', '5', 'More pages', 'Next']);
+    });
+
+    it('renders a leading ellipsis when there are more pages earlier than the current page', async () => {
+      const titles = Array.from(
+        { length: 73 },
+        (_, index) => `book ${String(index + 1).padStart(2, '0')}`
+      );
+      const books = titles.map((title) => buildCatalogBook({ title }));
+      const pageSize = 10;
+
+      server.use(
+        getBooksListBooksMockHandler(({ request }) => {
+          const page = Number(new URL(request.url).searchParams.get('page') ?? '1');
+          const start = (page - 1) * pageSize;
+
+          return buildCatalogPage(books.slice(start, start + pageSize), {
+            page,
+            page_size: pageSize,
+            total: books.length,
+          });
+        })
+      );
+
+      render(<Catalog />, { initialEntries: ['/?page=6'] });
+
+      const pagination = await screen.findByRole('navigation', { name: 'pagination' });
+      const paginationItems = within(pagination).getAllByRole('listitem');
+      // Map over them to get an array of strings
+      const itemTexts = paginationItems.map((item) => item.textContent);
+
+      expect(itemTexts).toEqual(['Previous', 'More pages', '4', '5', '6', '7', '8', 'Next']);
+    });
+
+    it('only shows five page numbers when the current page is in the middle', async () => {
+      const titles = Array.from(
+        { length: 153 },
+        (_, index) => `book ${String(index + 1).padStart(2, '0')}`
+      );
+      const books = titles.map((title) => buildCatalogBook({ title }));
+      const pageSize = 10;
+
+      server.use(
+        getBooksListBooksMockHandler(({ request }) => {
+          const page = Number(new URL(request.url).searchParams.get('page') ?? '1');
+          const start = (page - 1) * pageSize;
+
+          return buildCatalogPage(books.slice(start, start + pageSize), {
+            page,
+            page_size: pageSize,
+            total: books.length,
+          });
+        })
+      );
+
+      render(<Catalog />, { initialEntries: ['/?page=9'] });
+
+      const pagination = await screen.findByRole('navigation', { name: 'pagination' });
+      const paginationItems = within(pagination).getAllByRole('listitem');
+      // Map over them to get an array of strings
+      const itemTexts = paginationItems.map((item) => item.textContent);
+
+      expect(itemTexts).toEqual([
+        'Previous',
+        'More pages',
+        '7',
+        '8',
+        '9',
+        '10',
+        '11',
+        'More pages',
+        'Next',
+      ]);
+    });
+  });
+
+  describe('pagination behavior', () => {
+    it('links to catalog pages and loads the linked page on click', async () => {
+      const user = userEvent.setup();
+      const books = ['Dune', 'Piranesi', 'Kindred'].map((title) => buildCatalogBook({ title }));
+
+      server.use(
+        getBooksListBooksMockHandler(({ request }) => {
+          const page = Number(new URL(request.url).searchParams.get('page') ?? '1');
+
+          return buildCatalogPage(books.slice(page - 1, page), {
+            page,
+            page_size: 1,
+            total: books.length,
+          });
+        })
+      );
+
+      render(<Catalog />, { initialEntries: ['/library/catalog'] });
+
+      const pagination = within(await screen.findByRole('navigation', { name: 'pagination' }));
+      const firstPagePrevious = pagination.getByRole('link', { name: 'Go to previous page' });
+      expect(firstPagePrevious).toHaveAttribute('aria-disabled', 'true');
+      expect(firstPagePrevious).not.toHaveAttribute('href');
+
+      const pageTwo = pagination.getByRole('link', { name: '2' });
+      expect(pageTwo).toHaveAttribute('href', '/library/catalog?page=2');
+      await user.click(pageTwo);
+      expect(await screen.findByRole('listitem', { name: 'Piranesi' })).toBeVisible();
+
+      const next = pagination.getByRole('link', { name: 'Go to next page' });
+      expect(next).toHaveAttribute('href', '/library/catalog?page=3');
+      await user.click(next);
+      expect(await screen.findByRole('listitem', { name: 'Kindred' })).toBeVisible();
+
+      const lastPageNext = pagination.getByRole('link', { name: 'Go to next page' });
+      expect(lastPageNext).toHaveAttribute('aria-disabled', 'true');
+      expect(lastPageNext).not.toHaveAttribute('href');
+
+      const previous = pagination.getByRole('link', { name: 'Go to previous page' });
+      expect(previous).toHaveAttribute('href', '/library/catalog?page=2');
+      await user.click(previous);
+      expect(await screen.findByRole('listitem', { name: 'Piranesi' })).toBeVisible();
+    });
+
+    it('navigates to the correct page when a query param is manually set', async () => {
+      const titles = Array.from(
+        { length: 53 },
+        (_, index) => `book ${String(index + 1).padStart(2, '0')}`
+      );
+      const books = titles.map((title) => buildCatalogBook({ title }));
+      const pageSize = 10;
+
+      server.use(
+        getBooksListBooksMockHandler(({ request }) => {
+          const page = Number(new URL(request.url).searchParams.get('page') ?? '1');
+          const start = (page - 1) * pageSize;
+
+          return buildCatalogPage(books.slice(start, start + pageSize), {
+            page,
+            page_size: pageSize,
+            total: books.length,
+          });
+        })
+      );
+
+      render(<Catalog />, { initialEntries: ['/?page=2'] });
+
+      const pagination = within(await screen.findByRole('navigation', { name: 'pagination' }));
+      expect(pagination.getByRole('link', { name: '2' })).toHaveAttribute('aria-current', 'page');
+      const bookList = await screen.findByRole('list', { name: 'Catalog List' });
+      const rows = within(bookList).getAllByRole('listitem');
+      expect(rows.map((row) => row.getAttribute('aria-label'))).toEqual(
+        Array.from({ length: 10 }, (_, index) => `book ${String(index + 11).padStart(2, '0')}`)
+      );
+    });
+
+    it.each(['0', '-1', 'abc', '1.5', '', '9007199254740992'])(
+      'requests page 1 when the page parameter is "%s"',
+      async (invalidPage) => {
+        const titles = Array.from(
+          { length: 53 },
+          (_, index) => `book ${String(index + 1).padStart(2, '0')}`
+        );
+        const books = titles.map((title) => buildCatalogBook({ title }));
+        const pageSize = 10;
+
+        server.use(
+          getBooksListBooksMockHandler(({ request }) => {
+            const page = Number(new URL(request.url).searchParams.get('page') ?? '1');
+            const start = (page - 1) * pageSize;
+
+            return buildCatalogPage(books.slice(start, start + pageSize), {
+              page,
+              page_size: pageSize,
+              total: books.length,
+            });
+          })
+        );
+
+        render(<Catalog />, { initialEntries: [`/?page=${invalidPage}`] });
+
+        const pagination = within(await screen.findByRole('navigation', { name: 'pagination' }));
+        expect(pagination.getByRole('link', { name: '1' })).toHaveAttribute('aria-current', 'page');
+      }
     );
 
-    render(<Catalog />);
+    it('returns to the previous page after deleting the only book on the last page', async () => {
+      const user = userEvent.setup();
+      const pageSize = 10;
+      const earlierBooks = Array.from({ length: pageSize * 2 }, (_, index) =>
+        buildCatalogBook({ title: `Book ${index + 1}` })
+      );
+      const lastBook = buildCatalogBook({ title: 'Piranesi' });
+      let books = [...earlierBooks, lastBook];
 
-    expect(await screen.findByRole('listitem', { name: 'Dune' })).toBeVisible();
-    const rows = screen.getAllByRole('listitem');
-    expect(rows.map((row) => row.getAttribute('aria-label'))).toEqual(['Dune', 'Piranesi']);
-  });
+      server.use(
+        getBooksListBooksMockHandler(({ request }) => {
+          const page = Number(new URL(request.url).searchParams.get('page') ?? '1');
+          const start = (page - 1) * pageSize;
 
-  it('shows an empty state when there are no books', async () => {
-    server.use(getBooksListBooksMockHandler([]));
+          return buildCatalogPage(books.slice(start, start + pageSize), {
+            page,
+            page_size: pageSize,
+            total: books.length,
+          });
+        }),
+        getBooksDeleteBookMockHandler(({ params }) => {
+          books = books.filter((book) => book.id !== params.bookId);
+        })
+      );
 
-    render(<Catalog />);
+      render(<Catalog />, { initialEntries: ['/?page=3'] });
 
-    expect(await screen.findByText('No books yet')).toBeVisible();
-  });
+      const pagination = await screen.findByRole('navigation', { name: 'pagination' });
+      expect(within(pagination).getByRole('link', { name: '3' })).toHaveAttribute(
+        'aria-current',
+        'page'
+      );
+      const bookList = await screen.findByRole('list', { name: 'Catalog List' });
+      const rows = within(bookList).getAllByRole('listitem');
+      expect(rows.map((row) => row.getAttribute('aria-label'))).toEqual(['Piranesi']);
 
-  it('keeps a heading in the accessibility tree', async () => {
-    server.use(getBooksListBooksMockHandler([]));
+      await user.click(await screen.findByRole('button', { name: 'More actions for Piranesi' }));
+      await user.click(await screen.findByRole('menuitem', { name: 'Delete Piranesi' }));
+      await user.click(await screen.findByRole('button', { name: 'Delete' }));
 
-    render(<Catalog />);
-
-    expect(await screen.findByRole('heading', { level: 1, name: 'Catalog' })).toBeInTheDocument();
+      expect(await screen.findByRole('listitem', { name: 'Book 11' })).toBeVisible();
+      const previousPagePagination = screen.getByRole('navigation', { name: 'pagination' });
+      expect(within(previousPagePagination).getByRole('link', { name: '2' })).toHaveAttribute(
+        'aria-current',
+        'page'
+      );
+      expect(screen.queryByText('No books yet')).not.toBeInTheDocument();
+    });
   });
 });

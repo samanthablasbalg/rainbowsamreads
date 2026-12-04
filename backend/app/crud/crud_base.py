@@ -4,7 +4,7 @@ from collections.abc import Sequence
 from typing import Any
 
 from pydantic import BaseModel
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from sqlalchemy.orm.interfaces import ORMOption
@@ -52,6 +52,10 @@ class CRUDBase[ModelType: Base]:
     ) -> list[ModelType]:
         stmt = select(self.model).options(*options)
         return list(db.execute(stmt).scalars().all())
+
+    def count(self, db: Session, **filters: Any) -> int:
+        stmt = select(func.count()).select_from(self.model).filter_by(**filters)
+        return db.execute(stmt).scalar_one()
 
     def create(self, db: Session, obj: ModelType) -> ModelType:
         db.add(obj)
