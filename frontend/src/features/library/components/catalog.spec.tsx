@@ -300,8 +300,8 @@ describe('Catalog', () => {
 
       render(<Catalog />, { initialEntries: ['/?page=2'] });
 
-      const pagination = await screen.findByRole('navigation', { name: 'pagination' });
-      expect(within(pagination).getByText('2')).toHaveAttribute('aria-current', 'page');
+      const pagination = within(await screen.findByRole('navigation', { name: 'pagination' }));
+      expect(pagination.getByRole('link', { name: '2' })).toHaveAttribute('aria-current', 'page');
       const bookList = await screen.findByRole('list', { name: 'Catalog List' });
       const rows = within(bookList).getAllByRole('listitem');
       expect(rows.map((row) => row.getAttribute('aria-label'))).toEqual(
@@ -332,8 +332,8 @@ describe('Catalog', () => {
 
       render(<Catalog />, { initialEntries: ['/?page=300'] });
 
-      const pagination = await screen.findByRole('navigation', { name: 'pagination' });
-      expect(within(pagination).getByText('1')).toHaveAttribute('aria-current', 'page');
+      const pagination = within(await screen.findByRole('navigation', { name: 'pagination' }));
+      expect(pagination.getByRole('link', { name: '1' })).toHaveAttribute('aria-current', 'page');
     });
 
     it('returns to the previous page after deleting the only book on the last page', async () => {
@@ -364,7 +364,10 @@ describe('Catalog', () => {
       render(<Catalog />, { initialEntries: ['/?page=3'] });
 
       const pagination = await screen.findByRole('navigation', { name: 'pagination' });
-      expect(within(pagination).getByText('3')).toHaveAttribute('aria-current', 'page');
+      expect(within(pagination).getByRole('link', { name: '3' })).toHaveAttribute(
+        'aria-current',
+        'page'
+      );
       const bookList = await screen.findByRole('list', { name: 'Catalog List' });
       const rows = within(bookList).getAllByRole('listitem');
       expect(rows.map((row) => row.getAttribute('aria-label'))).toEqual(['Piranesi']);
@@ -375,7 +378,10 @@ describe('Catalog', () => {
 
       expect(await screen.findByRole('listitem', { name: 'Book 11' })).toBeVisible();
       const previousPagePagination = screen.getByRole('navigation', { name: 'pagination' });
-      expect(within(previousPagePagination).getByText('2')).toHaveAttribute('aria-current', 'page');
+      expect(within(previousPagePagination).getByRole('link', { name: '2' })).toHaveAttribute(
+        'aria-current',
+        'page'
+      );
       expect(screen.queryByText('No books yet')).not.toBeInTheDocument();
     });
   });
