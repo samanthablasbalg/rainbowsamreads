@@ -108,7 +108,7 @@ export const getBooksListBooksResponseMock = (
     ]),
   })),
   page: faker.number.int(),
-  page_size: faker.number.int(),
+  page_size: faker.helpers.arrayElement([10, 20, 50] as const),
   total: faker.number.int(),
   ...overrideResponse,
 });

@@ -128,10 +128,19 @@ export interface CatalogBookRead {
   engagement: CatalogEngagementRead | null;
 }
 
+export type CatalogPageReadPageSize =
+  (typeof CatalogPageReadPageSize)[keyof typeof CatalogPageReadPageSize];
+
+export const CatalogPageReadPageSize = {
+  NUMBER_10: 10,
+  NUMBER_20: 20,
+  NUMBER_50: 50,
+} as const;
+
 export interface CatalogPageRead {
   items: CatalogBookRead[];
   page: number;
-  page_size: number;
+  page_size: CatalogPageReadPageSize;
   total: number;
 }
 
@@ -354,7 +363,17 @@ export type AuthTestLogin200 = { [key: string]: boolean };
 
 export type BooksListBooksParams = {
   page?: number;
+  page_size?: BooksListBooksPageSize;
 };
+
+export type BooksListBooksPageSize =
+  (typeof BooksListBooksPageSize)[keyof typeof BooksListBooksPageSize];
+
+export const BooksListBooksPageSize = {
+  NUMBER_10: 10,
+  NUMBER_20: 20,
+  NUMBER_50: 50,
+} as const;
 
 export type BooksSearchBooksParams = {
   /** @minLength 1 */
