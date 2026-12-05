@@ -13,17 +13,41 @@ import {
 } from '@/components/ui/pagination';
 import { useEffect, useRef } from 'react';
 import { createSearchParams, Link, useLocation, useSearchParams } from 'react-router';
+import { Field, FieldLabel } from '@/components/ui/field';
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
+  BooksListBooksPageSize,
+  CatalogPageReadPageSize,
+} from '@/api/generated/readingTracker.schemas';
 
 export function Catalog() {
   const [searchParams, setSearchParams] = useSearchParams();
+
+  const pageParam = searchParams.get('page') ?? '1';
+  const pageSizeParam = searchParams.get('page_size');
+  const pageSize =
+    Object.values(BooksListBooksPageSize).find((size) => String(size) === pageSizeParam) ??
+    BooksListBooksPageSize.NUMBER_10;
+
   const { key: locationKey } = useLocation();
   const lastValidLocationKey = useRef<string | null>(null);
-  const pageParam = searchParams.get('page') ?? '1';
+
   const requestedPage = Number(pageParam);
   const validPage =
     /^\d+$/.test(pageParam) && Number.isSafeInteger(requestedPage) && requestedPage > 0;
   const page = validPage ? requestedPage : 1;
-  const { data, isFetching } = useBooksListBooksSuspense({ page });
+
+  const { data, isFetching } = useBooksListBooksSuspense({
+    page,
+    page_size: pageSize,
+  });
 
   const totalPages = Math.ceil(data.total / data.page_size);
   const lastPage = Math.max(1, totalPages);
@@ -69,54 +93,101 @@ export function Catalog() {
             ))}
           </ul>
           {totalPages > 1 && (
-            <Pagination className="mt-6">
-              <PaginationContent>
-                <PaginationItem>
-                  <PaginationPrevious
-                    disabled={page <= 1}
-                    render={
-                      <Link
-                        to={{ search: createSearchParams({ page: String(page - 1) }).toString() }}
-                      />
-                    }
-                  />
-                </PaginationItem>
-                {totalPages > 5 && page > 3 && (
+            <div className="mt-6 flex items-center justify-between gap-4">
+              <Field orientation="horizontal" className="w-fit">
+                <FieldLabel htmlFor="select-rows-per-page">Rows per page</FieldLabel>
+                <Select
+                  defaultValue={CatalogPageReadPageSize.NUMBER_10}
+                  onValueChange={(value) => {
+                    setSearchParams(
+                      (currentParams) => {
+                        const nextParams = createSearchParams(currentParams);
+                        nextParams.set('page_size', String(value));
+                        nextParams.set('page', '1');
+                        return nextParams;
+                      },
+                      { replace: true }
+                    );
+                  }}
+                >
+                  <SelectTrigger className="w-20" id="select-rows-per-page">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent align="start">
+                    <SelectGroup>
+                      {Object.values(CatalogPageReadPageSize).map((size) => (
+                        <SelectItem key={size} value={String(size)}>
+                          {size}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
+              </Field>
+              <Pagination className="mx-0 w-auto">
+                <PaginationContent>
                   <PaginationItem>
-                    <PaginationEllipsis />
-                  </PaginationItem>
-                )}
-                {pages.map((pageNum) => (
-                  <PaginationItem key={pageNum}>
-                    <PaginationLink
-                      isActive={pageNum === page}
+                    <PaginationPrevious
+                      disabled={page <= 1}
                       render={
                         <Link
-                          to={{ search: createSearchParams({ page: String(pageNum) }).toString() }}
+                          to={{
+                            search: createSearchParams({
+                              page: String(page - 1),
+                              page_size: String(pageSize),
+                            }).toString(),
+                          }}
                         />
                       }
-                    >
-                      {pageNum}
-                    </PaginationLink>
+                    />
                   </PaginationItem>
-                ))}
-                {totalPages > 5 && page < totalPages - 2 && (
+                  {totalPages > 5 && page > 3 && (
+                    <PaginationItem>
+                      <PaginationEllipsis />
+                    </PaginationItem>
+                  )}
+                  {pages.map((pageNum) => (
+                    <PaginationItem key={pageNum}>
+                      <PaginationLink
+                        isActive={pageNum === page}
+                        render={
+                          <Link
+                            to={{
+                              search: createSearchParams({
+                                page: String(pageNum),
+                                page_size: String(pageSize),
+                              }).toString(),
+                            }}
+                          />
+                        }
+                      >
+                        {pageNum}
+                      </PaginationLink>
+                    </PaginationItem>
+                  ))}
+                  {totalPages > 5 && page < totalPages - 2 && (
+                    <PaginationItem>
+                      <PaginationEllipsis />
+                    </PaginationItem>
+                  )}
                   <PaginationItem>
-                    <PaginationEllipsis />
+                    <PaginationNext
+                      disabled={page >= totalPages}
+                      render={
+                        <Link
+                          to={{
+                            search: createSearchParams({
+                              page: String(page + 1),
+                              page_size: String(pageSize),
+                            }).toString(),
+                          }}
+                        />
+                      }
+                    />
                   </PaginationItem>
-                )}
-                <PaginationItem>
-                  <PaginationNext
-                    disabled={page >= totalPages}
-                    render={
-                      <Link
-                        to={{ search: createSearchParams({ page: String(page + 1) }).toString() }}
-                      />
-                    }
-                  />
-                </PaginationItem>
-              </PaginationContent>
-            </Pagination>
+                </PaginationContent>
+              </Pagination>
+            </div>
           )}
         </>
       )}
