@@ -53,6 +53,8 @@ export function Catalog() {
 
   if (pageOutOfRange) return <Pending />;
 
+  const rangeStart = (page - 1) * pageSize + 1;
+  const rangeEnd = Math.min(page * pageSize, data.total);
   const pages = getPageNumbers(page, totalPages);
 
   return (
@@ -71,12 +73,12 @@ export function Catalog() {
               <CatalogRow key={book.id} book={book} engagement={book.engagement} />
             ))}
           </ul>
-          {totalPages > 1 && (
-            <div className="mt-6 flex items-center justify-between gap-4">
+          <div className="mt-6 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+            <div className="flex w-full items-center justify-between gap-3 md:w-auto md:justify-start">
               <Field orientation="horizontal" className="w-fit">
                 <FieldLabel htmlFor="select-rows-per-page">Rows per page</FieldLabel>
                 <Select
-                  defaultValue={CatalogPageReadPageSize.NUMBER_10}
+                  value={pageSize}
                   onValueChange={(value) => {
                     setSearchParams(
                       (currentParams) => {
@@ -103,7 +105,12 @@ export function Catalog() {
                   </SelectContent>
                 </Select>
               </Field>
-              <Pagination className="mx-0 w-auto">
+              <span className="shrink-0 whitespace-nowrap text-sm text-muted-foreground">
+                {rangeStart} - {rangeEnd} of {data.total}
+              </span>
+            </div>
+            {totalPages > 1 && (
+              <Pagination className="mx-0 w-full md:w-auto">
                 <PaginationContent>
                   <PaginationItem>
                     <PaginationPrevious
@@ -166,8 +173,8 @@ export function Catalog() {
                   </PaginationItem>
                 </PaginationContent>
               </Pagination>
-            </div>
-          )}
+            )}
+          </div>
         </>
       )}
     </section>

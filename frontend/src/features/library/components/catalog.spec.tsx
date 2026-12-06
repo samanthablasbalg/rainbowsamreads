@@ -6,7 +6,7 @@ import {
 import { server } from '@/test/msw-server';
 import { render, screen, waitFor, within } from '@/test/render';
 import { buildCatalogBook, buildCatalogPage } from '@/test/data-generators';
-import type { CatalogPageReadPageSize } from '@/api/generated/readingTracker.schemas';
+import { CatalogPageReadPageSize } from '@/api/generated/readingTracker.schemas';
 import { Catalog } from './catalog';
 
 describe('Catalog', () => {
@@ -104,6 +104,81 @@ describe('Catalog', () => {
         'page'
       );
     });
+
+    it('renders page size controls even when pagination controls disappear', async () => {
+      const user = userEvent.setup();
+      const titles = Array.from(
+        { length: 13 },
+        (_, index) => `book ${String(index + 1).padStart(2, '0')}`
+      );
+      const books = titles.map((title) => buildCatalogBook({ title }));
+
+      server.use(
+        getBooksListBooksMockHandler(({ request }) => {
+          const searchParams = new URL(request.url).searchParams;
+          const page = Number(searchParams.get('page') ?? '1');
+          const requestedPageSize = Number(
+            searchParams.get('page_size') ?? '10'
+          ) as CatalogPageReadPageSize;
+          const start = (page - 1) * requestedPageSize;
+
+          return buildCatalogPage(books.slice(start, start + requestedPageSize), {
+            page,
+            page_size: requestedPageSize,
+            total: books.length,
+          });
+        })
+      );
+
+      render(<Catalog />);
+
+      const catalogList = await screen.findByRole('list', { name: 'Catalog List' });
+      const pageSizeSelect = await screen.findByRole('combobox', { name: 'Rows per page' });
+      expect(catalogList.childElementCount).toBe(10);
+      expect(pageSizeSelect.textContent).toBe('10');
+      await user.click(pageSizeSelect);
+      await user.click(await screen.findByRole('option', { name: '20' }));
+      await waitFor(() => {
+        expect(within(catalogList).getAllByRole('listitem')).toHaveLength(13);
+      });
+      expect(pageSizeSelect.textContent).toBe('20');
+      expect(screen.queryByRole('navigation', { name: 'pagination' })).not.toBeInTheDocument();
+    });
+
+    it.each(Object.values(CatalogPageReadPageSize))(
+      'requests expected page size when the page parameter is "%s"',
+      async (pageSize) => {
+        const titles = Array.from(
+          { length: 53 },
+          (_, index) => `book ${String(index + 1).padStart(2, '0')}`
+        );
+        const books = titles.map((title) => buildCatalogBook({ title }));
+
+        server.use(
+          getBooksListBooksMockHandler(({ request }) => {
+            const searchParams = new URL(request.url).searchParams;
+            const page = Number(searchParams.get('page') ?? '1');
+            const requestedPageSize = Number(
+              searchParams.get('page_size') ?? '10'
+            ) as CatalogPageReadPageSize;
+            const start = (page - 1) * requestedPageSize;
+
+            return buildCatalogPage(books.slice(start, start + requestedPageSize), {
+              page,
+              page_size: requestedPageSize,
+              total: books.length,
+            });
+          })
+        );
+
+        render(<Catalog />, { initialEntries: [`/?page_size=${pageSize}`] });
+        const pageSizeSelect = await screen.findByRole('combobox', { name: 'Rows per page' });
+        expect(pageSizeSelect.textContent).toBe(pageSize.toString());
+        expect(await screen.findByText(`1 - ${pageSize} of ${books.length}`)).toBeVisible();
+        const bookList = await screen.findByRole('list', { name: 'Catalog List' });
+        expect(within(bookList).getAllByRole('listitem')).toHaveLength(pageSize);
+      }
+    );
 
     it('does not show ellipses when there are fewer than five pages', async () => {
       const titles = Array.from(
