@@ -215,8 +215,7 @@ def list_books(
         print("Invalid page number:", page)
         raise InvalidOperationError("Page must be a positive integer") from None
     if offset >= total and total > 0:
-        print("Page is out of range")
-        raise InvalidOperationError("Page is out of range") from None
+        return CatalogPageRead(page=page, page_size=page_size, total=total, items=[])
 
     items = [
         _to_catalog_book_read(book, engagement)

@@ -187,9 +187,7 @@ def test_list_books_rejects_invalid_page_param(client: TestClient) -> None:
     assert response.status_code == 422
 
 
-@pytest.mark.parametrize(
-    "page_num", [-5, 0, 400], ids=["negative", "zero", "too-large"]
-)
+@pytest.mark.parametrize("page_num", [-5, 0], ids=["negative", "zero"])
 def test_list_books_rejects_invalid_page_numbers(
     client: TestClient, page_num: int
 ) -> None:
@@ -201,6 +199,19 @@ def test_list_books_rejects_invalid_page_numbers(
 
     response = client.get(f"/api/books?page={page_num}")
     assert response.status_code == 422
+
+
+def test_list_books_rejects_page_param_out_of_range(client: TestClient) -> None:
+    for number in range(1, 56):
+        _create_bare_book(client, title=f"Book {number:02}", author=f"Author {number}")
+
+    response = client.get("/api/books?page=20")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["items"] == []
+    assert data["page"] == 20
+    assert data["page_size"] == 10
+    assert data["total"] == 55
 
 
 def test_list_books_rejects_invalid_page_size_param(client: TestClient) -> None:
