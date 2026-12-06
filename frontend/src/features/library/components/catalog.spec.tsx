@@ -4,8 +4,9 @@ import {
   getBooksListBooksMockHandler,
 } from '@/api/generated/books/books.msw';
 import { server } from '@/test/msw-server';
-import { render, screen, within } from '@/test/render';
+import { render, screen, waitFor, within } from '@/test/render';
 import { buildCatalogBook, buildCatalogPage } from '@/test/data-generators';
+import type { CatalogPageReadPageSize } from '@/api/generated/readingTracker.schemas';
 import { Catalog } from './catalog';
 
 describe('Catalog', () => {
@@ -239,21 +240,36 @@ describe('Catalog', () => {
   describe('pagination behavior', () => {
     it('links to catalog pages and loads the linked page on click', async () => {
       const user = userEvent.setup();
-      const books = ['Dune', 'Piranesi', 'Kindred'].map((title) => buildCatalogBook({ title }));
+      const pageSize = 10;
+      const pageTitles = new Map([
+        [0, 'Dune'],
+        [10, 'Piranesi'],
+        [20, 'Kindred'],
+      ]);
+      const books = Array.from({ length: 30 }, (_, index) =>
+        buildCatalogBook({ title: pageTitles.get(index) ?? `Book ${index + 1}` })
+      );
 
       server.use(
         getBooksListBooksMockHandler(({ request }) => {
-          const page = Number(new URL(request.url).searchParams.get('page') ?? '1');
+          const searchParams = new URL(request.url).searchParams;
+          const page = Number(searchParams.get('page') ?? '1');
+          const requestedPageSize = Number(
+            searchParams.get('page_size') ?? '10'
+          ) as CatalogPageReadPageSize;
+          const start = (page - 1) * requestedPageSize;
 
-          return buildCatalogPage(books.slice(page - 1, page), {
+          return buildCatalogPage(books.slice(start, start + requestedPageSize), {
             page,
-            page_size: 1,
+            page_size: requestedPageSize,
             total: books.length,
           });
         })
       );
 
-      render(<Catalog />, { initialEntries: ['/library/catalog'] });
+      render(<Catalog />, {
+        initialEntries: [`/library/catalog?page=1&page_size=${pageSize}`],
+      });
 
       const pagination = within(await screen.findByRole('navigation', { name: 'pagination' }));
       const firstPagePrevious = pagination.getByRole('link', { name: 'Go to previous page' });
@@ -261,12 +277,12 @@ describe('Catalog', () => {
       expect(firstPagePrevious).not.toHaveAttribute('href');
 
       const pageTwo = pagination.getByRole('link', { name: '2' });
-      expect(pageTwo).toHaveAttribute('href', '/library/catalog?page=2');
+      expect(pageTwo).toHaveAttribute('href', '/library/catalog?page=2&page_size=10');
       await user.click(pageTwo);
       expect(await screen.findByRole('listitem', { name: 'Piranesi' })).toBeVisible();
 
       const next = pagination.getByRole('link', { name: 'Go to next page' });
-      expect(next).toHaveAttribute('href', '/library/catalog?page=3');
+      expect(next).toHaveAttribute('href', '/library/catalog?page=3&page_size=10');
       await user.click(next);
       expect(await screen.findByRole('listitem', { name: 'Kindred' })).toBeVisible();
 
@@ -275,7 +291,7 @@ describe('Catalog', () => {
       expect(lastPageNext).not.toHaveAttribute('href');
 
       const previous = pagination.getByRole('link', { name: 'Go to previous page' });
-      expect(previous).toHaveAttribute('href', '/library/catalog?page=2');
+      expect(previous).toHaveAttribute('href', '/library/catalog?page=2&page_size=10');
       await user.click(previous);
       expect(await screen.findByRole('listitem', { name: 'Piranesi' })).toBeVisible();
     });
@@ -350,15 +366,23 @@ describe('Catalog', () => {
       );
       const lastBook = buildCatalogBook({ title: 'Piranesi' });
       let books = [...earlierBooks, lastBook];
+      const responses: Array<{ page: number; pageSize: number; itemCount: number }> = [];
 
       server.use(
         getBooksListBooksMockHandler(({ request }) => {
-          const page = Number(new URL(request.url).searchParams.get('page') ?? '1');
-          const start = (page - 1) * pageSize;
+          const searchParams = new URL(request.url).searchParams;
+          const page = Number(searchParams.get('page') ?? '1');
+          const requestedPageSize = Number(
+            searchParams.get('page_size') ?? '10'
+          ) as CatalogPageReadPageSize;
+          const start = (page - 1) * requestedPageSize;
+          const items = books.slice(start, start + requestedPageSize);
 
-          return buildCatalogPage(books.slice(start, start + pageSize), {
+          responses.push({ page, pageSize: requestedPageSize, itemCount: items.length });
+
+          return buildCatalogPage(items, {
             page,
-            page_size: pageSize,
+            page_size: requestedPageSize,
             total: books.length,
           });
         }),
@@ -367,7 +391,7 @@ describe('Catalog', () => {
         })
       );
 
-      render(<Catalog />, { initialEntries: ['/?page=3'] });
+      render(<Catalog />, { initialEntries: [`/?page=3&page_size=${pageSize}`] });
 
       const pagination = await screen.findByRole('navigation', { name: 'pagination' });
       expect(within(pagination).getByRole('link', { name: '3' })).toHaveAttribute(
@@ -389,6 +413,13 @@ describe('Catalog', () => {
         'page'
       );
       expect(screen.queryByText('No books yet')).not.toBeInTheDocument();
+      await waitFor(() =>
+        expect(responses).toEqual([
+          { page: 3, pageSize, itemCount: 1 },
+          { page: 3, pageSize, itemCount: 0 },
+          { page: 2, pageSize, itemCount: 10 },
+        ])
+      );
     });
   });
 });

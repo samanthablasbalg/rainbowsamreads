@@ -10,6 +10,7 @@ import { createMemoryRouter, MemoryRouter, RouterProvider } from 'react-router';
 import { routes } from '@/app/router';
 import { Pending } from '@/components/common/pending';
 import { ThemeProvider } from '@/lib/theme-provider';
+import { createQueryClientRouterContext } from '@/lib/query-client';
 
 type ProviderOptions = {
   initialEntries?: string[];
@@ -58,7 +59,10 @@ function renderRoute(path: string) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
-  const router = createMemoryRouter(routes, { initialEntries: [path] });
+  const router = createMemoryRouter(routes, {
+    initialEntries: [path],
+    getContext: () => createQueryClientRouterContext(queryClient),
+  });
 
   return {
     router,

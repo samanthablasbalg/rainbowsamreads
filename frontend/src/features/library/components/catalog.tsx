@@ -11,8 +11,8 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from '@/components/ui/pagination';
-import { useEffect, useRef } from 'react';
-import { createSearchParams, Link, useLocation, useSearchParams } from 'react-router';
+import { useEffect } from 'react';
+import { createSearchParams, Link, useSearchParams } from 'react-router';
 import { Field, FieldLabel } from '@/components/ui/field';
 import {
   Select,
@@ -22,55 +22,34 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import {
-  BooksListBooksPageSize,
-  CatalogPageReadPageSize,
-} from '@/api/generated/readingTracker.schemas';
+import { CatalogPageReadPageSize } from '@/api/generated/readingTracker.schemas';
+import { getCatalogQueryParams, getLastPage } from '@/features/library/utils/catalog-query';
 
 export function Catalog() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const { page, page_size: pageSize } = getCatalogQueryParams(searchParams);
 
-  const pageParam = searchParams.get('page') ?? '1';
-  const pageSizeParam = searchParams.get('page_size');
-  const pageSize =
-    Object.values(BooksListBooksPageSize).find((size) => String(size) === pageSizeParam) ??
-    BooksListBooksPageSize.NUMBER_10;
-
-  const { key: locationKey } = useLocation();
-  const lastValidLocationKey = useRef<string | null>(null);
-
-  const requestedPage = Number(pageParam);
-  const validPage =
-    /^\d+$/.test(pageParam) && Number.isSafeInteger(requestedPage) && requestedPage > 0;
-  const page = validPage ? requestedPage : 1;
-
-  const { data, isFetching } = useBooksListBooksSuspense({
-    page,
-    page_size: pageSize,
-  });
+  const { data, isFetching } = useBooksListBooksSuspense(
+    { page, page_size: pageSize },
+    { query: { refetchOnMount: false } }
+  );
 
   const totalPages = Math.ceil(data.total / data.page_size);
-  const lastPage = Math.max(1, totalPages);
+  const lastPage = getLastPage(data.total, data.page_size);
   const pageOutOfRange = page > lastPage;
 
   useEffect(() => {
-    if (isFetching) return;
+    if (isFetching || !pageOutOfRange) return;
 
-    if (validPage && !pageOutOfRange) {
-      lastValidLocationKey.current = locationKey;
-      return;
-    }
-
-    const fallbackPage = validPage && lastValidLocationKey.current === locationKey ? lastPage : 1;
     setSearchParams(
       (currentParams) => {
         const nextParams = createSearchParams(currentParams);
-        nextParams.set('page', String(fallbackPage));
+        nextParams.set('page', String(lastPage));
         return nextParams;
       },
       { replace: true }
     );
-  }, [isFetching, lastPage, locationKey, pageOutOfRange, setSearchParams, validPage]);
+  }, [isFetching, lastPage, pageOutOfRange, setSearchParams]);
 
   if (pageOutOfRange) return <Pending />;
 
