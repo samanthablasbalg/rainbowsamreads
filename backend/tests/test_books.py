@@ -89,12 +89,9 @@ def test_create_book_reuses_existing_author(client: TestClient) -> None:
 
 
 def test_list_books_no_page_params_returns_first_page(client: TestClient) -> None:
-    for x in range(10, 25):
-        client.post(
-            "/api/books",
-            json={"title": f"Book {x}", "author": f"Author {x}"},
-        )
-    book_titles = {f"Book {x}" for x in range(10, 20)}
+    for number in range(1, 16):
+        _create_bare_book(client, title=f"Book {number:02}", author=f"Author {number}")
+    book_titles = {f"Book {x:02}" for x in range(1, 11)}
 
     response = client.get("/api/books")
     assert response.status_code == 200
@@ -109,22 +106,40 @@ def test_list_books_no_page_params_returns_first_page(client: TestClient) -> Non
 
 
 def test_list_books_with_page_param_returns_correct_page(client: TestClient) -> None:
-    for x in range(10, 55):
-        client.post(
-            "/api/books",
-            json={"title": f"Book {x}", "author": f"Author {x}"},
-        )
-    page_4_book_titles = {f"Book {x}" for x in range(40, 50)}
+    for number in range(1, 56):
+        _create_bare_book(client, title=f"Book {number:02}", author=f"Author {number}")
+    page_4_book_titles = {f"Book {x:02}" for x in range(31, 41)}
 
     response = client.get("/api/books?page=4")
     assert response.status_code == 200
     data = response.json()
     assert data["page"] == 4
     assert data["page_size"] == 10
-    assert data["total"] == 45
+    assert data["total"] == 55
     assert len(data["items"]) == 10
     titles = {book["title"] for book in data["items"]}
     assert titles == page_4_book_titles
+
+
+@pytest.mark.parametrize("page_size", [10, 20, 50])
+def test_list_books_with_page_size_param_returns_correct_books(
+    client: TestClient,
+    page_size: int,
+) -> None:
+    for number in range(1, 56):
+        _create_bare_book(client, title=f"Book {number:02}", author=f"Author {number}")
+    book_titles = {f"Book {x:02}" for x in range(1, page_size + 1)}
+
+    response = client.get(f"/api/books?page_size={page_size}")
+    print(response.json())
+    assert response.status_code == 200
+    data = response.json()
+    assert data["page"] == 1
+    assert data["page_size"] == page_size
+    assert data["total"] == 55
+    assert len(data["items"]) == page_size
+    titles = {book["title"] for book in data["items"]}
+    assert titles == book_titles
 
 
 def test_list_books_with_duplicate_titles_returns_each_book_once(
@@ -183,6 +198,59 @@ def test_list_books_rejects_invalid_page_numbers(
     client.post("/api/books", json={"title": "Piranesi", "author": "Susanna Clarke"})
 
     response = client.get(f"/api/books?page={page_num}")
+    assert response.status_code == 422
+
+
+def test_list_books_rejects_page_param_out_of_range(client: TestClient) -> None:
+    for number in range(1, 56):
+        _create_bare_book(client, title=f"Book {number:02}", author=f"Author {number}")
+
+    response = client.get("/api/books?page=20")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["items"] == []
+    assert data["page"] == 20
+    assert data["page_size"] == 10
+    assert data["total"] == 55
+
+
+def test_list_books_rejects_invalid_page_size_param(client: TestClient) -> None:
+    client.post(
+        "/api/books",
+        json={"title": "A Memory Called Empire", "author": "Arkady Martine"},
+    )
+    client.post("/api/books", json={"title": "Piranesi", "author": "Susanna Clarke"})
+
+    response = client.get("/api/books?page_size=invalid")
+    assert response.status_code == 422
+
+
+@pytest.mark.parametrize(
+    "page_size_num", [-5, 0, 400], ids=["negative", "zero", "too-large"]
+)
+def test_list_books_rejects_invalid_page_size_numbers(
+    client: TestClient, page_size_num: int
+) -> None:
+    client.post(
+        "/api/books",
+        json={"title": "A Memory Called Empire", "author": "Arkady Martine"},
+    )
+    client.post("/api/books", json={"title": "Piranesi", "author": "Susanna Clarke"})
+
+    response = client.get(f"/api/books?page_size={page_size_num}")
+    assert response.status_code == 422
+
+
+def test_list_books_rejects_page_size_param_not_in_allowed_values(
+    client: TestClient,
+) -> None:
+    client.post(
+        "/api/books",
+        json={"title": "A Memory Called Empire", "author": "Arkady Martine"},
+    )
+    client.post("/api/books", json={"title": "Piranesi", "author": "Susanna Clarke"})
+
+    response = client.get("/api/books?page_size=15")
     assert response.status_code == 422
 
 

@@ -24,7 +24,10 @@ import {
   buildCatalogPage,
   buildEngagement,
 } from '@/test/data-generators';
-import { ReadingStatus } from '@/api/generated/readingTracker.schemas';
+import {
+  ReadingStatus,
+  type CatalogPageReadPageSize,
+} from '@/api/generated/readingTracker.schemas';
 
 describe('the route tree', () => {
   it('shows the shared pending state while route data loads', async () => {
@@ -69,6 +72,41 @@ describe('the route tree', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Catalog' })).toBeVisible();
     expect(screen.getByRole('navigation', { name: 'Library' })).toBeVisible();
     expect(await screen.findByRole('listitem', { name: 'Dune' })).toBeVisible();
+  });
+
+  it('redirects an out-of-range catalog URL to page 1 before rendering the catalog', async () => {
+    const books = Array.from({ length: 45 }, (_, index) =>
+      buildCatalogBook({ title: `Book ${index + 1}` })
+    );
+    const responses: Array<{ page: number; itemCount: number }> = [];
+
+    server.use(
+      getAuthMeMockHandler(),
+      getBooksListBooksMockHandler(({ request }) => {
+        const searchParams = new URL(request.url).searchParams;
+        const page = Number(searchParams.get('page') ?? '1');
+        const pageSize = Number(searchParams.get('page_size') ?? '10') as CatalogPageReadPageSize;
+        const start = (page - 1) * pageSize;
+        const items = books.slice(start, start + pageSize);
+
+        responses.push({ page, itemCount: items.length });
+
+        return buildCatalogPage(items, {
+          page,
+          page_size: pageSize,
+          total: books.length,
+        });
+      })
+    );
+
+    const { router } = renderRoute('/library/catalog?page=300&page_size=10');
+
+    expect(await screen.findByRole('listitem', { name: 'Book 1' })).toBeVisible();
+    expect(router.state.location.search).toBe('?page=1&page_size=10');
+    expect(responses).toEqual([
+      { page: 300, itemCount: 0 },
+      { page: 1, itemCount: 10 },
+    ]);
   });
 
   it.each([

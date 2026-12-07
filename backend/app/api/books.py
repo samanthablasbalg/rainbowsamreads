@@ -2,8 +2,10 @@ from __future__ import annotations
 
 import uuid
 from collections.abc import Sequence
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
+from pydantic import BeforeValidator
 from sqlalchemy.orm import Session, selectinload
 
 from app.crud import book_crud, book_recommendation_crud, recommender_crud
@@ -196,21 +198,31 @@ def import_book(
     return _to_book_read(_reload(db, book.id))
 
 
+allowed_page_sizes = Annotated[Literal[10, 20, 50], BeforeValidator(int)]
+
+
 @router.get("", response_model=CatalogPageRead)
-def list_books(db: Session = Depends(get_db), page: int = 1) -> CatalogPageRead:
-    page_size = 10
-    offset = (page - 1) * page_size
+def list_books(
+    db: Session = Depends(get_db),
+    page: int = 1,
+    page_size: allowed_page_sizes = 10,
+) -> CatalogPageRead:
+    offset = (page - 1) * int(page_size)
+
+    total = book_crud.count(db)
 
     if page < 1:
+        print("Invalid page number:", page)
         raise InvalidOperationError("Page must be a positive integer") from None
+    if offset >= total and total > 0:
+        return CatalogPageRead(page=page, page_size=page_size, total=total, items=[])
 
     items = [
         _to_catalog_book_read(book, engagement)
         for book, engagement in book_service.list_catalog(
-            db, offset=offset, limit=page_size
+            db, offset=offset, limit=int(page_size)
         )
     ]
-    total = book_crud.count(db)
 
     return CatalogPageRead(
         page=page,

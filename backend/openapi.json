@@ -193,6 +193,21 @@
               "default": 1,
               "title": "Page"
             }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                10,
+                20,
+                50
+              ],
+              "type": "integer",
+              "default": 10,
+              "title": "Page Size"
+            }
           }
         ],
         "responses": {
@@ -2013,6 +2028,11 @@
           },
           "page_size": {
             "type": "integer",
+            "enum": [
+              10,
+              20,
+              50
+            ],
             "title": "Page Size"
           },
           "total": {

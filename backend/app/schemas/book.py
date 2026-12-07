@@ -78,7 +78,7 @@ class CatalogBookRead(BookRead):
 class CatalogPageRead(BaseModel):
     items: list[CatalogBookRead]
     page: int
-    page_size: int
+    page_size: Literal[10, 20, 50]
     total: int
 
     model_config = ConfigDict(from_attributes=True)

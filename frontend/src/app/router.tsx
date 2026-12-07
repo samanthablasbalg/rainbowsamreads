@@ -7,6 +7,8 @@ import { NotFound } from './routes/not-found';
 import { ContentBoundary } from './routes/content-boundary';
 import { RouteError } from './routes/route-error';
 import { RequireAuth, RequireGuest } from './require-auth';
+import { createQueryClientRouterContext, queryClient } from '@/lib/query-client';
+import { catalogLoader } from './routes/catalog-loader';
 
 export const routes = [
   { Component: RequireGuest, children: [{ path: '/', Component: Landing }] },
@@ -55,6 +57,7 @@ export const routes = [
                       },
                       {
                         path: 'catalog',
+                        loader: catalogLoader,
                         lazy: async () => ({
                           Component: (await import('./routes/catalog')).Catalog,
                         }),
@@ -96,4 +99,6 @@ export const routes = [
   { path: '*', Component: NotFound },
 ];
 
-export const router = createBrowserRouter(routes);
+export const router = createBrowserRouter(routes, {
+  getContext: () => createQueryClientRouterContext(queryClient),
+});
