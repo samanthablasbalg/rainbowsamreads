@@ -2,20 +2,20 @@ from __future__ import annotations
 
 import uuid
 from collections.abc import Sequence
-from typing import Annotated, Literal
+from typing import cast
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
-from pydantic import BeforeValidator
+from fastapi_pagination.ext.sqlalchemy import paginate
 from sqlalchemy.orm import Session, selectinload
 
 from app.crud import book_crud, book_recommendation_crud, recommender_crud
 from app.database import get_db
 from app.dependencies import get_current_user
-from app.exceptions import InvalidOperationError
 from app.models.book import Book, BookAuthor
 from app.models.engagement import Engagement
 from app.models.enums import DatePrecision, ReadingStatus
 from app.models.user import User
+from app.pagination import AppPage
 from app.schemas import (
     BookCreate,
     BookImportRequest,
@@ -25,7 +25,6 @@ from app.schemas import (
     BookSearchResult,
     CatalogBookRead,
     CatalogEngagementRead,
-    CatalogPageRead,
     EngagementRead,
 )
 from app.services import books as book_service
@@ -198,37 +197,29 @@ def import_book(
     return _to_book_read(_reload(db, book.id))
 
 
-allowed_page_sizes = Annotated[Literal[10, 20, 50], BeforeValidator(int)]
+def _catalog_transformer(
+    db: Session,
+    books: Sequence[Book],
+) -> list[CatalogBookRead]:
+    representatives = book_service.representative_engagements_by_book(
+        db,
+        [book.id for book in books],
+    )
+
+    return [_to_catalog_book_read(book, representatives.get(book.id)) for book in books]
 
 
-@router.get("", response_model=CatalogPageRead)
+@router.get("", response_model=AppPage[CatalogBookRead])
 def list_books(
     db: Session = Depends(get_db),
-    page: int = 1,
-    page_size: allowed_page_sizes = 10,
-) -> CatalogPageRead:
-    offset = (page - 1) * int(page_size)
-
-    total = book_crud.count(db)
-
-    if page < 1:
-        print("Invalid page number:", page)
-        raise InvalidOperationError("Page must be a positive integer") from None
-    if offset >= total and total > 0:
-        return CatalogPageRead(page=page, page_size=page_size, total=total, items=[])
-
-    items = [
-        _to_catalog_book_read(book, engagement)
-        for book, engagement in book_service.list_catalog(
-            db, offset=offset, limit=int(page_size)
-        )
-    ]
-
-    return CatalogPageRead(
-        page=page,
-        page_size=page_size,
-        total=total,
-        items=items,
+) -> AppPage[CatalogBookRead]:
+    return cast(
+        AppPage[CatalogBookRead],
+        paginate(
+            db,
+            book_service.catalog_books_query(),
+            transformer=lambda books: _catalog_transformer(db, books),
+        ),
     )
 
 

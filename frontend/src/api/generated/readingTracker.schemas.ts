@@ -4,9 +4,80 @@
  * Reading Tracker
  * OpenAPI spec version: 0.1.0
  */
+export type AllowedPageSize = (typeof AllowedPageSize)[keyof typeof AllowedPageSize];
+
+export const AllowedPageSize = {
+  NUMBER_10: 10,
+  NUMBER_20: 20,
+  NUMBER_50: 50,
+} as const;
+
 export interface AuthorRead {
   id: string;
   name: string;
+}
+
+export type DatePrecision = (typeof DatePrecision)[keyof typeof DatePrecision];
+
+export const DatePrecision = {
+  day: 'day',
+  month: 'month',
+  year: 'year',
+} as const;
+
+export type ReadingStatus = (typeof ReadingStatus)[keyof typeof ReadingStatus];
+
+export const ReadingStatus = {
+  tbr: 'tbr',
+  reading: 'reading',
+  finished: 'finished',
+  paused: 'paused',
+  dnf: 'dnf',
+} as const;
+
+export type Format = (typeof Format)[keyof typeof Format];
+
+export const Format = {
+  print: 'print',
+  digital: 'digital',
+  audio: 'audio',
+} as const;
+
+export interface CatalogEngagementRead {
+  id: string;
+  status: ReadingStatus;
+  formats: Format[];
+  cover_url: string | null;
+}
+
+export interface CatalogBookRead {
+  id: string;
+  title: string;
+  authors: AuthorRead[];
+  google_books_id: string | null;
+  default_cover_url: string | null;
+  default_page_count: number | null;
+  default_audio_minutes: number | null;
+  original_language: string | null;
+  description: string | null;
+  genres: string[];
+  publication_date: string | null;
+  publication_date_precision: DatePrecision;
+  created_at: string;
+  updated_at: string;
+  engagement: CatalogEngagementRead | null;
+}
+
+export interface AppPageCatalogBookRead {
+  items: CatalogBookRead[];
+  /** @minimum 0 */
+  total: number;
+  /** @minimum 1 */
+  page: number;
+  /** @minimum 1 */
+  page_size: number;
+  /** @minimum 0 */
+  pages: number;
 }
 
 export interface BookCreate {
@@ -20,14 +91,6 @@ export interface BookCreate {
 export interface BookImportRequest {
   google_books_id: string;
 }
-
-export type DatePrecision = (typeof DatePrecision)[keyof typeof DatePrecision];
-
-export const DatePrecision = {
-  day: 'day',
-  month: 'month',
-  year: 'year',
-} as const;
 
 export interface BookRead {
   id: string;
@@ -71,16 +134,6 @@ export const BookSearchResultState = {
   not_in_app: 'not_in_app',
 } as const;
 
-export type ReadingStatus = (typeof ReadingStatus)[keyof typeof ReadingStatus];
-
-export const ReadingStatus = {
-  tbr: 'tbr',
-  reading: 'reading',
-  finished: 'finished',
-  paused: 'paused',
-  dnf: 'dnf',
-} as const;
-
 export interface BookSearchResult {
   state: BookSearchResultState;
   book_id: string | null;
@@ -93,55 +146,6 @@ export interface BookSearchResult {
   cover_url: string | null;
   language: string | null;
   status: ReadingStatus | null;
-}
-
-export type Format = (typeof Format)[keyof typeof Format];
-
-export const Format = {
-  print: 'print',
-  digital: 'digital',
-  audio: 'audio',
-} as const;
-
-export interface CatalogEngagementRead {
-  id: string;
-  status: ReadingStatus;
-  formats: Format[];
-  cover_url: string | null;
-}
-
-export interface CatalogBookRead {
-  id: string;
-  title: string;
-  authors: AuthorRead[];
-  google_books_id: string | null;
-  default_cover_url: string | null;
-  default_page_count: number | null;
-  default_audio_minutes: number | null;
-  original_language: string | null;
-  description: string | null;
-  genres: string[];
-  publication_date: string | null;
-  publication_date_precision: DatePrecision;
-  created_at: string;
-  updated_at: string;
-  engagement: CatalogEngagementRead | null;
-}
-
-export type CatalogPageReadPageSize =
-  (typeof CatalogPageReadPageSize)[keyof typeof CatalogPageReadPageSize];
-
-export const CatalogPageReadPageSize = {
-  NUMBER_10: 10,
-  NUMBER_20: 20,
-  NUMBER_50: 50,
-} as const;
-
-export interface CatalogPageRead {
-  items: CatalogBookRead[];
-  page: number;
-  page_size: CatalogPageReadPageSize;
-  total: number;
 }
 
 /**
@@ -362,18 +366,13 @@ export type AuthLogout200 = { [key: string]: boolean };
 export type AuthTestLogin200 = { [key: string]: boolean };
 
 export type BooksListBooksParams = {
+  /**
+   * Page number
+   * @minimum 1
+   */
   page?: number;
-  page_size?: BooksListBooksPageSize;
+  page_size?: AllowedPageSize;
 };
-
-export type BooksListBooksPageSize =
-  (typeof BooksListBooksPageSize)[keyof typeof BooksListBooksPageSize];
-
-export const BooksListBooksPageSize = {
-  NUMBER_10: 10,
-  NUMBER_20: 20,
-  NUMBER_50: 50,
-} as const;
 
 export type BooksSearchBooksParams = {
   /** @minLength 1 */

@@ -1,7 +1,4 @@
-import {
-  BooksListBooksPageSize,
-  type BooksListBooksParams,
-} from '@/api/generated/readingTracker.schemas';
+import { AllowedPageSize, type BooksListBooksParams } from '@/api/generated/readingTracker.schemas';
 
 export function getCatalogQueryParams(
   searchParams: URLSearchParams
@@ -18,8 +15,8 @@ export function getCatalogQueryParams(
 
   const pageSizeParam = searchParams.get('page_size');
   const page_size =
-    Object.values(BooksListBooksPageSize).find((size) => String(size) === pageSizeParam) ??
-    BooksListBooksPageSize.NUMBER_10;
+    Object.values(AllowedPageSize).find((size) => String(size) === pageSizeParam) ??
+    AllowedPageSize.NUMBER_10;
 
   return { page, page_size };
 }

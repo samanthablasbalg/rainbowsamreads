@@ -100,6 +100,7 @@ def test_list_books_no_page_params_returns_first_page(client: TestClient) -> Non
     assert data["page"] == 1
     assert data["page_size"] == 10
     assert data["total"] == 15
+    assert data["pages"] == 2
     titles = {book["title"] for book in data["items"]}
     assert titles == book_titles
     assert all(book["engagement"] is None for book in data["items"])
@@ -116,6 +117,7 @@ def test_list_books_with_page_param_returns_correct_page(client: TestClient) -> 
     assert data["page"] == 4
     assert data["page_size"] == 10
     assert data["total"] == 55
+    assert data["pages"] == 6
     assert len(data["items"]) == 10
     titles = {book["title"] for book in data["items"]}
     assert titles == page_4_book_titles
@@ -137,6 +139,7 @@ def test_list_books_with_page_size_param_returns_correct_books(
     assert data["page"] == 1
     assert data["page_size"] == page_size
     assert data["total"] == 55
+    assert data["pages"] == (55 + page_size - 1) // page_size
     assert len(data["items"]) == page_size
     titles = {book["title"] for book in data["items"]}
     assert titles == book_titles
@@ -173,7 +176,13 @@ def test_list_books_with_duplicate_titles_returns_each_book_once(
 def test_list_books_empty(client: TestClient) -> None:
     response = client.get("/api/books")
     assert response.status_code == 200
-    assert response.json() == {"items": [], "page": 1, "page_size": 10, "total": 0}
+    assert response.json() == {
+        "items": [],
+        "page": 1,
+        "page_size": 10,
+        "total": 0,
+        "pages": 0,
+    }
 
 
 def test_list_books_rejects_invalid_page_param(client: TestClient) -> None:
@@ -212,6 +221,7 @@ def test_list_books_rejects_page_param_out_of_range(client: TestClient) -> None:
     assert data["page"] == 20
     assert data["page_size"] == 10
     assert data["total"] == 55
+    assert data["pages"] == 6
 
 
 def test_list_books_rejects_invalid_page_size_param(client: TestClient) -> None:
@@ -332,7 +342,6 @@ def test_list_books_loads_related_data_only_for_page_books(client: TestClient) -
 
     related_queries = {
         "book authors": "FROM book_authors ",
-        "book editions": "WHERE editions.book_id ",
         "engagement editions": "JOIN engagement_editions ",
     }
     loaded_ids: dict[str, list[set[uuid.UUID]]] = {}
@@ -367,7 +376,6 @@ def test_list_books_loads_related_data_only_for_page_books(client: TestClient) -
     assert item["engagement"]["id"] == representative["id"]
     assert loaded_ids == {
         "book authors": [{uuid.UUID(page_book["id"])}],
-        "book editions": [{uuid.UUID(page_book["id"])}],
         "engagement editions": [{uuid.UUID(representative["id"])}],
     }
 

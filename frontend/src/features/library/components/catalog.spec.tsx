@@ -6,7 +6,7 @@ import {
 import { server } from '@/test/msw-server';
 import { render, screen, waitFor, within } from '@/test/render';
 import { buildCatalogBook, buildCatalogPage } from '@/test/data-generators';
-import { CatalogPageReadPageSize } from '@/api/generated/readingTracker.schemas';
+import { AllowedPageSize } from '@/api/generated/readingTracker.schemas';
 import { Catalog } from './catalog';
 
 describe('Catalog', () => {
@@ -119,7 +119,7 @@ describe('Catalog', () => {
           const page = Number(searchParams.get('page') ?? '1');
           const requestedPageSize = Number(
             searchParams.get('page_size') ?? '10'
-          ) as CatalogPageReadPageSize;
+          ) as AllowedPageSize;
           const start = (page - 1) * requestedPageSize;
 
           return buildCatalogPage(books.slice(start, start + requestedPageSize), {
@@ -145,7 +145,7 @@ describe('Catalog', () => {
       expect(screen.queryByRole('navigation', { name: 'pagination' })).not.toBeInTheDocument();
     });
 
-    it.each(Object.values(CatalogPageReadPageSize))(
+    it.each(Object.values(AllowedPageSize))(
       'requests expected page size when the page parameter is "%s"',
       async (pageSize) => {
         const titles = Array.from(
@@ -160,7 +160,7 @@ describe('Catalog', () => {
             const page = Number(searchParams.get('page') ?? '1');
             const requestedPageSize = Number(
               searchParams.get('page_size') ?? '10'
-            ) as CatalogPageReadPageSize;
+            ) as AllowedPageSize;
             const start = (page - 1) * requestedPageSize;
 
             return buildCatalogPage(books.slice(start, start + requestedPageSize), {
@@ -331,7 +331,7 @@ describe('Catalog', () => {
           const page = Number(searchParams.get('page') ?? '1');
           const requestedPageSize = Number(
             searchParams.get('page_size') ?? '10'
-          ) as CatalogPageReadPageSize;
+          ) as AllowedPageSize;
           const start = (page - 1) * requestedPageSize;
 
           return buildCatalogPage(books.slice(start, start + requestedPageSize), {
@@ -449,7 +449,7 @@ describe('Catalog', () => {
           const page = Number(searchParams.get('page') ?? '1');
           const requestedPageSize = Number(
             searchParams.get('page_size') ?? '10'
-          ) as CatalogPageReadPageSize;
+          ) as AllowedPageSize;
           const start = (page - 1) * requestedPageSize;
           const items = books.slice(start, start + requestedPageSize);
 

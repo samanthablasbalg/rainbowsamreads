@@ -24,10 +24,7 @@ import {
   buildCatalogPage,
   buildEngagement,
 } from '@/test/data-generators';
-import {
-  ReadingStatus,
-  type CatalogPageReadPageSize,
-} from '@/api/generated/readingTracker.schemas';
+import { ReadingStatus, type AllowedPageSize } from '@/api/generated/readingTracker.schemas';
 
 describe('the route tree', () => {
   it('shows the shared pending state while route data loads', async () => {
@@ -85,7 +82,7 @@ describe('the route tree', () => {
       getBooksListBooksMockHandler(({ request }) => {
         const searchParams = new URL(request.url).searchParams;
         const page = Number(searchParams.get('page') ?? '1');
-        const pageSize = Number(searchParams.get('page_size') ?? '10') as CatalogPageReadPageSize;
+        const pageSize = Number(searchParams.get('page_size') ?? '10') as AllowedPageSize;
         const start = (page - 1) * pageSize;
         const items = books.slice(start, start + pageSize);
 

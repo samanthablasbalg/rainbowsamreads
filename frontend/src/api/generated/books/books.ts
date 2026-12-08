@@ -28,6 +28,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AppPageCatalogBookRead,
   BookCreate,
   BookImportRequest,
   BookRead,
@@ -36,7 +37,6 @@ import type {
   BookSearchResult,
   BooksListBooksParams,
   BooksSearchBooksParams,
-  CatalogPageRead,
   EngagementRead,
   HTTPValidationError,
 } from '../readingTracker.schemas';
@@ -154,7 +154,7 @@ export const booksListBooks = (
   options?: SecondParameter<typeof customInstance>,
   signal?: AbortSignal
 ) => {
-  return customInstance<CatalogPageRead>(
+  return customInstance<AppPageCatalogBookRead>(
     { url: `/api/books`, method: 'GET', params, signal },
     options
   );

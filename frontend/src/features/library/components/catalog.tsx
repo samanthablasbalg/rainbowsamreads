@@ -22,20 +22,22 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { CatalogPageReadPageSize } from '@/api/generated/readingTracker.schemas';
+import { AllowedPageSize } from '@/api/generated/readingTracker.schemas';
 import { getCatalogQueryParams, getLastPage } from '@/features/library/utils/catalog-query';
 
 export function Catalog() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { page, page_size: pageSize } = getCatalogQueryParams(searchParams);
 
-  const { data, isFetching } = useBooksListBooksSuspense(
+  const {
+    data: { items, page_size, total, pages },
+    isFetching,
+  } = useBooksListBooksSuspense(
     { page, page_size: pageSize },
     { query: { refetchOnMount: false } }
   );
 
-  const totalPages = Math.ceil(data.total / data.page_size);
-  const lastPage = getLastPage(data.total, data.page_size);
+  const lastPage = getLastPage(total, page_size);
   const pageOutOfRange = page > lastPage;
 
   useEffect(() => {
@@ -54,14 +56,14 @@ export function Catalog() {
   if (pageOutOfRange) return <Pending />;
 
   const rangeStart = (page - 1) * pageSize + 1;
-  const rangeEnd = Math.min(page * pageSize, data.total);
-  const pages = getPageNumbers(page, totalPages);
+  const rangeEnd = Math.min(page * pageSize, total);
+  const pageList = getPageNumbers(page, pages);
 
   return (
     <section>
       <h1 className="sr-only">Catalog</h1>
 
-      {data.total === 0 ? (
+      {total === 0 ? (
         <EmptyState
           title="No books yet"
           description="Books you add show up here, whether or not you've read them."
@@ -69,7 +71,7 @@ export function Catalog() {
       ) : (
         <>
           <ul className="flex flex-col gap-3" aria-label="Catalog List" role="list">
-            {data.items.map((book) => (
+            {items.map((book) => (
               <CatalogRow key={book.id} book={book} engagement={book.engagement} />
             ))}
           </ul>
@@ -96,7 +98,7 @@ export function Catalog() {
                   </SelectTrigger>
                   <SelectContent align="start">
                     <SelectGroup>
-                      {Object.values(CatalogPageReadPageSize).map((size) => (
+                      {Object.values(AllowedPageSize).map((size) => (
                         <SelectItem key={size} value={String(size)}>
                           {size}
                         </SelectItem>
@@ -106,10 +108,10 @@ export function Catalog() {
                 </Select>
               </Field>
               <span className="shrink-0 whitespace-nowrap text-sm text-muted-foreground">
-                {rangeStart} - {rangeEnd} of {data.total}
+                {rangeStart} - {rangeEnd} of {total}
               </span>
             </div>
-            {totalPages > 1 && (
+            {pages > 1 && (
               <Pagination className="mx-0 w-full md:w-auto">
                 <PaginationContent>
                   <PaginationItem>
@@ -127,12 +129,12 @@ export function Catalog() {
                       }
                     />
                   </PaginationItem>
-                  {totalPages > 5 && page > 3 && (
+                  {pages > 5 && page > 3 && (
                     <PaginationItem>
                       <PaginationEllipsis />
                     </PaginationItem>
                   )}
-                  {pages.map((pageNum) => (
+                  {pageList.map((pageNum) => (
                     <PaginationItem key={pageNum}>
                       <PaginationLink
                         isActive={pageNum === page}
@@ -151,14 +153,14 @@ export function Catalog() {
                       </PaginationLink>
                     </PaginationItem>
                   ))}
-                  {totalPages > 5 && page < totalPages - 2 && (
+                  {pages > 5 && page < pages - 2 && (
                     <PaginationItem>
                       <PaginationEllipsis />
                     </PaginationItem>
                   )}
                   <PaginationItem>
                     <PaginationNext
-                      disabled={page >= totalPages}
+                      disabled={page >= pages}
                       render={
                         <Link
                           to={{
