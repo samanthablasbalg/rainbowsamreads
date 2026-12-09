@@ -3,7 +3,7 @@ from __future__ import annotations
 import datetime
 import uuid
 
-from sqlalchemy import func, select
+from sqlalchemy import Select, func, select
 from sqlalchemy.orm import Session
 
 from app.crud import (
@@ -49,7 +49,7 @@ def list_for_book(db: Session, book_id: uuid.UUID) -> list[Engagement]:
     )
 
 
-def list_by_status(db: Session, status: ReadingStatus) -> list[Engagement]:
+def list_by_status_query(status: ReadingStatus) -> Select[tuple[Engagement]]:
     """A shelf, most recent first. Each status has its own notion of recency: a book in
     TBR by the date it was added, a read in progress is ranked by its last sign of life,
     which includes logging progress without touching the engagement itself; a finished
@@ -71,16 +71,12 @@ def list_by_status(db: Session, status: ReadingStatus) -> list[Engagement]:
         ReadingStatus.finished: Engagement.finished_on,
         ReadingStatus.dnf: Engagement.abandoned_on,
     }[status]
-    return list(
-        db.execute(
-            select(Engagement)
-            .where(Engagement.status == status)
-            .outerjoin(latest_log_sq, Engagement.id == latest_log_sq.c.engagement_id)
-            .order_by(order_key.desc().nulls_last(), Engagement.id.asc())
-            .options(*ENGAGEMENT_READ_OPTIONS)
-        )
-        .scalars()
-        .all()
+    return (
+        select(Engagement)
+        .where(Engagement.status == status)
+        .outerjoin(latest_log_sq, Engagement.id == latest_log_sq.c.engagement_id)
+        .order_by(order_key.desc().nulls_last(), Engagement.id.asc())
+        .options(*ENGAGEMENT_READ_OPTIONS)
     )
 
 

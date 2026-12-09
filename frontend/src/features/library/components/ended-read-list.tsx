@@ -14,7 +14,9 @@ export function EndedReadList({
   emptyTitle: string;
   emptyDescription: string;
 }) {
-  const { data: engagements } = useEngagementsListEngagementsSuspense({ status });
+  const {
+    data: { items: engagements },
+  } = useEngagementsListEngagementsSuspense({ status });
 
   return (
     <section>

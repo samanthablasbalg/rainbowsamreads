@@ -8,6 +8,7 @@ import { faker } from '@faker-js/faker';
 
 import { DatePrecision, Format, LogUnit, ReadingStatus } from '../readingTracker.schemas';
 import type {
+  AppPageEngagementRead,
   EngagementEditionRead,
   EngagementRead,
   MinuteProgressLogRead,
@@ -189,10 +190,9 @@ export const getEngagementsWriteEngagementResponseMock = (
   ]);
 
 export const getEngagementsListEngagementsResponseMock = (
-  overrideResponse?: EngagementRead[]
-): EngagementRead[] =>
-  overrideResponse ??
-  Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+  overrideResponse: Partial<Extract<AppPageEngagementRead, object>> = {}
+): AppPageEngagementRead => ({
+  items: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
     id: faker.string.uuid(),
     book: {
       id: faker.string.uuid(),
@@ -268,7 +268,13 @@ export const getEngagementsListEngagementsResponseMock = (
     ]),
     created_at: faker.date.past().toISOString().slice(0, 19) + 'Z',
     updated_at: faker.date.past().toISOString().slice(0, 19) + 'Z',
-  }));
+  })),
+  total: faker.number.int({ min: 0 }),
+  page: faker.number.int({ min: 1 }),
+  page_size: faker.number.int({ min: 1 }),
+  pages: faker.number.int({ min: 0 }),
+  ...overrideResponse,
+});
 
 export const getEngagementsUpdateEngagementDatesResponseMock = (
   overrideResponse: Partial<Extract<EngagementRead, object>> = {}

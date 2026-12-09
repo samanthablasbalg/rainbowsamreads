@@ -118,12 +118,18 @@ describe('the route tree', () => {
       getEngagementsListEngagementsMockHandler(({ request }) => {
         requested.push(new URL(request.url).searchParams.get('status') ?? '');
 
-        return [
-          buildEngagement({
-            title: 'Dune',
-            status,
-          }),
-        ];
+        return {
+          items: [
+            buildEngagement({
+              title: 'Dune',
+              status,
+            }),
+          ],
+          page: 1,
+          page_size: 10,
+          total: 1,
+          pages: 1,
+        };
       })
     );
 

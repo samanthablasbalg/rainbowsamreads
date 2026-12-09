@@ -43,9 +43,10 @@ def test_list_includes_only_the_requested_status(
     _create_engagement(client, books["dnf"]["id"], status="dnf")
 
     response = client.get(f"/api/engagements?status={requested_status}")
+    print(response.json())
 
     assert response.status_code == 200
-    assert [item["book"]["title"] for item in response.json()] == [
+    assert [item["book"]["title"] for item in response.json()["items"]] == [
         f"{requested_status.title()} Book"
     ]
 
@@ -65,7 +66,13 @@ def test_list_requires_a_valid_status(client: TestClient, path: str) -> None:
 def test_list_empty_returns_empty_list(client: TestClient) -> None:
     response = client.get("/api/engagements?status=reading")
     assert response.status_code == 200
-    assert response.json() == []
+    assert response.json() == {
+        "items": [],
+        "page": 1,
+        "page_size": 10,
+        "total": 0,
+        "pages": 0,
+    }
 
 
 def test_list_includes_nested_book_details(client: TestClient) -> None:
@@ -75,7 +82,7 @@ def test_list_includes_nested_book_details(client: TestClient) -> None:
     response = client.get("/api/engagements?status=reading")
 
     assert response.status_code == 200
-    data = response.json()
+    data = response.json()["items"]
     assert len(data) == 1
     item = data[0]
     assert item["book"]["title"] == "A Memory Called Empire"
@@ -94,7 +101,7 @@ def test_list_formats_derived_from_bound_editions(client: TestClient) -> None:
     response = client.get("/api/engagements?status=reading")
 
     assert response.status_code == 200
-    assert set(response.json()[0]["formats"]) == {"print", "digital"}
+    assert set(response.json()["items"][0]["formats"]) == {"print", "digital"}
 
 
 # --- Ordering ---
@@ -147,7 +154,10 @@ def test_list_tbr_orders_by_date_added(client: TestClient) -> None:
     response = client.get("/api/engagements?status=tbr")
 
     assert response.status_code == 200
-    assert [item["book"]["title"] for item in response.json()] == ["Newer", "Older"]
+    assert [item["book"]["title"] for item in response.json()["items"]] == [
+        "Newer",
+        "Older",
+    ]
 
 
 def test_list_reading_orders_more_recently_marked_first(
@@ -168,7 +178,7 @@ def test_list_reading_orders_more_recently_marked_first(
     response = client.get("/api/engagements?status=reading")
 
     assert response.status_code == 200
-    assert [item["book"]["title"] for item in response.json()] == [
+    assert [item["book"]["title"] for item in response.json()["items"]] == [
         "Book B",
         "Book A",
     ]
@@ -196,7 +206,7 @@ def test_list_reading_log_outranks_more_recently_marked(
     response = client.get("/api/engagements?status=reading")
 
     assert response.status_code == 200
-    assert [item["book"]["title"] for item in response.json()] == [
+    assert [item["book"]["title"] for item in response.json()["items"]] == [
         "Book A",
         "Book B",
     ]
@@ -225,7 +235,7 @@ def test_list_reading_orders_multiple_logs_by_recency(
     response = client.get("/api/engagements?status=reading")
 
     assert response.status_code == 200
-    assert [item["book"]["title"] for item in response.json()] == [
+    assert [item["book"]["title"] for item in response.json()["items"]] == [
         "Book C",
         "Book B",
         "Book A",
@@ -248,7 +258,7 @@ def test_list_reading_order_stable_for_identical_activity(
 
     assert response.status_code == 200
     expected_ids = sorted(engagement["id"] for engagement in engagements)
-    assert [item["id"] for item in response.json()] == expected_ids
+    assert [item["id"] for item in response.json()["items"]] == expected_ids
 
 
 @pytest.mark.parametrize(
@@ -275,7 +285,7 @@ def test_list_completed_orders_by_end_date_not_last_touch(
     response = client.get(f"/api/engagements?status={status}")
 
     assert response.status_code == 200
-    assert [item["book"]["title"] for item in response.json()] == [
+    assert [item["book"]["title"] for item in response.json()["items"]] == [
         "Book A",
         "Book B",
     ]
@@ -297,7 +307,7 @@ def test_list_completed_puts_an_undated_read_last(
     response = client.get(f"/api/engagements?status={status}")
 
     assert response.status_code == 200
-    assert [item["book"]["title"] for item in response.json()] == [
+    assert [item["book"]["title"] for item in response.json()["items"]] == [
         "Dated",
         "Undated",
     ]

@@ -786,6 +786,28 @@
             "schema": {
               "$ref": "#/components/schemas/ReadingStatus"
             }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Page number",
+              "default": 1,
+              "title": "Page"
+            },
+            "description": "Page number"
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/AllowedPageSize",
+              "default": 10
+            }
           }
         ],
         "responses": {
@@ -794,11 +816,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/EngagementRead"
-                  },
-                  "title": "Response Engagements-List Engagements"
+                  "$ref": "#/components/schemas/AppPage_EngagementRead_"
                 }
               }
             }
@@ -1503,6 +1521,46 @@
           "pages"
         ],
         "title": "AppPage[CatalogBookRead]"
+      },
+      "AppPage_EngagementRead_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/EngagementRead"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Page"
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Page Size"
+          },
+          "pages": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Pages"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size",
+          "pages"
+        ],
+        "title": "AppPage[EngagementRead]"
       },
       "AuthorRead": {
         "properties": {

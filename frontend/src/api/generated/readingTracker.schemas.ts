@@ -80,18 +80,6 @@ export interface AppPageCatalogBookRead {
   pages: number;
 }
 
-export interface BookCreate {
-  /** @minLength 1 */
-  title: string;
-  /** @minLength 1 */
-  author: string;
-  page_count?: number | null;
-}
-
-export interface BookImportRequest {
-  google_books_id: string;
-}
-
 export interface BookRead {
   id: string;
   title: string;
@@ -107,6 +95,65 @@ export interface BookRead {
   publication_date_precision: DatePrecision;
   created_at: string;
   updated_at: string;
+}
+
+export type LogUnit = (typeof LogUnit)[keyof typeof LogUnit];
+
+export const LogUnit = {
+  pages: 'pages',
+  minutes: 'minutes',
+} as const;
+
+export interface ReviewRead {
+  rating: string | null;
+  body: string | null;
+}
+
+export interface EngagementRead {
+  id: string;
+  book: BookRead;
+  formats: Format[];
+  cover_url: string | null;
+  status: ReadingStatus;
+  tbr_added_on: string | null;
+  started_on: string | null;
+  finished_on: string | null;
+  abandoned_on: string | null;
+  resume_from_page: number;
+  resume_from_minute: number;
+  frontier_page: number;
+  frontier_minute: number;
+  resume_unit: LogUnit | null;
+  length_pages: number | null;
+  length_minutes: number | null;
+  completion_pct: number | null;
+  review: ReviewRead | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AppPageEngagementRead {
+  items: EngagementRead[];
+  /** @minimum 0 */
+  total: number;
+  /** @minimum 1 */
+  page: number;
+  /** @minimum 1 */
+  page_size: number;
+  /** @minimum 0 */
+  pages: number;
+}
+
+export interface BookCreate {
+  /** @minLength 1 */
+  title: string;
+  /** @minLength 1 */
+  author: string;
+  page_count?: number | null;
+}
+
+export interface BookImportRequest {
+  google_books_id: string;
 }
 
 export interface RecommenderRead {
@@ -200,41 +247,6 @@ export interface EngagementEditionRead {
   edition: EditionRead;
   origin_id: string | null;
   length_override: number | null;
-}
-
-export type LogUnit = (typeof LogUnit)[keyof typeof LogUnit];
-
-export const LogUnit = {
-  pages: 'pages',
-  minutes: 'minutes',
-} as const;
-
-export interface ReviewRead {
-  rating: string | null;
-  body: string | null;
-}
-
-export interface EngagementRead {
-  id: string;
-  book: BookRead;
-  formats: Format[];
-  cover_url: string | null;
-  status: ReadingStatus;
-  tbr_added_on: string | null;
-  started_on: string | null;
-  finished_on: string | null;
-  abandoned_on: string | null;
-  resume_from_page: number;
-  resume_from_minute: number;
-  frontier_page: number;
-  frontier_minute: number;
-  resume_unit: LogUnit | null;
-  length_pages: number | null;
-  length_minutes: number | null;
-  completion_pct: number | null;
-  review: ReviewRead | null;
-  created_at: string;
-  updated_at: string;
 }
 
 /**
@@ -381,6 +393,12 @@ export type BooksSearchBooksParams = {
 
 export type EngagementsListEngagementsParams = {
   status: ReadingStatus;
+  /**
+   * Page number
+   * @minimum 1
+   */
+  page?: number;
+  page_size?: AllowedPageSize;
 };
 
 export type InsightsGetStreakParams = {

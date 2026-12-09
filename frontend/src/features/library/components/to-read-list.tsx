@@ -4,7 +4,9 @@ import { EmptyState } from '@/components/common/empty-state';
 import { ToReadRow } from './to-read-row';
 
 export function ToReadList() {
-  const { data: engagements } = useEngagementsListEngagementsSuspense({
+  const {
+    data: { items: engagements },
+  } = useEngagementsListEngagementsSuspense({
     status: ReadingStatus.tbr,
   });
 
