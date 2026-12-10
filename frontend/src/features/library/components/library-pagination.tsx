@@ -65,17 +65,14 @@ export function LibraryPagination({
         <Field orientation="horizontal" className="w-fit">
           <FieldLabel htmlFor="select-rows-per-page">Rows per page</FieldLabel>
           <Select
-            value={pageSize}
+            value={String(pageSize)}
             onValueChange={(value) => {
-              setSearchParams(
-                (currentParams) => {
-                  const nextParams = createSearchParams(currentParams);
-                  nextParams.set('page_size', String(value));
-                  nextParams.set('page', '1');
-                  return nextParams;
-                },
-                { replace: true }
-              );
+              setSearchParams((currentParams) => {
+                const nextParams = createSearchParams(currentParams);
+                nextParams.set('page_size', String(value));
+                nextParams.set('page', '1');
+                return nextParams;
+              });
             }}
           >
             <SelectTrigger className="w-20" id="select-rows-per-page">

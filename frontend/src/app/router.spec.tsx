@@ -129,6 +129,36 @@ describe('the route tree', () => {
     expect(requestedPageSizes).toEqual(['10']);
   });
 
+  it.each(['nonsense', '-10', '1.5', ''])(
+    'redirects the invalid library page size "%s" to page 1 with the default page size',
+    async (pageSize) => {
+      const requests: Array<{ page: number; pageSize: number }> = [];
+
+      server.use(
+        getAuthMeMockHandler(),
+        getBooksListBooksMockHandler(({ request }) => {
+          const searchParams = new URL(request.url).searchParams;
+          const page = Number(searchParams.get('page') ?? '1');
+          const requestedPageSize = Number(searchParams.get('page_size') ?? '10');
+
+          requests.push({ page, pageSize: requestedPageSize });
+
+          return buildCatalogPage([buildCatalogBook({ title: 'Dune' })], {
+            page,
+            page_size: 10,
+            total: 20,
+          });
+        })
+      );
+
+      const { router } = renderRoute(`/library/catalog?page=2&page_size=${pageSize}`);
+
+      expect(await screen.findByRole('listitem', { name: 'Dune' })).toBeVisible();
+      expect(router.state.location.search).toBe('?page=1&page_size=10');
+      expect(requests).toEqual([{ page: 1, pageSize: 10 }]);
+    }
+  );
+
   it('redirects an out-of-range TBR URL to page 1 before rendering the shelf', async () => {
     const engagements = Array.from({ length: 45 }, (_, index) =>
       buildEngagement({

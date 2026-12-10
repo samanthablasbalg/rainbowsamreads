@@ -1,6 +1,6 @@
 import {
-  getLibraryPaginationParams,
   getLastPage,
+  resolveLibraryPaginationParams,
   type LibraryPaginationParams,
 } from '@/features/library/utils/library-pagination-query';
 import { queryClientContext } from '@/lib/query-client';
@@ -17,19 +17,17 @@ type LoadPage = (
   pagination: LibraryPaginationParams
 ) => Promise<PageMetadata>;
 
-function redirectToFirstPage(url: URL) {
-  url.searchParams.set('page', '1');
-  return redirect(`${url.pathname}?${url.searchParams.toString()}`);
+function redirectWithSearchParams(url: URL, searchParams: URLSearchParams) {
+  return redirect(`${url.pathname}?${searchParams.toString()}`);
 }
 
 export function createLibraryPaginationLoader(loadPage: LoadPage): LoaderFunction {
   return async ({ request, context }) => {
     const url = new URL(request.url);
-    const params = getLibraryPaginationParams(url.searchParams);
-    const pageParam = url.searchParams.get('page');
+    const { params, redirectSearchParams } = resolveLibraryPaginationParams(url.searchParams);
 
-    if (pageParam !== null && pageParam !== String(params.page)) {
-      return redirectToFirstPage(url);
+    if (redirectSearchParams !== null) {
+      return redirectWithSearchParams(url, redirectSearchParams);
     }
 
     const queryClient = context.get(queryClientContext);
@@ -39,7 +37,8 @@ export function createLibraryPaginationLoader(loadPage: LoadPage): LoaderFunctio
     if (data === null) return null;
 
     if (params.page > getLastPage(data.total, data.page_size)) {
-      return redirectToFirstPage(url);
+      url.searchParams.set('page', '1');
+      return redirectWithSearchParams(url, url.searchParams);
     }
 
     return null;
