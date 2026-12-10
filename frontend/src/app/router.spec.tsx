@@ -106,6 +106,29 @@ describe('the route tree', () => {
     ]);
   });
 
+  it('replaces an unsupported library page size with the default', async () => {
+    const requestedPageSizes: string[] = [];
+
+    server.use(
+      getAuthMeMockHandler(),
+      getBooksListBooksMockHandler(({ request }) => {
+        requestedPageSizes.push(new URL(request.url).searchParams.get('page_size') ?? '');
+
+        return buildCatalogPage([buildCatalogBook({ title: 'Dune' })], {
+          page: 2,
+          page_size: 10,
+          total: 11,
+        });
+      })
+    );
+
+    const { router } = renderRoute('/library/catalog?page=2&page_size=100');
+
+    expect(await screen.findByRole('listitem', { name: 'Dune' })).toBeVisible();
+    expect(router.state.location.search).toBe('?page=2&page_size=10');
+    expect(requestedPageSizes).toEqual(['10']);
+  });
+
   it('redirects an out-of-range TBR URL to page 1 before rendering the shelf', async () => {
     const engagements = Array.from({ length: 45 }, (_, index) =>
       buildEngagement({
