@@ -274,6 +274,20 @@ wheels = [
 ]
 
 [[package]]
+name = "fastapi-pagination"
+version = "0.16.4"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "fastapi" },
+    { name = "pydantic" },
+    { name = "typing-extensions" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/5c/78/9874fa1bbbc94345f64cbc6115cc7b2533ea9853c7933dc752627587b3f4/fastapi_pagination-0.16.4.tar.gz", hash = "sha256:ca4aa47c9de21c77745413ec3a7d75c9f2cc0a34d2c7868f89d1f37de079f97b", size = 681648, upload-time = "2026-12-02T14:42:22.733Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/3b/e1/a63d1df37b55119d496f6743afc4e20fe87ee859bea83668362f9bc6564f/fastapi_pagination-0.16.4-py3-none-any.whl", hash = "sha256:8df67d1eaeb9d29b0c66a6340ec706f720294073790156e6b2afb728869c3244", size = 56506, upload-time = "2026-12-02T14:42:21.788Z" },
+]
+
+[[package]]
 name = "filelock"
 version = "4.3.0"
 source = { registry = "https://pypi.org/simple" }
@@ -858,6 +872,7 @@ dependencies = [
     { name = "alembic" },
     { name = "authlib" },
     { name = "fastapi" },
+    { name = "fastapi-pagination" },
     { name = "httpx" },
     { name = "httpx2" },
     { name = "itsdangerous" },
@@ -883,6 +898,7 @@ requires-dist = [
     { name = "alembic", specifier = ">=1.20.1,<2" },
     { name = "authlib", specifier = ">=1.9.10,<2" },
     { name = "fastapi", specifier = ">=0.165.0,<1" },
+    { name = "fastapi-pagination", specifier = ">=0.16.4" },
     { name = "httpx", specifier = ">=0.29.0,<1" },
     { name = "httpx2", specifier = ">=2.16.0,<3" },
     { name = "itsdangerous", specifier = ">=2.2.0,<3" },

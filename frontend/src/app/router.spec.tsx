@@ -24,10 +24,7 @@ import {
   buildCatalogPage,
   buildEngagement,
 } from '@/test/data-generators';
-import {
-  ReadingStatus,
-  type CatalogPageReadPageSize,
-} from '@/api/generated/readingTracker.schemas';
+import { ReadingStatus, type AllowedPageSize } from '@/api/generated/readingTracker.schemas';
 
 describe('the route tree', () => {
   it('shows the shared pending state while route data loads', async () => {
@@ -85,7 +82,7 @@ describe('the route tree', () => {
       getBooksListBooksMockHandler(({ request }) => {
         const searchParams = new URL(request.url).searchParams;
         const page = Number(searchParams.get('page') ?? '1');
-        const pageSize = Number(searchParams.get('page_size') ?? '10') as CatalogPageReadPageSize;
+        const pageSize = Number(searchParams.get('page_size') ?? '10') as AllowedPageSize;
         const start = (page - 1) * pageSize;
         const items = books.slice(start, start + pageSize);
 
@@ -109,6 +106,105 @@ describe('the route tree', () => {
     ]);
   });
 
+  it('replaces an unsupported library page size with the default', async () => {
+    const requestedPageSizes: string[] = [];
+
+    server.use(
+      getAuthMeMockHandler(),
+      getBooksListBooksMockHandler(({ request }) => {
+        requestedPageSizes.push(new URL(request.url).searchParams.get('page_size') ?? '');
+
+        return buildCatalogPage([buildCatalogBook({ title: 'Dune' })], {
+          page: 2,
+          page_size: 10,
+          total: 11,
+        });
+      })
+    );
+
+    const { router } = renderRoute('/library/catalog?page=2&page_size=100');
+
+    expect(await screen.findByRole('listitem', { name: 'Dune' })).toBeVisible();
+    expect(router.state.location.search).toBe('?page=2&page_size=10');
+    expect(requestedPageSizes).toEqual(['10']);
+  });
+
+  it.each(['nonsense', '-10', '1.5', ''])(
+    'redirects the invalid library page size "%s" to page 1 with the default page size',
+    async (pageSize) => {
+      const requests: Array<{ page: number; pageSize: number }> = [];
+
+      server.use(
+        getAuthMeMockHandler(),
+        getBooksListBooksMockHandler(({ request }) => {
+          const searchParams = new URL(request.url).searchParams;
+          const page = Number(searchParams.get('page') ?? '1');
+          const requestedPageSize = Number(searchParams.get('page_size') ?? '10');
+
+          requests.push({ page, pageSize: requestedPageSize });
+
+          return buildCatalogPage([buildCatalogBook({ title: 'Dune' })], {
+            page,
+            page_size: 10,
+            total: 20,
+          });
+        })
+      );
+
+      const { router } = renderRoute(`/library/catalog?page=2&page_size=${pageSize}`);
+
+      expect(await screen.findByRole('listitem', { name: 'Dune' })).toBeVisible();
+      expect(router.state.location.search).toBe('?page=1&page_size=10');
+      expect(requests).toEqual([{ page: 1, pageSize: 10 }]);
+    }
+  );
+
+  it('redirects an out-of-range TBR URL to page 1 before rendering the shelf', async () => {
+    const engagements = Array.from({ length: 45 }, (_, index) =>
+      buildEngagement({
+        title: `Book ${index + 1}`,
+        status: ReadingStatus.tbr,
+      })
+    );
+    const requests: Array<{ status: string; page: number; pageSize: number }> = [];
+
+    server.use(
+      getAuthMeMockHandler(),
+      getEngagementsListEngagementsMockHandler(({ request }) => {
+        const searchParams = new URL(request.url).searchParams;
+        const status = searchParams.get('status') ?? '';
+        const page = Number(searchParams.get('page') ?? '1');
+        const pageSize = Number(searchParams.get('page_size') ?? '10') as AllowedPageSize;
+        const start = (page - 1) * pageSize;
+
+        requests.push({ status, page, pageSize });
+
+        return {
+          items: engagements.slice(start, start + pageSize),
+          page,
+          page_size: pageSize,
+          total: engagements.length,
+          pages: Math.ceil(engagements.length / pageSize),
+        };
+      })
+    );
+
+    const { router } = renderRoute('/library/tbr?page=300&page_size=10');
+
+    expect(await screen.findByRole('listitem', { name: 'Book 1' })).toBeVisible();
+    expect(router.state.location.search).toBe('?page=1&page_size=10');
+    expect(requests).toContainEqual({
+      status: ReadingStatus.tbr,
+      page: 300,
+      pageSize: 10,
+    });
+    expect(requests).toContainEqual({
+      status: ReadingStatus.tbr,
+      page: 1,
+      pageSize: 10,
+    });
+  });
+
   it.each([
     ['/library/tbr', 'To Read', ReadingStatus.tbr],
     ['/library/finished', 'Finished', ReadingStatus.finished],
@@ -121,12 +217,18 @@ describe('the route tree', () => {
       getEngagementsListEngagementsMockHandler(({ request }) => {
         requested.push(new URL(request.url).searchParams.get('status') ?? '');
 
-        return [
-          buildEngagement({
-            title: 'Dune',
-            status,
-          }),
-        ];
+        return {
+          items: [
+            buildEngagement({
+              title: 'Dune',
+              status,
+            }),
+          ],
+          page: 1,
+          page_size: 10,
+          total: 1,
+          pages: 1,
+        };
       })
     );
 

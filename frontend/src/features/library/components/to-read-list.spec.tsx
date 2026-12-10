@@ -7,10 +7,13 @@ import { getEngagementsListEngagementsMockHandler } from '@/api/generated/engage
 describe('ToReadList', () => {
   it('renders a row per book in the order the API returns them', async () => {
     server.use(
-      getEngagementsListEngagementsMockHandler([
-        buildEngagement({ title: 'Dune' }),
-        buildEngagement({ title: 'Piranesi' }),
-      ])
+      getEngagementsListEngagementsMockHandler({
+        items: [buildEngagement({ title: 'Dune' }), buildEngagement({ title: 'Piranesi' })],
+        page: 1,
+        page_size: 10,
+        total: 2,
+        pages: 1,
+      })
     );
 
     render(<ToReadList />);
@@ -21,7 +24,15 @@ describe('ToReadList', () => {
   });
 
   it('shows an empty state when there are no books', async () => {
-    server.use(getEngagementsListEngagementsMockHandler([]));
+    server.use(
+      getEngagementsListEngagementsMockHandler({
+        items: [],
+        page: 1,
+        page_size: 10,
+        total: 0,
+        pages: 0,
+      })
+    );
 
     render(<ToReadList />);
 

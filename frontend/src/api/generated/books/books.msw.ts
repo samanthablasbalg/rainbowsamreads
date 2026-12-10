@@ -8,13 +8,13 @@ import { HttpResponse, http } from 'msw';
 import type { HttpResponseResolver, PathParams, RequestHandlerOptions } from 'msw';
 
 import type {
+  AppPageCatalogBookRead,
   BookCreate,
   BookImportRequest,
   BookRead,
   BookRecommendationRead,
   BookRecommendationWrite,
   BookSearchResult,
-  CatalogPageRead,
   EngagementRead,
 } from '../readingTracker.schemas';
 
@@ -66,8 +66,10 @@ export const getBooksCreateBookMockHandler = (
 
 export const getBooksListBooksMockHandler = (
   overrideResponse?:
-    | CatalogPageRead
-    | ((info: Parameters<HttpResponseResolver>[0]) => Promise<CatalogPageRead> | CatalogPageRead),
+    | AppPageCatalogBookRead
+    | ((
+        info: Parameters<HttpResponseResolver>[0]
+      ) => Promise<AppPageCatalogBookRead> | AppPageCatalogBookRead),
   options?: RequestHandlerOptions
 ) => {
   return http.get(

@@ -1,10 +1,11 @@
 import { getAuthMeMockHandler } from '@/api/generated/auth/auth.msw';
+import { getEngagementsListEngagementsMockHandler } from '@/api/generated/engagements/engagements.msw';
 import { server } from '@/test/msw-server';
 import { renderRoute, screen } from '@/test/render';
 
 describe('LibraryNav', () => {
   it('resolves its links against /library, not the current shelf', async () => {
-    server.use(getAuthMeMockHandler());
+    server.use(getAuthMeMockHandler(), getEngagementsListEngagementsMockHandler());
 
     renderRoute('/library/finished');
 
@@ -15,7 +16,7 @@ describe('LibraryNav', () => {
   });
 
   it('marks only the current shelf as active', async () => {
-    server.use(getAuthMeMockHandler());
+    server.use(getAuthMeMockHandler(), getEngagementsListEngagementsMockHandler());
 
     renderRoute('/library/finished');
 

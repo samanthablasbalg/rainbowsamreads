@@ -4,21 +4,17 @@
  * Reading Tracker
  * OpenAPI spec version: 0.1.0
  */
+export type AllowedPageSize = (typeof AllowedPageSize)[keyof typeof AllowedPageSize];
+
+export const AllowedPageSize = {
+  NUMBER_10: 10,
+  NUMBER_20: 20,
+  NUMBER_50: 50,
+} as const;
+
 export interface AuthorRead {
   id: string;
   name: string;
-}
-
-export interface BookCreate {
-  /** @minLength 1 */
-  title: string;
-  /** @minLength 1 */
-  author: string;
-  page_count?: number | null;
-}
-
-export interface BookImportRequest {
-  google_books_id: string;
 }
 
 export type DatePrecision = (typeof DatePrecision)[keyof typeof DatePrecision];
@@ -27,48 +23,6 @@ export const DatePrecision = {
   day: 'day',
   month: 'month',
   year: 'year',
-} as const;
-
-export interface BookRead {
-  id: string;
-  title: string;
-  authors: AuthorRead[];
-  google_books_id: string | null;
-  default_cover_url: string | null;
-  default_page_count: number | null;
-  default_audio_minutes: number | null;
-  original_language: string | null;
-  description: string | null;
-  genres: string[];
-  publication_date: string | null;
-  publication_date_precision: DatePrecision;
-  created_at: string;
-  updated_at: string;
-}
-
-export interface RecommenderRead {
-  id: string;
-  name: string;
-}
-
-export interface BookRecommendationRead {
-  recommender: RecommenderRead;
-  note?: string | null;
-}
-
-export interface BookRecommendationWrite {
-  /** @minLength 1 */
-  name: string;
-  note?: string | null;
-}
-
-export type BookSearchResultState =
-  (typeof BookSearchResultState)[keyof typeof BookSearchResultState];
-
-export const BookSearchResultState = {
-  in_library: 'in_library',
-  in_catalog: 'in_catalog',
-  not_in_app: 'not_in_app',
 } as const;
 
 export type ReadingStatus = (typeof ReadingStatus)[keyof typeof ReadingStatus];
@@ -80,20 +34,6 @@ export const ReadingStatus = {
   paused: 'paused',
   dnf: 'dnf',
 } as const;
-
-export interface BookSearchResult {
-  state: BookSearchResultState;
-  book_id: string | null;
-  google_books_id: string | null;
-  title: string;
-  authors: string[];
-  published_date: string | null;
-  page_count: number | null;
-  categories: string[];
-  cover_url: string | null;
-  language: string | null;
-  status: ReadingStatus | null;
-}
 
 export type Format = (typeof Format)[keyof typeof Format];
 
@@ -128,20 +68,131 @@ export interface CatalogBookRead {
   engagement: CatalogEngagementRead | null;
 }
 
-export type CatalogPageReadPageSize =
-  (typeof CatalogPageReadPageSize)[keyof typeof CatalogPageReadPageSize];
+export interface AppPageCatalogBookRead {
+  items: CatalogBookRead[];
+  /** @minimum 0 */
+  total: number;
+  /** @minimum 1 */
+  page: number;
+  /** @minimum 1 */
+  page_size: number;
+  /** @minimum 0 */
+  pages: number;
+}
 
-export const CatalogPageReadPageSize = {
-  NUMBER_10: 10,
-  NUMBER_20: 20,
-  NUMBER_50: 50,
+export interface BookRead {
+  id: string;
+  title: string;
+  authors: AuthorRead[];
+  google_books_id: string | null;
+  default_cover_url: string | null;
+  default_page_count: number | null;
+  default_audio_minutes: number | null;
+  original_language: string | null;
+  description: string | null;
+  genres: string[];
+  publication_date: string | null;
+  publication_date_precision: DatePrecision;
+  created_at: string;
+  updated_at: string;
+}
+
+export type LogUnit = (typeof LogUnit)[keyof typeof LogUnit];
+
+export const LogUnit = {
+  pages: 'pages',
+  minutes: 'minutes',
 } as const;
 
-export interface CatalogPageRead {
-  items: CatalogBookRead[];
-  page: number;
-  page_size: CatalogPageReadPageSize;
+export interface ReviewRead {
+  rating: string | null;
+  body: string | null;
+}
+
+export interface EngagementRead {
+  id: string;
+  book: BookRead;
+  formats: Format[];
+  cover_url: string | null;
+  status: ReadingStatus;
+  tbr_added_on: string | null;
+  started_on: string | null;
+  finished_on: string | null;
+  abandoned_on: string | null;
+  resume_from_page: number;
+  resume_from_minute: number;
+  frontier_page: number;
+  frontier_minute: number;
+  resume_unit: LogUnit | null;
+  length_pages: number | null;
+  length_minutes: number | null;
+  completion_pct: number | null;
+  review: ReviewRead | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AppPageEngagementRead {
+  items: EngagementRead[];
+  /** @minimum 0 */
   total: number;
+  /** @minimum 1 */
+  page: number;
+  /** @minimum 1 */
+  page_size: number;
+  /** @minimum 0 */
+  pages: number;
+}
+
+export interface BookCreate {
+  /** @minLength 1 */
+  title: string;
+  /** @minLength 1 */
+  author: string;
+  page_count?: number | null;
+}
+
+export interface BookImportRequest {
+  google_books_id: string;
+}
+
+export interface RecommenderRead {
+  id: string;
+  name: string;
+}
+
+export interface BookRecommendationRead {
+  recommender: RecommenderRead;
+  note?: string | null;
+}
+
+export interface BookRecommendationWrite {
+  /** @minLength 1 */
+  name: string;
+  note?: string | null;
+}
+
+export type BookSearchResultState =
+  (typeof BookSearchResultState)[keyof typeof BookSearchResultState];
+
+export const BookSearchResultState = {
+  in_library: 'in_library',
+  in_catalog: 'in_catalog',
+  not_in_app: 'not_in_app',
+} as const;
+
+export interface BookSearchResult {
+  state: BookSearchResultState;
+  book_id: string | null;
+  google_books_id: string | null;
+  title: string;
+  authors: string[];
+  published_date: string | null;
+  page_count: number | null;
+  categories: string[];
+  cover_url: string | null;
+  language: string | null;
+  status: ReadingStatus | null;
 }
 
 /**
@@ -196,41 +247,6 @@ export interface EngagementEditionRead {
   edition: EditionRead;
   origin_id: string | null;
   length_override: number | null;
-}
-
-export type LogUnit = (typeof LogUnit)[keyof typeof LogUnit];
-
-export const LogUnit = {
-  pages: 'pages',
-  minutes: 'minutes',
-} as const;
-
-export interface ReviewRead {
-  rating: string | null;
-  body: string | null;
-}
-
-export interface EngagementRead {
-  id: string;
-  book: BookRead;
-  formats: Format[];
-  cover_url: string | null;
-  status: ReadingStatus;
-  tbr_added_on: string | null;
-  started_on: string | null;
-  finished_on: string | null;
-  abandoned_on: string | null;
-  resume_from_page: number;
-  resume_from_minute: number;
-  frontier_page: number;
-  frontier_minute: number;
-  resume_unit: LogUnit | null;
-  length_pages: number | null;
-  length_minutes: number | null;
-  completion_pct: number | null;
-  review: ReviewRead | null;
-  created_at: string;
-  updated_at: string;
 }
 
 /**
@@ -362,18 +378,13 @@ export type AuthLogout200 = { [key: string]: boolean };
 export type AuthTestLogin200 = { [key: string]: boolean };
 
 export type BooksListBooksParams = {
+  /**
+   * Page number
+   * @minimum 1
+   */
   page?: number;
-  page_size?: BooksListBooksPageSize;
+  page_size?: AllowedPageSize;
 };
-
-export type BooksListBooksPageSize =
-  (typeof BooksListBooksPageSize)[keyof typeof BooksListBooksPageSize];
-
-export const BooksListBooksPageSize = {
-  NUMBER_10: 10,
-  NUMBER_20: 20,
-  NUMBER_50: 50,
-} as const;
 
 export type BooksSearchBooksParams = {
   /** @minLength 1 */
@@ -382,6 +393,12 @@ export type BooksSearchBooksParams = {
 
 export type EngagementsListEngagementsParams = {
   status: ReadingStatus;
+  /**
+   * Page number
+   * @minimum 1
+   */
+  page?: number;
+  page_size?: AllowedPageSize;
 };
 
 export type InsightsGetStreakParams = {
