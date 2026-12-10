@@ -106,6 +106,52 @@ describe('the route tree', () => {
     ]);
   });
 
+  it('redirects an out-of-range TBR URL to page 1 before rendering the shelf', async () => {
+    const engagements = Array.from({ length: 45 }, (_, index) =>
+      buildEngagement({
+        title: `Book ${index + 1}`,
+        status: ReadingStatus.tbr,
+      })
+    );
+    const requests: Array<{ status: string; page: number; pageSize: number }> = [];
+
+    server.use(
+      getAuthMeMockHandler(),
+      getEngagementsListEngagementsMockHandler(({ request }) => {
+        const searchParams = new URL(request.url).searchParams;
+        const status = searchParams.get('status') ?? '';
+        const page = Number(searchParams.get('page') ?? '1');
+        const pageSize = Number(searchParams.get('page_size') ?? '10') as AllowedPageSize;
+        const start = (page - 1) * pageSize;
+
+        requests.push({ status, page, pageSize });
+
+        return {
+          items: engagements.slice(start, start + pageSize),
+          page,
+          page_size: pageSize,
+          total: engagements.length,
+          pages: Math.ceil(engagements.length / pageSize),
+        };
+      })
+    );
+
+    const { router } = renderRoute('/library/tbr?page=300&page_size=10');
+
+    expect(await screen.findByRole('listitem', { name: 'Book 1' })).toBeVisible();
+    expect(router.state.location.search).toBe('?page=1&page_size=10');
+    expect(requests).toContainEqual({
+      status: ReadingStatus.tbr,
+      page: 300,
+      pageSize: 10,
+    });
+    expect(requests).toContainEqual({
+      status: ReadingStatus.tbr,
+      page: 1,
+      pageSize: 10,
+    });
+  });
+
   it.each([
     ['/library/tbr', 'To Read', ReadingStatus.tbr],
     ['/library/finished', 'Finished', ReadingStatus.finished],

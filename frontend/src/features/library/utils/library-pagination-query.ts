@@ -1,6 +1,6 @@
 import { AllowedPageSize } from '@/api/generated/readingTracker.schemas';
 
-type LibraryPaginationParams = {
+export type LibraryPaginationParams = {
   page: number;
   pageSize: AllowedPageSize;
 };
