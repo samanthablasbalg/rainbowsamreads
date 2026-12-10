@@ -1,5 +1,8 @@
 import { getBooksListBooksQueryOptions } from '@/api/generated/books/books';
-import { getCatalogQueryParams, getLastPage } from '@/features/library/utils/catalog-query';
+import {
+  getLibraryPaginationParams,
+  getLastPage,
+} from '@/features/library/utils/library-pagination-query';
 import { queryClientContext } from '@/lib/query-client';
 import { redirect, type LoaderFunctionArgs } from 'react-router';
 
@@ -10,7 +13,7 @@ function redirectToFirstPage(url: URL) {
 
 export async function catalogLoader({ request, context }: LoaderFunctionArgs) {
   const url = new URL(request.url);
-  const params = getCatalogQueryParams(url.searchParams);
+  const params = getLibraryPaginationParams(url.searchParams);
   const pageParam = url.searchParams.get('page');
 
   if (pageParam !== null && pageParam !== String(params.page)) {
@@ -18,7 +21,9 @@ export async function catalogLoader({ request, context }: LoaderFunctionArgs) {
   }
 
   const queryClient = context.get(queryClientContext);
-  const data = await queryClient.query(getBooksListBooksQueryOptions(params)).catch(() => null);
+  const data = await queryClient
+    .query(getBooksListBooksQueryOptions({ page: params.page, page_size: params.pageSize }))
+    .catch(() => null);
 
   // Catalog's content boundary owns request failures and retries. The loader only
   // canonicalizes the URL when it has enough data to prove the page is invalid.

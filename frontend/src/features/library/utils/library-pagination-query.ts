@@ -1,8 +1,13 @@
-import { AllowedPageSize, type BooksListBooksParams } from '@/api/generated/readingTracker.schemas';
+import { AllowedPageSize } from '@/api/generated/readingTracker.schemas';
 
-export function getCatalogQueryParams(
+type LibraryPaginationParams = {
+  page: number;
+  pageSize: AllowedPageSize;
+};
+
+export function getLibraryPaginationParams(
   searchParams: URLSearchParams
-): Required<BooksListBooksParams> {
+): Required<LibraryPaginationParams> {
   const pageParam = searchParams.get('page');
   const requestedPage = Number(pageParam);
   const page =
@@ -14,11 +19,11 @@ export function getCatalogQueryParams(
       : 1;
 
   const pageSizeParam = searchParams.get('page_size');
-  const page_size =
+  const pageSize =
     Object.values(AllowedPageSize).find((size) => String(size) === pageSizeParam) ??
     AllowedPageSize.NUMBER_10;
 
-  return { page, page_size };
+  return { page, pageSize };
 }
 
 export function getLastPage(total: number, pageSize: number) {
