@@ -11,6 +11,8 @@ export function CurrentlyReadingList() {
     data: { items: engagements },
   } = useEngagementsListEngagementsSuspense({
     status: ReadingStatus.reading,
+    page: 1,
+    page_size: 50,
   });
 
   const date = localIsoDate();
