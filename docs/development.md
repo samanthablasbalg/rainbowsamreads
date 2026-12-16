@@ -39,6 +39,9 @@ The frontend and remote browser services do not publish their internal ports. `P
 `API_PORT`, and `PROXY_PORT` in a root `.env` file can move the three corresponding published ports
 for another local stack. Storybook currently always publishes `6006`.
 
+If the app reports a failed save or shows stale data, see [Debugging](debugging.md) for how to trace
+the request and inspect the frontend while it's running.
+
 ## Commands
 
 Run these inside `workspace` unless the table says otherwise:
@@ -176,8 +179,9 @@ own e2e job before the test command on a fresh runner.
 
 The Playwright process runs in the development image and drives browsers in the `browsers` service
 over a websocket. It reaches the application through `proxy`, so local and CI runs exercise the same
-containerized stack. Reports land in `e2e/playwright-report/` and `e2e/test-results/`; CI uploads
-the debug artifacts on failure and publishes the HTML report on every run.
+containerized stack. Local reports land in `e2e/playwright-report/` and `e2e/test-results/`. If a
+browser job fails, CI uploads its debug artifacts and publishes a merged HTML report for all
+browsers to GitHub Pages. Passing runs leave the previous report in place.
 
 ## Database and migrations
 

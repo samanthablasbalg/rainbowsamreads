@@ -78,6 +78,7 @@ Query · shadcn/ui on Base UI · Tailwind CSS · Storybook
 
 - **[Architecture](docs/architecture.md)** — the system and data model as one story
 - **[Development guide](docs/development.md)** — how to run the whole stack locally
+- **[Debugging](docs/debugging.md)** — how to trace requests, read stacks, and inspect live data
 - **[Decision records](docs/decisions/README.md)** — the _why_ behind every significant choice
 - **[Learning records](learning-records/README.md)** — how durable technical insights emerged
 - **[Reference guides](reference/)** — current explanations I return to while working
