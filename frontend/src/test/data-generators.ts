@@ -5,7 +5,7 @@ import {
   ReadingStatus,
   type BookRead,
   type CatalogBookRead,
-  type CatalogPageRead,
+  type AppPageCatalogBookRead,
   type EngagementRead,
   type MinuteProgressLogRead,
   type PageProgressLogRead,
@@ -48,9 +48,20 @@ export function buildCatalogBook({
 
 export function buildCatalogPage(
   items: CatalogBookRead[] = [],
-  overrides: Partial<Omit<CatalogPageRead, 'items'>> = {}
-): CatalogPageRead {
-  return { items, page: 1, page_size: 10, total: items.length, ...overrides };
+  overrides: Partial<Omit<AppPageCatalogBookRead, 'items'>> = {}
+): AppPageCatalogBookRead {
+  const pageSize = overrides.page_size ?? 10;
+  const total = overrides.total ?? items.length;
+  const pages = overrides.pages ?? Math.ceil(total / pageSize);
+
+  return {
+    items,
+    page: 1,
+    ...overrides,
+    page_size: pageSize,
+    total,
+    pages,
+  };
 }
 
 export function buildEngagement({

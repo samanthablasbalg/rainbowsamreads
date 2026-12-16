@@ -23,7 +23,13 @@ function reading(title: string) {
 describe('CurrentlyReadingList', () => {
   it('renders a card per engagement in the order the API returns them', async () => {
     server.use(
-      getEngagementsListEngagementsMockHandler([reading('Dune'), reading('Piranesi')]),
+      getEngagementsListEngagementsMockHandler({
+        items: [reading('Dune'), reading('Piranesi')],
+        page: 1,
+        page_size: 10,
+        total: 2,
+        pages: 1,
+      }),
       getInsightsGetStreakMockHandler()
     );
 
@@ -36,7 +42,13 @@ describe('CurrentlyReadingList', () => {
 
   it('shows an empty state when there are no engagements', async () => {
     server.use(
-      getEngagementsListEngagementsMockHandler([]),
+      getEngagementsListEngagementsMockHandler({
+        items: [],
+        page: 1,
+        page_size: 10,
+        total: 0,
+        pages: 0,
+      }),
       getInsightsGetStreakMockHandler({ count: 0, logged_today: false })
     );
 
@@ -49,7 +61,13 @@ describe('CurrentlyReadingList', () => {
 
   it('shows the separator when the book count and streak are visible', async () => {
     server.use(
-      getEngagementsListEngagementsMockHandler([reading('Dune')]),
+      getEngagementsListEngagementsMockHandler({
+        items: [reading('Dune')],
+        page: 1,
+        page_size: 10,
+        total: 1,
+        pages: 1,
+      }),
       getInsightsGetStreakMockHandler({ count: 2, logged_today: true })
     );
 
@@ -61,7 +79,13 @@ describe('CurrentlyReadingList', () => {
 
   it('hides the separator while the streak loads', async () => {
     server.use(
-      getEngagementsListEngagementsMockHandler([reading('Dune')]),
+      getEngagementsListEngagementsMockHandler({
+        items: [reading('Dune')],
+        page: 1,
+        page_size: 10,
+        total: 1,
+        pages: 1,
+      }),
       http.get('*/api/insights/streak', () => delay('infinite'))
     );
 
@@ -73,7 +97,13 @@ describe('CurrentlyReadingList', () => {
 
   it('hides the separator when the streak fails', async () => {
     server.use(
-      getEngagementsListEngagementsMockHandler([reading('Dune')]),
+      getEngagementsListEngagementsMockHandler({
+        items: [reading('Dune')],
+        page: 1,
+        page_size: 10,
+        total: 1,
+        pages: 1,
+      }),
       http.get('*/api/insights/streak', () => new Response(null, { status: 500 }))
     );
 

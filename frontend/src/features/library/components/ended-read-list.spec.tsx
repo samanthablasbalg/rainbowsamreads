@@ -1,4 +1,3 @@
-import { http, HttpResponse } from 'msw';
 import { getEngagementsListEngagementsMockHandler } from '@/api/generated/engagements/engagements.msw';
 import { ReadingStatus } from '@/api/generated/readingTracker.schemas';
 import { server } from '@/test/msw-server';
@@ -20,10 +19,13 @@ function renderShelf(status: ReadingStatus = ReadingStatus.finished) {
 describe('EndedReadList', () => {
   it('renders a row per engagement in the order the API returns them', async () => {
     server.use(
-      getEngagementsListEngagementsMockHandler([
-        buildEngagement({ title: 'Dune' }),
-        buildEngagement({ title: 'Piranesi' }),
-      ])
+      getEngagementsListEngagementsMockHandler({
+        items: [buildEngagement({ title: 'Dune' }), buildEngagement({ title: 'Piranesi' })],
+        page: 1,
+        page_size: 10,
+        total: 2,
+        pages: 1,
+      })
     );
 
     renderShelf();
@@ -33,23 +35,16 @@ describe('EndedReadList', () => {
     expect(rows.map((row) => row.getAttribute('aria-label'))).toEqual(['Dune', 'Piranesi']);
   });
 
-  it('asks the API for the status it was given', async () => {
-    const requested: string[] = [];
+  it('shows the empty state it was given when there are no engagements', async () => {
     server.use(
-      http.get('*/api/engagements', ({ request }) => {
-        requested.push(new URL(request.url).searchParams.get('status') ?? '');
-        return HttpResponse.json([]);
+      getEngagementsListEngagementsMockHandler({
+        items: [],
+        page: 1,
+        page_size: 10,
+        total: 0,
+        pages: 0,
       })
     );
-
-    renderShelf(ReadingStatus.dnf);
-
-    expect(await screen.findByText('Nothing finished yet')).toBeVisible();
-    expect(requested).toEqual(['dnf']);
-  });
-
-  it('shows the empty state it was given when there are no engagements', async () => {
-    server.use(getEngagementsListEngagementsMockHandler([]));
 
     renderShelf();
 

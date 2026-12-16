@@ -484,15 +484,24 @@ describe('ProgressLogSheet', () => {
       getEngagementsGetEngagementMockHandler(updatedEngagement)
     );
     const { queryClient } = render(<ControlledProgressLogSheet engagement={engagement} />);
-    const listQueryKey = getEngagementsListEngagementsQueryKey({ status: ReadingStatus.reading });
-    queryClient.setQueryData(listQueryKey, [engagement, otherEngagement]);
+    const listQueryKey = getEngagementsListEngagementsQueryKey({
+      status: ReadingStatus.reading,
+      page: 1,
+      page_size: 50,
+    });
+    queryClient.setQueryData(listQueryKey, {
+      ...listQueryKey,
+      items: [engagement, otherEngagement],
+    });
 
     const positionInput = await screen.findByPlaceholderText('---');
     await user.type(positionInput, '200');
     await user.click(screen.getByRole('button', { name: 'Save progress for Piranesi' }));
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-    expect(queryClient.getQueryData(listQueryKey)).toEqual([updatedEngagement, otherEngagement]);
+    expect(queryClient.getQueryData(listQueryKey)).toMatchObject({
+      items: [updatedEngagement, otherEngagement],
+    });
   });
 
   it('disables every button and shows the Save spinner while a save is in flight', async () => {

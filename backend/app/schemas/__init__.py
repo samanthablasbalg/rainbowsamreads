@@ -8,7 +8,6 @@ from app.schemas.book import (
     BookSearchResult,
     CatalogBookRead,
     CatalogEngagementRead,
-    CatalogPageRead,
 )
 from app.schemas.edition import (
     EditionCreate,
@@ -43,7 +42,6 @@ __all__ = [
     "BookSearchResult",
     "CatalogBookRead",
     "CatalogEngagementRead",
-    "CatalogPageRead",
     "EditionCreate",
     "EditionRead",
     "EditionUpdate",

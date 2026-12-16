@@ -8,6 +8,7 @@ import { HttpResponse, http } from 'msw';
 import type { HttpResponseResolver, PathParams, RequestHandlerOptions } from 'msw';
 
 import type {
+  AppPageEngagementRead,
   EngagementDatesUpdate,
   EngagementEditionRead,
   EngagementRead,
@@ -69,8 +70,10 @@ export const getEngagementsWriteEngagementMockHandler = (
 
 export const getEngagementsListEngagementsMockHandler = (
   overrideResponse?:
-    | EngagementRead[]
-    | ((info: Parameters<HttpResponseResolver>[0]) => Promise<EngagementRead[]> | EngagementRead[]),
+    | AppPageEngagementRead
+    | ((
+        info: Parameters<HttpResponseResolver>[0]
+      ) => Promise<AppPageEngagementRead> | AppPageEngagementRead),
   options?: RequestHandlerOptions
 ) => {
   return http.get(

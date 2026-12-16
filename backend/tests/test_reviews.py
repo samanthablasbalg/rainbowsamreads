@@ -125,7 +125,7 @@ def test_engagement_review_is_null_before_upsert(client: TestClient) -> None:
     response = client.get("/api/engagements?status=finished")
 
     assert response.status_code == 200
-    data = response.json()
+    data = response.json()["items"]
     assert data[0]["id"] == engagement["id"]
     assert data[0]["review"] is None
 

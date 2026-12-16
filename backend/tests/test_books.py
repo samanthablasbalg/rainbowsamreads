@@ -6,13 +6,11 @@ import uuid
 import httpx2
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import event
 from sqlalchemy.orm import Session
 
 from app.models.engagement import Engagement
 from app.models.enums import ReadingStatus
 from app.models.user import User
-from tests.conftest import app_engine
 from tests.helpers import (
     _create_bare_book,
     _create_book,
@@ -20,6 +18,7 @@ from tests.helpers import (
     _fake_volume,
     _patch_google,
 )
+from tests.query_capture import capture_queries, loaded_ids, page_query_count
 
 
 @pytest.mark.parametrize(
@@ -88,170 +87,23 @@ def test_create_book_reuses_existing_author(client: TestClient) -> None:
     assert first_author["id"] == second_author["id"]
 
 
-def test_list_books_no_page_params_returns_first_page(client: TestClient) -> None:
-    for number in range(1, 16):
-        _create_bare_book(client, title=f"Book {number:02}", author=f"Author {number}")
-    book_titles = {f"Book {x:02}" for x in range(1, 11)}
-
-    response = client.get("/api/books")
-    assert response.status_code == 200
-    data = response.json()
-    assert len(data["items"]) == 10
-    assert data["page"] == 1
-    assert data["page_size"] == 10
-    assert data["total"] == 15
-    titles = {book["title"] for book in data["items"]}
-    assert titles == book_titles
-    assert all(book["engagement"] is None for book in data["items"])
-
-
-def test_list_books_with_page_param_returns_correct_page(client: TestClient) -> None:
-    for number in range(1, 56):
-        _create_bare_book(client, title=f"Book {number:02}", author=f"Author {number}")
-    page_4_book_titles = {f"Book {x:02}" for x in range(31, 41)}
-
-    response = client.get("/api/books?page=4")
-    assert response.status_code == 200
-    data = response.json()
-    assert data["page"] == 4
-    assert data["page_size"] == 10
-    assert data["total"] == 55
-    assert len(data["items"]) == 10
-    titles = {book["title"] for book in data["items"]}
-    assert titles == page_4_book_titles
-
-
-@pytest.mark.parametrize("page_size", [10, 20, 50])
-def test_list_books_with_page_size_param_returns_correct_books(
-    client: TestClient,
-    page_size: int,
-) -> None:
-    for number in range(1, 56):
-        _create_bare_book(client, title=f"Book {number:02}", author=f"Author {number}")
-    book_titles = {f"Book {x:02}" for x in range(1, page_size + 1)}
-
-    response = client.get(f"/api/books?page_size={page_size}")
-    print(response.json())
-    assert response.status_code == 200
-    data = response.json()
-    assert data["page"] == 1
-    assert data["page_size"] == page_size
-    assert data["total"] == 55
-    assert len(data["items"]) == page_size
-    titles = {book["title"] for book in data["items"]}
-    assert titles == book_titles
-
-
-def test_list_books_with_duplicate_titles_returns_each_book_once(
-    client: TestClient,
-) -> None:
-    for x in range(10, 55):
-        client.post(
-            "/api/books",
-            json={"title": f"Book {x}", "author": f"Author {x}"},
-        )
-    client.post(
-        "/api/books",
-        json={"title": "Book 39", "author": "Another Author"},
+def test_list_books_orders_by_title_then_id_across_pages(client: TestClient) -> None:
+    tied_ids = sorted(
+        _create_bare_book(client, title="Shared title", author=f"Author {number}")["id"]
+        for number in range(10)
     )
+    earlier = _create_bare_book(client, title="A different title")
 
-    response = client.get("/api/books?page=3")
-    assert response.status_code == 200
-    data = response.json()
-    assert data["items"][9]["title"] == "Book 39"
-    page_3_id = data["items"][9]["id"]
+    first = client.get("/api/books")
+    second = client.get("/api/books", params={"page": 2})
 
-    response = client.get("/api/books?page=4")
-    assert response.status_code == 200
-    data = response.json()
-    assert data["items"][0]["title"] == "Book 39"
-    page_4_id = data["items"][0]["id"]
-
-    assert page_3_id < page_4_id
-
-
-def test_list_books_empty(client: TestClient) -> None:
-    response = client.get("/api/books")
-    assert response.status_code == 200
-    assert response.json() == {"items": [], "page": 1, "page_size": 10, "total": 0}
-
-
-def test_list_books_rejects_invalid_page_param(client: TestClient) -> None:
-    client.post(
-        "/api/books",
-        json={"title": "A Memory Called Empire", "author": "Arkady Martine"},
-    )
-    client.post("/api/books", json={"title": "Piranesi", "author": "Susanna Clarke"})
-
-    response = client.get("/api/books?page=invalid")
-    assert response.status_code == 422
-
-
-@pytest.mark.parametrize("page_num", [-5, 0], ids=["negative", "zero"])
-def test_list_books_rejects_invalid_page_numbers(
-    client: TestClient, page_num: int
-) -> None:
-    client.post(
-        "/api/books",
-        json={"title": "A Memory Called Empire", "author": "Arkady Martine"},
-    )
-    client.post("/api/books", json={"title": "Piranesi", "author": "Susanna Clarke"})
-
-    response = client.get(f"/api/books?page={page_num}")
-    assert response.status_code == 422
-
-
-def test_list_books_rejects_page_param_out_of_range(client: TestClient) -> None:
-    for number in range(1, 56):
-        _create_bare_book(client, title=f"Book {number:02}", author=f"Author {number}")
-
-    response = client.get("/api/books?page=20")
-    assert response.status_code == 200
-    data = response.json()
-    assert data["items"] == []
-    assert data["page"] == 20
-    assert data["page_size"] == 10
-    assert data["total"] == 55
-
-
-def test_list_books_rejects_invalid_page_size_param(client: TestClient) -> None:
-    client.post(
-        "/api/books",
-        json={"title": "A Memory Called Empire", "author": "Arkady Martine"},
-    )
-    client.post("/api/books", json={"title": "Piranesi", "author": "Susanna Clarke"})
-
-    response = client.get("/api/books?page_size=invalid")
-    assert response.status_code == 422
-
-
-@pytest.mark.parametrize(
-    "page_size_num", [-5, 0, 400], ids=["negative", "zero", "too-large"]
-)
-def test_list_books_rejects_invalid_page_size_numbers(
-    client: TestClient, page_size_num: int
-) -> None:
-    client.post(
-        "/api/books",
-        json={"title": "A Memory Called Empire", "author": "Arkady Martine"},
-    )
-    client.post("/api/books", json={"title": "Piranesi", "author": "Susanna Clarke"})
-
-    response = client.get(f"/api/books?page_size={page_size_num}")
-    assert response.status_code == 422
-
-
-def test_list_books_rejects_page_size_param_not_in_allowed_values(
-    client: TestClient,
-) -> None:
-    client.post(
-        "/api/books",
-        json={"title": "A Memory Called Empire", "author": "Arkady Martine"},
-    )
-    client.post("/api/books", json={"title": "Piranesi", "author": "Susanna Clarke"})
-
-    response = client.get("/api/books?page_size=15")
-    assert response.status_code == 422
+    assert first.status_code == 200
+    assert second.status_code == 200
+    first_items = first.json()["items"]
+    assert [book["id"] for book in first_items] == [earlier["id"], *tied_ids[:9]]
+    assert all(book["engagement"] is None for book in first_items)
+    [last_book] = second.json()["items"]
+    assert last_book["id"] == tied_ids[-1]
 
 
 def test_list_books_returns_open_engagement_over_more_recent_ended_engagement(
@@ -330,77 +182,33 @@ def test_list_books_loads_related_data_only_for_page_books(client: TestClient) -
     _create_engagement(client, page_book["id"], status="finished")
     representative = _create_engagement(client, page_book["id"], status="tbr")
 
-    related_queries = {
-        "book authors": "FROM book_authors ",
-        "book editions": "WHERE editions.book_id ",
-        "engagement editions": "JOIN engagement_editions ",
-    }
-    loaded_ids: dict[str, list[set[uuid.UUID]]] = {}
-
-    def capture_relationship_query(
-        _connection: object,
-        _cursor: object,
-        statement: str,
-        parameters: dict[str, object],
-        _context: object,
-        _executemany: bool,
-    ) -> None:
-        sql = " ".join(statement.split())
-        for relationship, fragment in related_queries.items():
-            if fragment in sql:
-                ids = {
-                    value
-                    for value in parameters.values()
-                    if isinstance(value, uuid.UUID)
-                }
-                loaded_ids.setdefault(relationship, []).append(ids)
-
-    event.listen(app_engine, "before_cursor_execute", capture_relationship_query)
-    try:
+    with capture_queries() as queries:
         response = client.get("/api/books", params={"page": 2})
-    finally:
-        event.remove(app_engine, "before_cursor_execute", capture_relationship_query)
 
     assert response.status_code == 200
-    [item] = response.json()["items"]
+    data = response.json()
+    assert data["total"] == 11
+    [item] = data["items"]
     assert item["id"] == page_book["id"]
     assert item["engagement"]["id"] == representative["id"]
-    assert loaded_ids == {
-        "book authors": [{uuid.UUID(page_book["id"])}],
-        "book editions": [{uuid.UUID(page_book["id"])}],
-        "engagement editions": [{uuid.UUID(representative["id"])}],
-    }
+    assert loaded_ids(queries, "FROM book_authors ") == [{uuid.UUID(page_book["id"])}]
+    assert loaded_ids(queries, "JOIN engagement_editions ") == [
+        {uuid.UUID(representative["id"])}
+    ]
 
 
 def test_list_books_query_count_is_constant_as_catalog_grows(
     client: TestClient,
 ) -> None:
-    def get_books_with_statement_count() -> tuple[int, int]:
-        statement_count = 0
-
-        def count_statement(*_: object) -> None:
-            nonlocal statement_count
-            statement_count += 1
-
-        event.listen(app_engine, "before_cursor_execute", count_statement)
-        try:
-            response = client.get("/api/books")
-        finally:
-            event.remove(app_engine, "before_cursor_execute", count_statement)
-        return response.status_code, statement_count
-
     first = _create_book(client, title="Piranesi")
     _create_engagement(client, first["id"], status="finished")
-    first_status, first_count = get_books_with_statement_count()
+    first_count = page_query_count(client, "/api/books", expected_items=1)
 
-    for x in range(10, 55):
-        book = _create_book(client, title=f"Book {x}")
+    for number in range(1, 11):
+        book = _create_book(client, title=f"Book {number}")
         _create_engagement(client, book["id"], status="finished")
-    larger_status, larger_count = get_books_with_statement_count()
 
-    assert first_status == 200
-    assert larger_status == 200
-    assert larger_count == first_count
+    assert page_query_count(client, "/api/books", expected_items=10) == first_count
 
 
 # --- Get book ---

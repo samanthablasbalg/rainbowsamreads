@@ -18,6 +18,7 @@ from tests.helpers import (
     _create_engagement,
     _log_progress,
 )
+from tests.query_capture import capture_queries, loaded_ids, page_query_count
 
 COMPLETED_SHELVES = [
     pytest.param("finished", "finished_on", id="finished"),
@@ -43,9 +44,10 @@ def test_list_includes_only_the_requested_status(
     _create_engagement(client, books["dnf"]["id"], status="dnf")
 
     response = client.get(f"/api/engagements?status={requested_status}")
+    print(response.json())
 
     assert response.status_code == 200
-    assert [item["book"]["title"] for item in response.json()] == [
+    assert [item["book"]["title"] for item in response.json()["items"]] == [
         f"{requested_status.title()} Book"
     ]
 
@@ -65,7 +67,51 @@ def test_list_requires_a_valid_status(client: TestClient, path: str) -> None:
 def test_list_empty_returns_empty_list(client: TestClient) -> None:
     response = client.get("/api/engagements?status=reading")
     assert response.status_code == 200
-    assert response.json() == []
+    assert response.json() == {
+        "items": [],
+        "page": 1,
+        "page_size": 10,
+        "total": 0,
+        "pages": 0,
+    }
+
+
+def test_list_finished_paginates_undated_rereads_by_id(
+    client: TestClient,
+) -> None:
+    book = _create_book(client)
+    _create_engagement(client, book["id"], status="dnf")
+    finished_ids = sorted(
+        _create_engagement(client, book["id"], status="finished")["id"]
+        for _ in range(21)
+    )
+
+    url = "/api/engagements?status=finished&page_size=20"
+    first = client.get(url)
+    second = client.get(f"{url}&page=2")
+
+    assert first.status_code == 200
+    assert second.status_code == 200
+    assert [item["id"] for item in first.json()["items"]] == finished_ids[:20]
+    data = second.json()
+    assert data["total"] == 21
+    assert [item["id"] for item in data["items"]] == finished_ids[20:]
+
+
+def test_list_reading_counts_an_engagement_with_multiple_logs_once(
+    client: TestClient,
+) -> None:
+    book = _create_book(client)
+    engagement = _create_engagement(client, book["id"])
+    _log_progress(client, engagement["id"], 25)
+    _log_progress(client, engagement["id"], 50)
+
+    response = client.get("/api/engagements?status=reading")
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["total"] == 1
+    assert [item["id"] for item in data["items"]] == [engagement["id"]]
 
 
 def test_list_includes_nested_book_details(client: TestClient) -> None:
@@ -75,7 +121,7 @@ def test_list_includes_nested_book_details(client: TestClient) -> None:
     response = client.get("/api/engagements?status=reading")
 
     assert response.status_code == 200
-    data = response.json()
+    data = response.json()["items"]
     assert len(data) == 1
     item = data[0]
     assert item["book"]["title"] == "A Memory Called Empire"
@@ -94,7 +140,7 @@ def test_list_formats_derived_from_bound_editions(client: TestClient) -> None:
     response = client.get("/api/engagements?status=reading")
 
     assert response.status_code == 200
-    assert set(response.json()[0]["formats"]) == {"print", "digital"}
+    assert set(response.json()["items"][0]["formats"]) == {"print", "digital"}
 
 
 # --- Ordering ---
@@ -147,7 +193,10 @@ def test_list_tbr_orders_by_date_added(client: TestClient) -> None:
     response = client.get("/api/engagements?status=tbr")
 
     assert response.status_code == 200
-    assert [item["book"]["title"] for item in response.json()] == ["Newer", "Older"]
+    assert [item["book"]["title"] for item in response.json()["items"]] == [
+        "Newer",
+        "Older",
+    ]
 
 
 def test_list_reading_orders_more_recently_marked_first(
@@ -168,7 +217,7 @@ def test_list_reading_orders_more_recently_marked_first(
     response = client.get("/api/engagements?status=reading")
 
     assert response.status_code == 200
-    assert [item["book"]["title"] for item in response.json()] == [
+    assert [item["book"]["title"] for item in response.json()["items"]] == [
         "Book B",
         "Book A",
     ]
@@ -196,7 +245,7 @@ def test_list_reading_log_outranks_more_recently_marked(
     response = client.get("/api/engagements?status=reading")
 
     assert response.status_code == 200
-    assert [item["book"]["title"] for item in response.json()] == [
+    assert [item["book"]["title"] for item in response.json()["items"]] == [
         "Book A",
         "Book B",
     ]
@@ -225,7 +274,7 @@ def test_list_reading_orders_multiple_logs_by_recency(
     response = client.get("/api/engagements?status=reading")
 
     assert response.status_code == 200
-    assert [item["book"]["title"] for item in response.json()] == [
+    assert [item["book"]["title"] for item in response.json()["items"]] == [
         "Book C",
         "Book B",
         "Book A",
@@ -248,7 +297,7 @@ def test_list_reading_order_stable_for_identical_activity(
 
     assert response.status_code == 200
     expected_ids = sorted(engagement["id"] for engagement in engagements)
-    assert [item["id"] for item in response.json()] == expected_ids
+    assert [item["id"] for item in response.json()["items"]] == expected_ids
 
 
 @pytest.mark.parametrize(
@@ -275,7 +324,7 @@ def test_list_completed_orders_by_end_date_not_last_touch(
     response = client.get(f"/api/engagements?status={status}")
 
     assert response.status_code == 200
-    assert [item["book"]["title"] for item in response.json()] == [
+    assert [item["book"]["title"] for item in response.json()["items"]] == [
         "Book A",
         "Book B",
     ]
@@ -297,7 +346,81 @@ def test_list_completed_puts_an_undated_read_last(
     response = client.get(f"/api/engagements?status={status}")
 
     assert response.status_code == 200
-    assert [item["book"]["title"] for item in response.json()] == [
+    assert [item["book"]["title"] for item in response.json()["items"]] == [
         "Dated",
         "Undated",
     ]
+
+
+# --- Pagination queries ---
+
+
+@pytest.mark.parametrize("status", ["tbr", "finished", "dnf"])
+def test_list_engagements_skips_latest_log_aggregation_on_non_reading_shelves(
+    client: TestClient, status: str
+) -> None:
+    book = _create_book(client)
+    _create_engagement(client, book["id"], status=status)
+
+    with capture_queries() as queries:
+        response = client.get("/api/engagements", params={"status": status})
+
+    assert response.status_code == 200
+    assert any("FROM engagements " in sql for sql, _ in queries)
+    assert not any("max(progress_logs.created_at)" in sql.lower() for sql, _ in queries)
+
+
+def _fill_reading_page(client: TestClient) -> None:
+    for number in range(1, 11):
+        book = _create_bare_book(
+            client, title=f"Book {number}", author=f"Author {number}"
+        )
+        _create_edition(client, book["id"], length=300)
+        engagement = _create_engagement(client, book["id"])
+        _log_progress(client, engagement["id"], 25)
+
+
+def test_list_engagements_loads_related_data_only_for_page_engagements(
+    client: TestClient, db: Session
+) -> None:
+    book = _create_bare_book(client)
+    edition = _create_edition(client, book["id"], length=300)
+    engagement = _create_engagement(client, book["id"])
+    _log_progress(client, engagement["id"], 50)
+    older = datetime.datetime(2024, 1, 1, tzinfo=datetime.UTC)
+    _set_updated_at(db, engagement["id"], older)
+    _set_log_created_at(db, engagement["id"], older)
+    _fill_reading_page(client)
+
+    with capture_queries() as queries:
+        response = client.get("/api/engagements?status=reading&page=2")
+
+    assert response.status_code == 200
+    [item] = response.json()["items"]
+    assert item["id"] == engagement["id"]
+    page_book_ids = {uuid.UUID(book["id"])}
+    page_engagement_ids = {uuid.UUID(engagement["id"])}
+    assert loaded_ids(queries, "FROM books ") == [page_book_ids]
+    assert loaded_ids(queries, "FROM book_authors ") == [page_book_ids]
+    assert loaded_ids(queries, "FROM authors ") == [
+        {uuid.UUID(book["authors"][0]["id"])}
+    ]
+    assert loaded_ids(queries, "JOIN engagement_editions ") == [page_engagement_ids]
+    assert loaded_ids(queries, "FROM editions ") == [{uuid.UUID(edition["id"])}]
+    assert loaded_ids(queries, "JOIN reviews ") == [page_engagement_ids]
+    # The ordering subquery reads FROM progress_logs across the shelf.
+    assert loaded_ids(queries, "JOIN progress_logs ") == [page_engagement_ids]
+
+
+def test_list_engagements_query_count_is_constant_as_shelf_grows(
+    client: TestClient,
+) -> None:
+    url = "/api/engagements?status=reading"
+    book = _create_book(client)
+    engagement = _create_engagement(client, book["id"])
+    _log_progress(client, engagement["id"], 25)
+    first_count = page_query_count(client, url, expected_items=1)
+
+    _fill_reading_page(client)
+
+    assert page_query_count(client, url, expected_items=10) == first_count

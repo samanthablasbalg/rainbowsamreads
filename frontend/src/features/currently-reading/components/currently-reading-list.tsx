@@ -7,8 +7,12 @@ import { CurrentReadRow } from './current-read-row';
 import { Streak } from './streak';
 
 export function CurrentlyReadingList() {
-  const { data: engagements } = useEngagementsListEngagementsSuspense({
+  const {
+    data: { items: engagements },
+  } = useEngagementsListEngagementsSuspense({
     status: ReadingStatus.reading,
+    page: 1,
+    page_size: 50,
   });
 
   const date = localIsoDate();

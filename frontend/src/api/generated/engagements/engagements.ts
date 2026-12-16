@@ -28,6 +28,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AppPageEngagementRead,
   EngagementDatesUpdate,
   EngagementEditionRead,
   EngagementRead,
@@ -158,7 +159,7 @@ export const engagementsListEngagements = (
   options?: SecondParameter<typeof customInstance>,
   signal?: AbortSignal
 ) => {
-  return customInstance<EngagementRead[]>(
+  return customInstance<AppPageEngagementRead>(
     { url: `/api/engagements`, method: 'GET', params, signal },
     options
   );

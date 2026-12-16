@@ -8,7 +8,8 @@ import { ContentBoundary } from './routes/content-boundary';
 import { RouteError } from './routes/route-error';
 import { RequireAuth, RequireGuest } from './require-auth';
 import { createQueryClientRouterContext, queryClient } from '@/lib/query-client';
-import { catalogLoader } from './routes/catalog-loader';
+import { catalogLoader, engagementShelfLoader } from './routes/library-pagination-loaders';
+import { ReadingStatus } from '@/api/generated/readingTracker.schemas';
 
 export const routes = [
   { Component: RequireGuest, children: [{ path: '/', Component: Landing }] },
@@ -40,11 +41,13 @@ export const routes = [
                     children: [
                       {
                         path: 'tbr',
+                        loader: engagementShelfLoader(ReadingStatus.tbr),
                         lazy: async () => ({ Component: (await import('./routes/tbr')).ToRead }),
                         HydrateFallback: Pending,
                       },
                       {
                         path: 'finished',
+                        loader: engagementShelfLoader(ReadingStatus.finished),
                         lazy: async () => ({
                           Component: (await import('./routes/finished')).Finished,
                         }),
@@ -52,6 +55,7 @@ export const routes = [
                       },
                       {
                         path: 'dnf',
+                        loader: engagementShelfLoader(ReadingStatus.dnf),
                         lazy: async () => ({ Component: (await import('./routes/dnf')).Dnf }),
                         HydrateFallback: Pending,
                       },

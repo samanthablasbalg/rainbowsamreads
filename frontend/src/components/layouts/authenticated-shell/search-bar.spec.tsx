@@ -12,7 +12,7 @@ import {
 } from '@/api/generated/readingTracker.schemas';
 import { buildBook } from '@/test/data-generators';
 import { server } from '@/test/msw-server';
-import { render, screen, waitFor } from '@/test/render';
+import { render, screen, waitFor, within } from '@/test/render';
 import { SearchBar } from './search-bar';
 
 function buildResult(overrides: Partial<BookSearchResult> = {}): BookSearchResult {
@@ -43,12 +43,6 @@ function stubSearch(results: BookSearchResult[]) {
   return queries;
 }
 
-// The sheet reads the book back by id before it can open, since a search result carries
-// no default lengths for the format step to offer.
-function stubBook(title: string) {
-  server.use(getBooksGetBookMockHandler(buildBook({ title })));
-}
-
 function stubSearchFailure() {
   server.use(http.get('*/api/books/search', () => new HttpResponse(null, { status: 500 })));
 }
@@ -69,12 +63,6 @@ function stubImport(book: Partial<BookRead> = {}) {
     getBooksGetBookMockHandler(importedBook)
   );
 }
-
-const catalogResult = buildResult({
-  state: BookSearchResultState.in_catalog,
-  book_id: 'book-2',
-  title: 'Small Gods',
-});
 
 const googleResult = buildResult({
   state: BookSearchResultState.not_in_app,
@@ -189,19 +177,29 @@ describe('SearchBar', () => {
   });
 
   describe('adding a book already in the app', () => {
-    it('closes the combobox and asks how to add it', async () => {
-      stubBook('Small Gods');
-      const user = await search([catalogResult]);
+    it('collapses the search results and offers a reading status for the selected book', async () => {
+      const book = buildBook({ id: 'book-2', title: 'Small Gods' });
+      const result = buildResult({
+        state: BookSearchResultState.in_catalog,
+        book_id: book.id,
+        title: book.title,
+      });
+      // Match /books/search before the sheet's /books/:bookId lookup.
+      server.use(getBooksSearchBooksMockHandler([result]), getBooksGetBookMockHandler(book));
 
-      await user.click(screen.getByRole('button', { name: 'Add Small Gods to your library' }));
+      const user = await renderSearchBar();
+      const combobox = screen.getByRole('combobox', { name: 'Search books' });
+      await user.type(combobox, 'small gods');
+      const add = await screen.findByRole('button', { name: 'Add Small Gods to your library' });
+      expect(combobox).toHaveAttribute('aria-expanded', 'true');
 
-      expect(await screen.findByRole('dialog')).toBeVisible();
-      expect(screen.getByRole('button', { name: 'Add Small Gods as Reading' })).toBeVisible();
+      await user.click(add);
 
-      await user.keyboard('{Escape}');
-      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-      expect(screen.getByRole('combobox', { name: 'Search books' })).toBeInTheDocument();
-      expect(screen.queryByRole('option', { name: /Small Gods/ })).not.toBeInTheDocument();
+      const dialog = await screen.findByRole('dialog', { name: 'Small Gods' });
+      expect(
+        within(dialog).getByRole('button', { name: 'Add Small Gods as Reading' })
+      ).toBeVisible();
+      await waitFor(() => expect(combobox).toHaveAttribute('aria-expanded', 'false'));
     });
   });
 

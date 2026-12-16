@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 import uuid
+from typing import cast
 
 from fastapi import APIRouter, Depends, Query, Response, status
+from fastapi_pagination.ext.sqlalchemy import paginate
 from sqlalchemy.orm import Session
 
 from app.crud import engagement_crud
@@ -11,6 +13,7 @@ from app.dependencies import get_current_user
 from app.exceptions import InvalidOperationError
 from app.models.enums import ReadingStatus
 from app.models.user import User
+from app.pagination import AppPage
 from app.schemas import (
     EngagementDatesUpdate,
     EngagementRead,
@@ -107,10 +110,15 @@ def delete_engagement(
     db.commit()
 
 
-@router.get("", response_model=list[EngagementRead])
+@router.get("", response_model=AppPage[EngagementRead])
 def list_engagements(
     status: ReadingStatus = Query(..., alias="status"),
     db: Session = Depends(get_db),
-) -> list[EngagementRead]:
-    engagements = lifecycle_service.list_by_status(db, status)
-    return [EngagementRead.model_validate(e) for e in engagements]
+) -> AppPage[EngagementRead]:
+    return cast(
+        AppPage[EngagementRead],
+        paginate(
+            db,
+            lifecycle_service.list_by_status_query(status),
+        ),
+    )

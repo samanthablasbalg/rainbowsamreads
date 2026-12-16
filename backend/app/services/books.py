@@ -2,8 +2,9 @@ from __future__ import annotations
 
 import datetime
 import uuid
+from collections.abc import Sequence
 
-from sqlalchemy import case, or_, select, true
+from sqlalchemy import Select, case, or_, select, true
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, aliased, selectinload
 
@@ -30,16 +31,23 @@ from app.models.enums import (
 from app.services.google_books import get_volume
 
 
-def list_catalog(
-    db: Session, offset: int, limit: int
-) -> list[tuple[Book, Engagement | None]]:
-    page_books = (
-        select(Book.id)
+def catalog_books_query() -> Select[tuple[Book]]:
+    return (
+        select(Book)
         .order_by(Book.title, Book.id)
-        .limit(limit)
-        .offset(offset)
-        .cte("page_books")
+        .options(
+            selectinload(Book.book_authors).selectinload(BookAuthor.author),
+        )
     )
+
+
+def representative_engagements_by_book(
+    db: Session,
+    book_ids: Sequence[uuid.UUID],
+) -> dict[uuid.UUID, Engagement]:
+    if not book_ids:
+        return {}
+
     representative = (
         select(Engagement)
         .where(
@@ -58,19 +66,20 @@ def list_catalog(
     selected_engagement = aliased(Engagement, representative)
     rows = db.execute(
         select(Book, selected_engagement)
-        .join(page_books, page_books.c.id == Book.id)
+        .where(Book.id.in_(book_ids))
         .order_by(Book.title, Book.id)
         .outerjoin(selected_engagement, true())
         .options(
-            selectinload(Book.book_authors).selectinload(BookAuthor.author),
-            selectinload(Book.editions),
-            selectinload(selected_engagement.book),
             selectinload(selected_engagement.engagement_editions).selectinload(
                 EngagementEdition.edition
             ),
         )
     )
-    return list(rows.tuples())
+    return {
+        book.id: engagement
+        for book, engagement in rows.tuples()
+        if engagement is not None
+    }
 
 
 def search_local(db: Session, q: str) -> list[Book]:

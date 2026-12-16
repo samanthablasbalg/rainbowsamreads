@@ -4,6 +4,7 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.routing import APIRoute
+from fastapi_pagination import add_pagination
 from starlette.middleware.sessions import SessionMiddleware
 
 from app.api import router
@@ -29,6 +30,7 @@ app.add_middleware(
 )
 app.include_router(router, prefix="/api")
 register_exception_handlers(app)
+add_pagination(app)
 install_openapi_extensions(app)
 
 FRONTEND_DIST = Path(__file__).resolve().parent.parent.parent / "frontend" / "dist"

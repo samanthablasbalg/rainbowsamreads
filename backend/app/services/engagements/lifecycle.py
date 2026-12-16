@@ -3,7 +3,7 @@ from __future__ import annotations
 import datetime
 import uuid
 
-from sqlalchemy import func, select
+from sqlalchemy import Select, SQLColumnExpression, func, select
 from sqlalchemy.orm import Session
 
 from app.crud import (
@@ -49,39 +49,39 @@ def list_for_book(db: Session, book_id: uuid.UUID) -> list[Engagement]:
     )
 
 
-def list_by_status(db: Session, status: ReadingStatus) -> list[Engagement]:
+def list_by_status_query(status: ReadingStatus) -> Select[tuple[Engagement]]:
     """A shelf, most recent first. Each status has its own notion of recency: a book in
     TBR by the date it was added, a read in progress is ranked by its last sign of life,
     which includes logging progress without touching the engagement itself; a finished
     or abandoned one by the date it ended, with an undated read sinking to the bottom
     rather than to Postgres' NULLs-first top."""
-    latest_log_sq = (
-        select(
-            ProgressLog.engagement_id,
-            func.max(ProgressLog.created_at).label("max_created_at"),
-        )
-        .group_by(ProgressLog.engagement_id)
-        .subquery()
+    query = (
+        select(Engagement)
+        .where(Engagement.status == status)
+        .options(*ENGAGEMENT_READ_OPTIONS)
     )
-    order_key = {
-        ReadingStatus.tbr: Engagement.tbr_added_on,
-        ReadingStatus.reading: func.greatest(
-            Engagement.updated_at, latest_log_sq.c.max_created_at
-        ),
-        ReadingStatus.finished: Engagement.finished_on,
-        ReadingStatus.dnf: Engagement.abandoned_on,
-    }[status]
-    return list(
-        db.execute(
-            select(Engagement)
-            .where(Engagement.status == status)
-            .outerjoin(latest_log_sq, Engagement.id == latest_log_sq.c.engagement_id)
-            .order_by(order_key.desc().nulls_last(), Engagement.id.asc())
-            .options(*ENGAGEMENT_READ_OPTIONS)
+    order_key: SQLColumnExpression[datetime.date | None]
+    if status == ReadingStatus.reading:
+        latest_log_sq = (
+            select(
+                ProgressLog.engagement_id,
+                func.max(ProgressLog.created_at).label("max_created_at"),
+            )
+            .group_by(ProgressLog.engagement_id)
+            .subquery()
         )
-        .scalars()
-        .all()
-    )
+        query = query.outerjoin(
+            latest_log_sq, Engagement.id == latest_log_sq.c.engagement_id
+        )
+        order_key = func.greatest(Engagement.updated_at, latest_log_sq.c.max_created_at)
+    else:
+        order_key = {
+            ReadingStatus.tbr: Engagement.tbr_added_on,
+            ReadingStatus.finished: Engagement.finished_on,
+            ReadingStatus.dnf: Engagement.abandoned_on,
+        }[status]
+
+    return query.order_by(order_key.desc().nulls_last(), Engagement.id.asc())
 
 
 def create_engagement(
