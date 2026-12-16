@@ -10,8 +10,6 @@ concurrency:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 jobs:
   browser_tests:
@@ -55,9 +53,7 @@ jobs:
           path: e2e/test-results/
           retention-days: 30
 
-      # Every browser job emits a blob rather than its own HTML report. The
-      # publish-report job merges the three blobs into the one report deployed
-      # to Pages, so it still shows the complete cross-browser run.
+      # Include passing browsers in the merged report if another browser fails.
       - name: Upload Playwright blob report
         if: always()
         uses: actions/upload-artifact@v7
@@ -80,17 +76,10 @@ jobs:
           BROWSER_TESTS_RESULT: ${{ needs.browser_tests.result }}
         run: test "$BROWSER_TESTS_RESULT" = success
 
-  # Deploying to Pages requires this job to declare `environment: github-pages`,
-  # which makes GitHub Actions track a deployment whose status mirrors this
-  # job's own conclusion. Keeping it separate from `e2e` means that status reflects
-  # whether the merged report actually published, while `e2e` remains the test signal.
-  publish-report:
+  build-report:
     needs: browser_tests
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && needs.browser_tests.result == 'failure' }}
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
       - name: Checkout code
@@ -128,6 +117,18 @@ jobs:
         with:
           path: e2e/playwright-report/
 
+  publish-report:
+    needs: build-report
+    if: ${{ !cancelled() && needs.build-report.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
