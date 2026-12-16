@@ -9,6 +9,7 @@ import {
   getEngagementsListEngagementsQueryKey,
   getEngagementsListProgressLogsQueryKey,
   useEngagementsLogProgress,
+  type EngagementsListEngagementsQueryResult,
 } from '@/api/generated/engagements/engagements';
 import {
   Format,
@@ -427,9 +428,19 @@ function useProgressLogForm(engagement: EngagementRead, onClose: () => void) {
       // length maths stays in the backend's `resolve_length`.
       onSuccess: async () => {
         const fresh = await engagementsGetEngagement(engagement.id);
-        queryClient.setQueryData<EngagementRead[]>(
-          getEngagementsListEngagementsQueryKey({ status: ReadingStatus.reading }),
-          (current) => current?.map((e) => (e.id === fresh.id ? fresh : e))
+        queryClient.setQueryData<EngagementsListEngagementsQueryResult>(
+          getEngagementsListEngagementsQueryKey({
+            status: ReadingStatus.reading,
+            page: 1,
+            page_size: 50,
+          }),
+          (current) => {
+            if (current === undefined) {
+              return undefined;
+            }
+
+            return { ...current, items: current.items.map((e) => (e.id === fresh.id ? fresh : e)) };
+          }
         );
 
         // For the read page, which mounts this sheet too. Unconditional: from Currently
