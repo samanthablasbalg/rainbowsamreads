@@ -71,14 +71,17 @@ export function YearlyTotalsChart() {
             tickMargin={10}
             axisLine={false}
             tickFormatter={(value) => value.slice(0, 3)}
+            type="category"
           />
-          <YAxis yAxisId="left" width="auto" dataKey="pages" />
+          <YAxis yAxisId="left" width={50} dataKey="pages" axisLine={false} tickLine={false} />
           <YAxis
             yAxisId="right"
             orientation="right"
-            width="auto"
+            width={50}
             dataKey="audio"
             tickFormatter={(value) => formatMinutesToHoursAndMinutes(Number(value))}
+            axisLine={false}
+            tickLine={false}
           />
           <Tooltip
             formatter={(value, name, item) => {
@@ -91,7 +94,7 @@ export function YearlyTotalsChart() {
         </AreaChart>
       </ChartContainer>
       <ChartContainer config={barChartConfig} className="min-h-[200px] w-full">
-        <BarChart accessibilityLayer data={chartData}>
+        <BarChart accessibilityLayer data={chartData} margin={{ left: 55, right: 55 }}>
           <Bar
             isAnimationActive={false}
             dataKey="books"
@@ -100,6 +103,15 @@ export function YearlyTotalsChart() {
             stroke="var(--color-books)"
             strokeWidth={4}
             shape={StackBar}
+          />
+          <XAxis
+            dataKey="month"
+            tickLine={false}
+            tickMargin={10}
+            axisLine={false}
+            tickFormatter={(value) => value.slice(0, 3)}
+            type="category"
+            scale="point"
           />
         </BarChart>
       </ChartContainer>
@@ -118,12 +130,12 @@ export function YearlyTotalsChart() {
 // drawn in that space. Your value tells you how many individual books to draw.
 
 function formatMinutesToHoursAndMinutes(totalMinutes: number): string {
-  const sign = totalMinutes < 0 ? '-' : '';
-  const absMinutes = Math.round(Math.abs(totalMinutes));
-  const hours = Math.floor(absMinutes / 60);
-  const minutes = absMinutes % 60;
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
 
-  return `${sign}${hours}h ${String(minutes).padStart(2, '0')}m`;
+  if (minutes === 0) return `${hours}h`;
+
+  return `${hours}h ${String(minutes).padStart(2, '0')}m`;
 }
 
 const StackBar = (props: BarShapeProps) => {
