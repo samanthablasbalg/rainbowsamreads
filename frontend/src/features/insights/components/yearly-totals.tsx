@@ -1,4 +1,5 @@
 import { ChartContainer, type ChartConfig } from '@/components/ui/chart';
+import { useState } from 'react';
 import {
   Area,
   AreaChart,
@@ -30,6 +31,8 @@ const barChartConfig = {
 } satisfies ChartConfig;
 
 export function YearlyTotalsChart() {
+  const [tooltipContainer, setTooltipContainer] = useState<HTMLDivElement | null>(null);
+
   const chartData = [
     { month: 'January', pages: 1280, audio: 4461, books: 8 },
     { month: 'February', pages: 1233, audio: 1715, books: 6 },
@@ -46,88 +49,88 @@ export function YearlyTotalsChart() {
   ];
   return (
     <>
-      <ChartContainer config={areaChartConfig} className="min-h-[200px] w-full">
-        <AreaChart accessibilityLayer data={chartData}>
-          <CartesianGrid vertical={false} />
-          <Area
-            dataKey="pages"
-            type="bump"
-            fill="var(--color-pages)"
-            fillOpacity={0.25}
-            stroke="var(--color-pages)"
-            strokeWidth={4}
-          />
-          <Area
-            dataKey="audio"
-            type="bump"
-            fill="var(--color-audio)"
-            fillOpacity={0.25}
-            stroke="var(--color-audio)"
-            strokeWidth={4}
-          />
-          <XAxis
-            dataKey="month"
-            tickLine={false}
-            tickMargin={10}
-            axisLine={false}
-            tickFormatter={(value) => value.slice(0, 3)}
-            type="category"
-          />
-          <YAxis yAxisId="left" width={50} dataKey="pages" axisLine={false} tickLine={false} />
-          <YAxis
-            yAxisId="right"
-            orientation="right"
-            width={50}
-            dataKey="audio"
-            tickFormatter={(value) => formatMinutesToHoursAndMinutes(Number(value))}
-            axisLine={false}
-            tickLine={false}
-          />
-          <Tooltip
-            formatter={(value, name, item) => {
-              if (item?.dataKey === 'audio') {
-                return [`${formatMinutesToHoursAndMinutes(Number(value))}`, name];
-              }
-              return [value, name];
-            }}
-          />
-        </AreaChart>
-      </ChartContainer>
-      <ChartContainer config={barChartConfig} className="min-h-[200px] w-full">
-        <BarChart accessibilityLayer data={chartData} margin={{ left: 55, right: 55 }}>
-          <Bar
-            isAnimationActive={false}
-            dataKey="books"
-            fill="var(--color-books)"
-            fillOpacity={0.25}
-            stroke="var(--color-books)"
-            strokeWidth={4}
-            shape={StackBar}
-          />
-          <XAxis
-            dataKey="month"
-            tickLine={false}
-            tickMargin={10}
-            axisLine={false}
-            tickFormatter={(value) => value.slice(0, 3)}
-            type="category"
-            scale="point"
-          />
-        </BarChart>
-      </ChartContainer>
+      <section>
+        <h1 className="text-2xl font-semibold">Reading by month</h1>
+        <div ref={setTooltipContainer} />
+        <ChartContainer config={areaChartConfig} className="min-h-[200px] w-full">
+          <AreaChart accessibilityLayer data={chartData} syncId="yearly-totals" syncMethod="value">
+            <CartesianGrid vertical={false} />
+            <Area
+              dataKey="pages"
+              type="bump"
+              fill="var(--color-pages)"
+              fillOpacity={0.25}
+              stroke="var(--color-pages)"
+              strokeWidth={4}
+            />
+            <Area
+              dataKey="audio"
+              type="bump"
+              fill="var(--color-audio)"
+              fillOpacity={0.25}
+              stroke="var(--color-audio)"
+              strokeWidth={4}
+            />
+            <XAxis
+              dataKey="month"
+              tickLine={false}
+              tickMargin={10}
+              axisLine={false}
+              tickFormatter={(value) => value.slice(0, 3)}
+              type="category"
+            />
+            <YAxis yAxisId="left" width={50} dataKey="pages" axisLine={false} tickLine={false} />
+            <YAxis
+              yAxisId="right"
+              orientation="right"
+              width={50}
+              dataKey="audio"
+              tickFormatter={(value) => formatMinutesToHoursAndMinutes(Number(value))}
+              axisLine={false}
+              tickLine={false}
+            />
+            <Tooltip
+              portal={tooltipContainer}
+              wrapperStyle={{ visibility: 'visible' }}
+              content={<Summary />}
+            />
+          </AreaChart>
+        </ChartContainer>
+        <ChartContainer config={barChartConfig} className="h-[100px] w-full">
+          <BarChart
+            accessibilityLayer
+            data={chartData}
+            margin={{ left: 55, right: 55 }}
+            syncId="yearly-totals"
+            syncMethod="value"
+          >
+            <Bar
+              isAnimationActive={false}
+              dataKey="books"
+              fill="var(--color-books)"
+              fillOpacity={0.25}
+              stroke="var(--color-books)"
+              strokeWidth={4}
+              shape={StackBar}
+              activeBar
+            />
+            <XAxis
+              dataKey="month"
+              tickLine={false}
+              tickMargin={10}
+              axisLine={false}
+              tickFormatter={(value) => value.slice(0, 3)}
+              type="category"
+              scale="point"
+              hide
+            />
+            <Tooltip></Tooltip>
+          </BarChart>
+        </ChartContainer>
+      </section>
     </>
   );
 }
-
-// The pieces I'd explore are:
-
-// - BarShapeProps — gives you access to x, y, width, height, and value for each bar.
-// - SVG <g> — groups multiple SVG elements together.
-// - SVG <rect> — represents an individual book spine. Look at its rx and ry attributes for rounded corners.
-// - barSize — controls the width of each stack.
-
-// The key mental model is that Recharts calculates where each bar belongs, and you decide what gets
-// drawn in that space. Your value tells you how many individual books to draw.
 
 function formatMinutesToHoursAndMinutes(totalMinutes: number): string {
   const hours = Math.floor(totalMinutes / 60);
@@ -141,11 +144,19 @@ function formatMinutesToHoursAndMinutes(totalMinutes: number): string {
 const StackBar = (props: BarShapeProps) => {
   const { x, y, width, height, value, fill } = props;
   const rectHeight = height / Number(value);
-  const bookHeight = height / Number(value) - rectHeight * 0.05;
+  const bookHeight = height / Number(value) - rectHeight * 0.1;
   const books = Array.from({ length: Number(value) }, (_, index) => index);
 
   return (
     <g>
+      <rect
+        x={x - 5}
+        y={y - 5}
+        width={width + 10}
+        height={height + 10}
+        rx="8"
+        fill={(props.isActive ? 5 : 'none').toString()}
+      />
       {books.map((num) => (
         <rect
           key={num}
@@ -153,10 +164,34 @@ const StackBar = (props: BarShapeProps) => {
           y={y + rectHeight * num}
           width={width}
           height={bookHeight}
-          rx="15"
+          rx="5"
           fill={fill}
         />
       ))}
     </g>
+  );
+};
+
+const Summary = () => {
+  return (
+    <>
+      <div>
+        <h2 className="text-center">2026 Totals</h2>
+        <div className="grid grid-cols-3 text-center divide-x divide-gray-300 w-full">
+          <div>
+            <div>1500</div>
+            <div>pages</div>
+          </div>
+          <div>
+            <div>30h 25m</div>
+            <div>audio</div>
+          </div>
+          <div>
+            <div>8</div>
+            <div>books</div>
+          </div>
+        </div>
+      </div>
+    </>
   );
 };
