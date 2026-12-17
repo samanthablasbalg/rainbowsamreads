@@ -61,9 +61,12 @@ export function YearlyTotalsChart() {
       <section>
         <h1 className="text-2xl font-semibold">Reading by month</h1>
         <div ref={setTooltipContainer} />
-        <ChartContainer config={areaChartConfig} className="min-h-[200px] w-full">
+        <ChartContainer
+          config={areaChartConfig}
+          className="aspect-[3.5/1] min-h-[200px] max-h-[350px] w-full"
+        >
           <AreaChart accessibilityLayer data={chartData} syncId="yearly-totals" syncMethod="value">
-            <CartesianGrid vertical={false} />
+            <CartesianGrid vertical={false} yAxisId="left" />
             <Area
               dataKey="pages"
               type="bump"
@@ -71,6 +74,7 @@ export function YearlyTotalsChart() {
               fillOpacity={0.25}
               stroke="var(--color-pages)"
               strokeWidth={4}
+              yAxisId="left"
             />
             <Area
               dataKey="audio"
@@ -79,6 +83,7 @@ export function YearlyTotalsChart() {
               fillOpacity={0.25}
               stroke="var(--color-audio)"
               strokeWidth={4}
+              yAxisId="right"
             />
             <XAxis
               dataKey="month"
@@ -89,7 +94,14 @@ export function YearlyTotalsChart() {
               type="category"
               hide
             />
-            <YAxis yAxisId="left" width={50} dataKey="pages" axisLine={false} tickLine={false} />
+            <YAxis
+              yAxisId="left"
+              width={50}
+              dataKey="pages"
+              axisLine={false}
+              tickLine={false}
+              tick={{ style: { fill: 'var(--color-pages)', fontWeight: 700 } }}
+            />
             <YAxis
               yAxisId="right"
               orientation="right"
@@ -98,6 +110,7 @@ export function YearlyTotalsChart() {
               tickFormatter={(value) => formatMinutesToHoursAndMinutes(Number(value))}
               axisLine={false}
               tickLine={false}
+              tick={{ style: { fill: 'var(--color-audio)', fontWeight: 700 } }}
             />
             <Tooltip
               portal={tooltipContainer}
@@ -190,22 +203,29 @@ const StackBar = (props: BarShapeProps) => {
 
 const Summary = memo(function Summary() {
   const [monthData] = useActiveTooltipDataPoints<MonthlyData>() ?? [];
+  const usFormatter = new Intl.NumberFormat('en-US');
   return (
     <>
-      <div>
-        <h2 className="text-center">{monthData?.month ?? '2026'} Totals</h2>
-        <div className="grid grid-cols-3 text-center divide-x divide-gray-300 w-full">
-          <div>
-            <div>{monthData?.pages ?? 1500}</div>
-            <div>pages</div>
+      <div className="pt-4 pb-8 space-y-3">
+        <h2 className="text-center text-lg font-semibold">{monthData?.month ?? '2026'} Totals</h2>
+        <div className="grid grid-cols-3 text-center divide-x divide-border w-full">
+          <div className="text-category-1">
+            <div className="font-heading text-3xl font-semibold">
+              {usFormatter.format(monthData?.pages ?? 1500)}
+            </div>
+            <div className="text-sm font-medium">pages</div>
           </div>
-          <div>
-            <div>{monthData ? formatMinutesToHoursAndMinutes(monthData.audio) : '30h 25m'}</div>
-            <div>audio</div>
+          <div className="text-category-3">
+            <div className="font-heading text-3xl font-semibold">
+              {monthData ? formatMinutesToHoursAndMinutes(monthData.audio) : '30h 25m'}
+            </div>
+            <div className="text-sm font-medium">audio</div>
           </div>
-          <div>
-            <div>{monthData?.books ?? 8}</div>
-            <div>books</div>
+          <div className="text-category-4">
+            <div className="font-heading text-3xl font-semibold">
+              {usFormatter.format(monthData?.books ?? 8)}
+            </div>
+            <div className="text-sm font-medium">books</div>
           </div>
         </div>
       </div>
