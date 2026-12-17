@@ -6,6 +6,7 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
+  LabelList,
   Rectangle,
   Tooltip,
   useActiveTooltipDataPoints,
@@ -119,7 +120,7 @@ export function YearlyTotalsChart() {
             />
           </AreaChart>
         </ChartContainer>
-        <ChartContainer config={barChartConfig} className="h-[100px] w-full">
+        <ChartContainer config={barChartConfig} className="min-h-[100px] max-h-[200px] w-full">
           <BarChart
             accessibilityLayer
             data={chartData}
@@ -148,7 +149,14 @@ export function YearlyTotalsChart() {
                   />
                 ) : null
               }
-            />
+            >
+              <LabelList
+                dataKey="books"
+                position="bottom"
+                fill="var(--color-books)"
+                fontWeight={700}
+              />
+            </Bar>
             <XAxis
               dataKey="month"
               tickLine={false}
@@ -160,7 +168,7 @@ export function YearlyTotalsChart() {
               orientation="top"
               mirror
             />
-            <YAxis hide padding={{ top: 30, bottom: 10 }} />
+            <YAxis hide padding={{ top: 30, bottom: 20 }} />
             <Tooltip wrapperStyle={{ visibility: 'hidden' }}></Tooltip>
           </BarChart>
         </ChartContainer>
@@ -180,8 +188,10 @@ function formatMinutesToHoursAndMinutes(totalMinutes: number): string {
 
 const StackBar = (props: BarShapeProps) => {
   const { x, y, width, height, value, fill } = props;
-  const rectHeight = height / Number(value);
-  const bookHeight = height / Number(value) - rectHeight * 0.1;
+  const slotHeight = height / Number(value);
+  const bookHeight = slotHeight * 0.7;
+  const bookWidth = Math.min(width * 0.5, 28);
+  const bookX = x + (width - bookWidth) / 2;
   const books = Array.from({ length: Number(value) }, (_, index) => index);
 
   return (
@@ -189,9 +199,9 @@ const StackBar = (props: BarShapeProps) => {
       {books.map((num) => (
         <rect
           key={num}
-          x={x}
-          y={y + rectHeight * num}
-          width={width}
+          x={bookX}
+          y={y + slotHeight * num}
+          width={bookWidth}
           height={bookHeight}
           rx="5"
           fill={fill}
