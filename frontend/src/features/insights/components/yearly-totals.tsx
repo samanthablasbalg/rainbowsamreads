@@ -1,5 +1,5 @@
 import { ChartContainer, type ChartConfig } from '@/components/ui/chart';
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import {
   Area,
   AreaChart,
@@ -7,6 +7,7 @@ import {
   BarChart,
   CartesianGrid,
   Tooltip,
+  useActiveTooltipDataPoints,
   XAxis,
   YAxis,
   type BarShapeProps,
@@ -29,6 +30,13 @@ const barChartConfig = {
     color: 'var(--category-4)',
   },
 } satisfies ChartConfig;
+
+interface MonthlyData {
+  audio: number;
+  books: number;
+  month: string;
+  pages: number;
+}
 
 export function YearlyTotalsChart() {
   const [tooltipContainer, setTooltipContainer] = useState<HTMLDivElement | null>(null);
@@ -92,7 +100,7 @@ export function YearlyTotalsChart() {
             <Tooltip
               portal={tooltipContainer}
               wrapperStyle={{ visibility: 'visible' }}
-              content={<Summary />}
+              content={() => <Summary />}
             />
           </AreaChart>
         </ChartContainer>
@@ -124,7 +132,7 @@ export function YearlyTotalsChart() {
               scale="point"
               hide
             />
-            <Tooltip></Tooltip>
+            <Tooltip wrapperStyle={{ visibility: 'hidden' }}></Tooltip>
           </BarChart>
         </ChartContainer>
       </section>
@@ -172,26 +180,27 @@ const StackBar = (props: BarShapeProps) => {
   );
 };
 
-const Summary = () => {
+const Summary = memo(function Summary() {
+  const [monthData] = useActiveTooltipDataPoints<MonthlyData>() ?? [];
   return (
     <>
       <div>
-        <h2 className="text-center">2026 Totals</h2>
+        <h2 className="text-center">{monthData?.month ?? '2026'} Totals</h2>
         <div className="grid grid-cols-3 text-center divide-x divide-gray-300 w-full">
           <div>
-            <div>1500</div>
+            <div>{monthData?.pages ?? 1500}</div>
             <div>pages</div>
           </div>
           <div>
-            <div>30h 25m</div>
+            <div>{monthData ? formatMinutesToHoursAndMinutes(monthData.audio) : '30h 25m'}</div>
             <div>audio</div>
           </div>
           <div>
-            <div>8</div>
+            <div>{monthData?.books ?? 8}</div>
             <div>books</div>
           </div>
         </div>
       </div>
     </>
   );
-};
+});
