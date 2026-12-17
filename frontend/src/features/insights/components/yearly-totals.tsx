@@ -6,6 +6,7 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
+  Rectangle,
   Tooltip,
   useActiveTooltipDataPoints,
   XAxis,
@@ -86,6 +87,7 @@ export function YearlyTotalsChart() {
               axisLine={false}
               tickFormatter={(value) => value.slice(0, 3)}
               type="category"
+              hide
             />
             <YAxis yAxisId="left" width={50} dataKey="pages" axisLine={false} tickLine={false} />
             <YAxis
@@ -121,6 +123,18 @@ export function YearlyTotalsChart() {
               strokeWidth={4}
               shape={StackBar}
               activeBar
+              background={({ isActive, x, y, width, height }) =>
+                isActive ? (
+                  <Rectangle
+                    x={x}
+                    y={y}
+                    width={width}
+                    height={height}
+                    fill="var(--muted)"
+                    radius={8}
+                  />
+                ) : null
+              }
             />
             <XAxis
               dataKey="month"
@@ -130,8 +144,10 @@ export function YearlyTotalsChart() {
               tickFormatter={(value) => value.slice(0, 3)}
               type="category"
               scale="point"
-              hide
+              orientation="top"
+              mirror
             />
+            <YAxis hide padding={{ top: 30, bottom: 10 }} />
             <Tooltip wrapperStyle={{ visibility: 'hidden' }}></Tooltip>
           </BarChart>
         </ChartContainer>
@@ -157,14 +173,6 @@ const StackBar = (props: BarShapeProps) => {
 
   return (
     <g>
-      <rect
-        x={x - 5}
-        y={y - 5}
-        width={width + 10}
-        height={height + 10}
-        rx="8"
-        fill={(props.isActive ? 5 : 'none').toString()}
-      />
       {books.map((num) => (
         <rect
           key={num}
