@@ -1,3 +1,4 @@
+import { useMediaQuery } from '@/hooks/use-media-query';
 import { ChartContainer, type ChartConfig } from '@/components/ui/chart';
 import { memo, useState } from 'react';
 import {
@@ -41,6 +42,7 @@ interface MonthlyData {
 }
 
 export function YearlyTotalsChart() {
+  const isMobile = useMediaQuery('(width < 640px)');
   const [tooltipContainer, setTooltipContainer] = useState<HTMLDivElement | null>(null);
 
   const chartData = [
@@ -64,7 +66,7 @@ export function YearlyTotalsChart() {
         <div ref={setTooltipContainer} />
         <ChartContainer
           config={areaChartConfig}
-          className="aspect-[3.5/1] min-h-[200px] max-h-[350px] w-full"
+          className="grid grid-cols-1 aspect-[3.5/1] min-h-[200px] max-h-[350px] w-full"
         >
           <AreaChart accessibilityLayer data={chartData} syncId="yearly-totals" syncMethod="value">
             <CartesianGrid vertical={false} yAxisId="left" />
@@ -97,7 +99,7 @@ export function YearlyTotalsChart() {
             />
             <YAxis
               yAxisId="left"
-              width={50}
+              width={isMobile ? 40 : 50}
               dataKey="pages"
               axisLine={false}
               tickLine={false}
@@ -106,7 +108,7 @@ export function YearlyTotalsChart() {
             <YAxis
               yAxisId="right"
               orientation="right"
-              width={50}
+              width={isMobile ? 40 : 50}
               dataKey="audio"
               tickFormatter={(value) => formatMinutesToHoursAndMinutes(Number(value))}
               axisLine={false}
@@ -120,11 +122,17 @@ export function YearlyTotalsChart() {
             />
           </AreaChart>
         </ChartContainer>
-        <ChartContainer config={barChartConfig} className="min-h-[100px] max-h-[200px] w-full">
+        <ChartContainer
+          config={barChartConfig}
+          className="grid grid-cols-1 min-h-[100px] max-h-32 sm:max-h-[200px] w-full"
+        >
           <BarChart
             accessibilityLayer
             data={chartData}
-            margin={{ left: 55, right: 55 }}
+            margin={{
+              left: isMobile ? 45 : 55,
+              right: isMobile ? 45 : 55,
+            }}
             syncId="yearly-totals"
             syncMethod="value"
           >
@@ -162,7 +170,8 @@ export function YearlyTotalsChart() {
               tickLine={false}
               tickMargin={10}
               axisLine={false}
-              tickFormatter={(value) => value.slice(0, 3)}
+              interval={0}
+              tickFormatter={(value) => value.slice(0, isMobile ? 1 : 3)}
               type="category"
               scale="point"
               orientation="top"
@@ -190,7 +199,7 @@ const StackBar = (props: BarShapeProps) => {
   const { x, y, width, height, value, fill } = props;
   const slotHeight = height / Number(value);
   const bookHeight = slotHeight * 0.7;
-  const bookWidth = Math.min(width * 0.5, 28);
+  const bookWidth = Math.min(width, Math.max(16, width * 0.5), 28);
   const bookX = x + (width - bookWidth) / 2;
   const books = Array.from({ length: Number(value) }, (_, index) => index);
 
@@ -216,26 +225,26 @@ const Summary = memo(function Summary() {
   const usFormatter = new Intl.NumberFormat('en-US');
   return (
     <>
-      <div className="pt-4 pb-8 space-y-3">
+      <div className="pt-3 pb-4 space-y-2 sm:pt-4 sm:pb-8 sm:space-y-3">
         <h2 className="text-center text-lg font-semibold">{monthData?.month ?? '2026'} Totals</h2>
         <div className="grid grid-cols-3 text-center divide-x divide-border w-full">
           <div className="text-category-1">
-            <div className="font-heading text-3xl font-semibold">
+            <div className="font-heading text-xl sm:text-3xl font-semibold">
               {usFormatter.format(monthData?.pages ?? 1500)}
             </div>
-            <div className="text-sm font-medium">pages</div>
+            <div className="text-xs sm:text-sm font-medium">pages</div>
           </div>
           <div className="text-category-3">
-            <div className="font-heading text-3xl font-semibold">
+            <div className="font-heading text-xl sm:text-3xl font-semibold">
               {monthData ? formatMinutesToHoursAndMinutes(monthData.audio) : '30h 25m'}
             </div>
-            <div className="text-sm font-medium">audio</div>
+            <div className="text-xs sm:text-sm font-medium">audio</div>
           </div>
           <div className="text-category-4">
-            <div className="font-heading text-3xl font-semibold">
+            <div className="font-heading text-xl sm:text-3xl font-semibold">
               {usFormatter.format(monthData?.books ?? 8)}
             </div>
-            <div className="text-sm font-medium">books</div>
+            <div className="text-xs sm:text-sm font-medium">books</div>
           </div>
         </div>
       </div>
