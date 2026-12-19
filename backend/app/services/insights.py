@@ -1,12 +1,20 @@
 from __future__ import annotations
 
+import calendar
 import datetime
 
 from sqlalchemy import Integer, cast, func, select
 from sqlalchemy.orm import Session
 
+from app.models.enums import LogUnit
 from app.models.progress_log import ProgressLog
 from app.schemas import StreakRead
+from app.schemas.insights import ReadingTotalsRead
+
+
+def _last_day_of_month(d: datetime.date):
+    days_in_month = calendar.monthrange(d.year, d.month)[1]
+    return d.replace(day=days_in_month)
 
 
 def calculate_streak(db: Session, date: datetime.date) -> StreakRead:
@@ -48,3 +56,18 @@ def calculate_streak(db: Session, date: datetime.date) -> StreakRead:
         return StreakRead(count=0, logged_today=False)
 
     return StreakRead(count=streaks[0].consecutive_days, logged_today=logged_today)
+
+def calculate_reading_totals(db: Session, first_date: datetime.date) -> ReadingTotalsRead:
+    # error check: make sure date is the first day of a month
+
+    last_date = _last_day_of_month(first_date)
+
+    pages = db.execute(
+        select(func.coalesce(func.sum(ProgressLog.end - ProgressLog.start), 0))
+        .where(ProgressLog.unit == LogUnit.pages)
+        .where(ProgressLog.logged_on >= first_date)
+        .where(ProgressLog.logged_on <= last_date)
+    ).scalar_one()
+
+    
+    return ReadingTotalsRead(books=5, minutes=500, pages=pages)
