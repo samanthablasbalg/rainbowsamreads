@@ -6,6 +6,7 @@ import datetime
 from sqlalchemy import Integer, cast, func, select
 from sqlalchemy.orm import Session
 
+from app.models.engagement import Engagement
 from app.models.enums import LogUnit
 from app.models.progress_log import ProgressLog
 from app.schemas import StreakRead
@@ -62,12 +63,19 @@ def calculate_reading_totals(db: Session, first_date: datetime.date) -> ReadingT
 
     last_date = _last_day_of_month(first_date)
 
-    pages = db.execute(
-        select(func.coalesce(func.sum(ProgressLog.end - ProgressLog.start), 0))
-        .where(ProgressLog.unit == LogUnit.pages)
+    pages, minutes = db.execute(
+        select(func.coalesce(func.sum(ProgressLog.end - ProgressLog.start).filter(ProgressLog.unit == LogUnit.pages), 0),
+    func.coalesce(func.sum(ProgressLog.end - ProgressLog.start).filter(ProgressLog.unit == LogUnit.minutes), 0))
         .where(ProgressLog.logged_on >= first_date)
         .where(ProgressLog.logged_on <= last_date)
+    ).one()
+
+    books = db.execute(
+        select(func.count())
+        .select_from(Engagement)
+        .where(Engagement.finished_on >= first_date)
+        .where(Engagement.finished_on <= last_date)
     ).scalar_one()
 
     
-    return ReadingTotalsRead(books=5, minutes=500, pages=pages)
+    return ReadingTotalsRead(books=books, minutes=minutes, pages=pages)
