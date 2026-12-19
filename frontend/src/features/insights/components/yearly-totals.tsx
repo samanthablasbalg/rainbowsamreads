@@ -11,10 +11,13 @@ import {
   Rectangle,
   Tooltip,
   useActiveTooltipDataPoints,
+  useActiveTooltipLabel,
   XAxis,
   YAxis,
   type BarShapeProps,
 } from 'recharts';
+import { useInsightsGetTotalsSuspense } from '@/api/generated/insights/insights';
+import type { ReadingTotalsRead, YearlyTotalsRead } from '@/api/generated/readingTracker.schemas';
 
 const areaChartConfig = {
   pages: {
@@ -34,31 +37,19 @@ const barChartConfig = {
   },
 } satisfies ChartConfig;
 
-interface MonthlyData {
-  audio: number;
-  books: number;
-  month: string;
-  pages: number;
-}
-
 export function YearlyTotalsChart() {
   const isMobile = useMediaQuery('(width < 640px)');
   const [tooltipContainer, setTooltipContainer] = useState<HTMLDivElement | null>(null);
 
-  const chartData = [
-    { month: 'January', pages: 1280, audio: 4461, books: 8 },
-    { month: 'February', pages: 1233, audio: 1715, books: 6 },
-    { month: 'March', pages: 253, audio: 570, books: 1 },
-    { month: 'April', pages: 955, audio: 900, books: 1 },
-    { month: 'May', pages: 4015, audio: 2100, books: 17 },
-    { month: 'June', pages: 3051, audio: 1296, books: 5 },
-    { month: 'July', pages: 0, audio: 0, books: 4 },
-    { month: 'August', pages: 0, audio: 0, books: 5 },
-    { month: 'September', pages: 0, audio: 0, books: 12 },
-    { month: 'October', pages: 0, audio: 0, books: 2 },
-    { month: 'November', pages: 0, audio: 0, books: 6 },
-    { month: 'December', pages: 0, audio: 0, books: 5 },
-  ];
+  const year = new Date().getFullYear();
+  const { data: allData } = useInsightsGetTotalsSuspense({ year: year });
+  const chartData = allData.months.map((totals, index) => ({
+    ...totals,
+    month: new Date(year, index, 1).toLocaleDateString('en-US', {
+      month: 'long',
+    }),
+  }));
+
   return (
     <>
       <section>
@@ -80,7 +71,7 @@ export function YearlyTotalsChart() {
               yAxisId="left"
             />
             <Area
-              dataKey="audio"
+              dataKey="minutes"
               type="bump"
               fill="var(--color-audio)"
               fillOpacity={0.25}
@@ -109,7 +100,7 @@ export function YearlyTotalsChart() {
               yAxisId="right"
               orientation="right"
               width={isMobile ? 40 : 50}
-              dataKey="audio"
+              dataKey="minutes"
               tickFormatter={(value) => formatMinutesToHoursAndMinutes(Number(value))}
               axisLine={false}
               tickLine={false}
@@ -118,7 +109,7 @@ export function YearlyTotalsChart() {
             <Tooltip
               portal={tooltipContainer}
               wrapperStyle={{ visibility: 'visible' }}
-              content={() => <Summary />}
+              content={() => <Summary {...allData} />}
             />
           </AreaChart>
         </ChartContainer>
@@ -220,29 +211,30 @@ const StackBar = (props: BarShapeProps) => {
   );
 };
 
-const Summary = memo(function Summary() {
-  const [monthData] = useActiveTooltipDataPoints<MonthlyData>() ?? [];
+const Summary = memo(function Summary(allData: YearlyTotalsRead) {
+  const month = useActiveTooltipLabel();
+  const [monthData] = useActiveTooltipDataPoints<ReadingTotalsRead>() ?? [];
   const usFormatter = new Intl.NumberFormat('en-US');
   return (
     <>
       <div className="pt-3 pb-4 space-y-2 sm:pt-4 sm:pb-8 sm:space-y-3">
-        <h2 className="text-center text-lg font-semibold">{monthData?.month ?? '2026'} Totals</h2>
+        <h2 className="text-center text-lg font-semibold">{month ?? '2026'} Totals</h2>
         <div className="grid grid-cols-3 text-center divide-x divide-border w-full">
           <div className="text-category-1">
             <div className="font-heading text-xl sm:text-3xl font-semibold">
-              {usFormatter.format(monthData?.pages ?? 1500)}
+              {usFormatter.format(monthData?.pages ?? allData.year.pages)}
             </div>
             <div className="text-xs sm:text-sm font-medium">pages</div>
           </div>
           <div className="text-category-3">
             <div className="font-heading text-xl sm:text-3xl font-semibold">
-              {monthData ? formatMinutesToHoursAndMinutes(monthData.audio) : '30h 25m'}
+              {formatMinutesToHoursAndMinutes(monthData?.minutes ?? allData.year.minutes)}
             </div>
             <div className="text-xs sm:text-sm font-medium">audio</div>
           </div>
           <div className="text-category-4">
             <div className="font-heading text-xl sm:text-3xl font-semibold">
-              {usFormatter.format(monthData?.books ?? 8)}
+              {usFormatter.format(monthData?.books ?? allData.year.books)}
             </div>
             <div className="text-xs sm:text-sm font-medium">books</div>
           </div>
