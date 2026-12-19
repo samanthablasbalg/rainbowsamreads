@@ -1402,6 +1402,48 @@
         }
       }
     },
+    "/api/insights/totals": {
+      "get": {
+        "tags": [
+          "insights"
+        ],
+        "summary": "Get Totals",
+        "operationId": "insights-get_totals",
+        "parameters": [
+          {
+            "name": "year",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Year"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/YearlyTotalsRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/recommenders/": {
       "get": {
         "tags": [
@@ -3056,6 +3098,30 @@
         ],
         "title": "ReadingStatus"
       },
+      "ReadingTotalsRead": {
+        "properties": {
+          "books": {
+            "type": "integer",
+            "title": "Books"
+          },
+          "pages": {
+            "type": "integer",
+            "title": "Pages"
+          },
+          "minutes": {
+            "type": "integer",
+            "title": "Minutes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "books",
+          "pages",
+          "minutes"
+        ],
+        "title": "ReadingTotalsRead"
+      },
       "RecommenderRead": {
         "properties": {
           "id": {
@@ -3218,6 +3284,29 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "YearlyTotalsRead": {
+        "properties": {
+          "year": {
+            "$ref": "#/components/schemas/ReadingTotalsRead"
+          },
+          "months": {
+            "items": {
+              "$ref": "#/components/schemas/ReadingTotalsRead"
+            },
+            "type": "array",
+            "maxItems": 12,
+            "minItems": 12,
+            "title": "Months"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "year",
+          "months"
+        ],
+        "title": "YearlyTotalsRead"
       },
       "CreatableReadingStatus": {
         "type": "string",

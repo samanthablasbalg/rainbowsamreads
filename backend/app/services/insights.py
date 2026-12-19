@@ -13,7 +13,7 @@ from app.schemas import StreakRead
 from app.schemas.insights import ReadingTotalsRead
 
 
-def _last_day_of_month(d: datetime.date):
+def _last_day_of_month(d: datetime.date) -> datetime.date:
     days_in_month = calendar.monthrange(d.year, d.month)[1]
     return d.replace(day=days_in_month)
 
@@ -58,14 +58,29 @@ def calculate_streak(db: Session, date: datetime.date) -> StreakRead:
 
     return StreakRead(count=streaks[0].consecutive_days, logged_today=logged_today)
 
-def calculate_reading_totals(db: Session, first_date: datetime.date) -> ReadingTotalsRead:
+
+def calculate_reading_totals(
+    db: Session, first_date: datetime.date
+) -> ReadingTotalsRead:
     # error check: make sure date is the first day of a month
 
     last_date = _last_day_of_month(first_date)
 
     pages, minutes = db.execute(
-        select(func.coalesce(func.sum(ProgressLog.end - ProgressLog.start).filter(ProgressLog.unit == LogUnit.pages), 0),
-    func.coalesce(func.sum(ProgressLog.end - ProgressLog.start).filter(ProgressLog.unit == LogUnit.minutes), 0))
+        select(
+            func.coalesce(
+                func.sum(ProgressLog.end - ProgressLog.start).filter(
+                    ProgressLog.unit == LogUnit.pages
+                ),
+                0,
+            ),
+            func.coalesce(
+                func.sum(ProgressLog.end - ProgressLog.start).filter(
+                    ProgressLog.unit == LogUnit.minutes
+                ),
+                0,
+            ),
+        )
         .where(ProgressLog.logged_on >= first_date)
         .where(ProgressLog.logged_on <= last_date)
     ).one()
@@ -77,5 +92,4 @@ def calculate_reading_totals(db: Session, first_date: datetime.date) -> ReadingT
         .where(Engagement.finished_on <= last_date)
     ).scalar_one()
 
-    
     return ReadingTotalsRead(books=books, minutes=minutes, pages=pages)
