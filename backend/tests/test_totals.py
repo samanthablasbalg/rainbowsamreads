@@ -1,313 +1,110 @@
 from __future__ import annotations
 
-import datetime
+from typing import Any, cast
 
+import pytest
 from fastapi.testclient import TestClient
 
 from tests.helpers import (
+    MINUTES,
+    PAGES,
+    RULERS,
+    Ruler,
     _create_book,
     _create_engagement,
-    _log_audio_progress,
-    _log_progress,
+    _read_with_length,
 )
 
+TOTALS = "/api/insights/totals"
+ZERO = {"books": 0, "minutes": 0, "pages": 0}
 
-def test_get_totals_no_engagements_returns_0(
+
+def _get_totals(client: TestClient, year: int) -> dict[str, Any]:
+    response = client.get(TOTALS, params={"year": year})
+    assert response.status_code == 200
+    return cast(dict[str, Any], response.json())
+
+
+@pytest.mark.parametrize(
+    "params", [{}, {"year": "2024.5"}], ids=["missing", "fractional"]
+)
+def test_get_totals_requires_an_integer_year(
+    client: TestClient, params: dict[str, str]
+) -> None:
+    response = client.get(TOTALS, params=params)
+
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"] == ["query", "year"]
+
+
+def test_get_totals_empty_year_has_twelve_zero_months(client: TestClient) -> None:
+    assert _get_totals(client, 2024) == {"year": ZERO, "months": [ZERO] * 12}
+
+
+@pytest.mark.parametrize("ruler", RULERS)
+def test_get_totals_sums_every_range_across_reads_by_log_month(
+    client: TestClient, ruler: Ruler
+) -> None:
+    _, first = _read_with_length(client, ruler, 300, started_on="2023-12-31")
+    _, second = _read_with_length(client, ruler, 200, started_on="2024-01-01")
+
+    ruler.log_span(client, first, 0, 5, logged_on="2023-12-31")
+    ruler.log_span(client, first, 5, 15, logged_on="2024-01-01")
+    ruler.log_span(client, first, 15, 25, logged_on="2024-01-31")
+    ruler.log_span(client, second, 0, 15, logged_on="2024-01-31")
+    ruler.log_span(client, first, 25, 50, logged_on="2024-02-29")
+    ruler.log_span(client, second, 15, 55, logged_on="2024-12-31")
+    ruler.log_span(client, second, 55, 62, logged_on="2025-01-01")
+
+    totals = _get_totals(client, 2024)
+
+    assert totals["months"][0] == {**ZERO, ruler.unit: 35}
+    assert totals["months"][1] == {**ZERO, ruler.unit: 25}
+    assert totals["months"][2:11] == [ZERO] * 9
+    assert totals["months"][11] == {**ZERO, ruler.unit: 40}
+    assert totals["year"] == {**ZERO, ruler.unit: 100}
+
+
+def test_get_totals_keeps_pages_and_minutes_separate_in_the_same_month(
     client: TestClient,
 ) -> None:
-    date = datetime.date.today().year
-    response = client.get(f"/api/insights/totals?year={date}")
+    _, print_read = _read_with_length(client, PAGES, 300, started_on="2023-01-01")
+    _, audio = _read_with_length(client, MINUTES, 600, started_on="2023-01-01")
+    PAGES.log_span(client, print_read, 0, 30, logged_on="2023-01-10")
+    MINUTES.log_span(client, audio, 0, 75, logged_on="2023-01-10")
 
-    assert response.status_code == 200
-    assert len(response.json()["months"]) == 12
-    assert response.json()["year"] == {"books": 0, "minutes": 0, "pages": 0}
+    totals = _get_totals(client, 2023)
 
-
-def test_get_totals_returns_months_pages(client: TestClient) -> None:
-
-    book1 = _create_book(client)
-    book2 = _create_book(client)
-    book3 = _create_book(client)
-
-    engagement1 = _create_engagement(client, book1["id"], started_on="2026-01-01")
-    engagement2 = _create_engagement(client, book2["id"], started_on="2026-02-01")
-    engagement3 = _create_engagement(client, book3["id"], started_on="2026-01-01")
-
-    _log_progress(client, engagement1["id"], 20, logged_on="2026-01-15")
-    _log_progress(client, engagement1["id"], 30, logged_on="2026-01-25")
-    _log_progress(client, engagement2["id"], 30, logged_on="2026-02-15")
-    _log_progress(client, engagement3["id"], 20, logged_on="2026-01-10")
-    _log_progress(client, engagement3["id"], 70, logged_on="2026-02-20")
-
-    response = client.get("/api/insights/totals?year=2026")
-
-    assert response.status_code == 200
-    assert response.json()["months"][1] == {"books": 0, "minutes": 0, "pages": 80}
+    assert totals["months"][0] == {"books": 0, "pages": 30, "minutes": 75}
+    assert totals["year"] == {"books": 0, "pages": 30, "minutes": 75}
 
 
-def test_get_totals_returns_months_minutes(client: TestClient) -> None:
+def test_get_totals_counts_pages_read_again(client: TestClient) -> None:
+    _, read = _read_with_length(client, PAGES, 300, started_on="2024-01-01")
+    PAGES.log_span(client, read, 0, 100, logged_on="2024-01-01")
+    PAGES.log_span(client, read, 20, 50, logged_on="2024-01-02")
 
-    book1 = _create_book(client)
-    book2 = _create_book(client)
-    book3 = _create_book(client)
+    totals = _get_totals(client, 2024)
 
-    engagement1 = _create_engagement(
-        client, book1["id"], started_on="2026-01-01", edition_format="audio"
-    )
-    engagement2 = _create_engagement(
-        client, book2["id"], started_on="2026-02-01", edition_format="audio"
-    )
-    engagement3 = _create_engagement(
-        client, book3["id"], started_on="2026-01-01", edition_format="audio"
-    )
-
-    _log_audio_progress(client, engagement1["id"], 20, logged_on="2026-01-15")
-    _log_audio_progress(client, engagement1["id"], 30, logged_on="2026-01-25")
-    _log_audio_progress(client, engagement2["id"], 30, logged_on="2026-02-15")
-    _log_audio_progress(client, engagement3["id"], 20, logged_on="2026-01-10")
-    _log_audio_progress(client, engagement3["id"], 70, logged_on="2026-02-20")
-
-    response = client.get("/api/insights/totals?year=2026")
-
-    assert response.status_code == 200
-    assert response.json()["months"][1] == {"books": 0, "minutes": 80, "pages": 0}
+    assert totals["months"][0]["pages"] == 130
 
 
-def test_get_totals_returns_months_pages_minutes(client: TestClient) -> None:
+def test_get_totals_counts_each_read_of_the_same_book_by_finish_date(
+    client: TestClient,
+) -> None:
+    book = _create_book(client)
+    for day in (
+        None,
+        "2023-12-31",
+        "2024-01-01",
+        "2024-01-10",
+        "2024-12-31",
+        "2025-01-01",
+    ):
+        _create_engagement(client, book["id"], status="finished", finished_on=day)
 
-    book1 = _create_book(client)
-    book2 = _create_book(client)
-    book3 = _create_book(client)
+    totals = _get_totals(client, 2024)
 
-    engagement1 = _create_engagement(
-        client, book1["id"], started_on="2026-01-01", edition_format="audio"
-    )
-    engagement2 = _create_engagement(
-        client, book2["id"], started_on="2026-02-01", edition_format="print"
-    )
-    engagement3 = _create_engagement(
-        client, book3["id"], started_on="2026-01-01", edition_format="audio"
-    )
-
-    _log_audio_progress(client, engagement1["id"], 20, logged_on="2026-01-15")
-    _log_audio_progress(client, engagement1["id"], 30, logged_on="2026-01-25")
-    _log_progress(client, engagement2["id"], 30, logged_on="2026-02-15")
-    _log_audio_progress(client, engagement3["id"], 20, logged_on="2026-01-10")
-    _log_audio_progress(client, engagement3["id"], 70, logged_on="2026-02-20")
-
-    response = client.get("/api/insights/totals?year=2026")
-
-    assert response.status_code == 200
-    assert response.json()["months"][1] == {"books": 0, "minutes": 50, "pages": 30}
-
-
-def test_get_totals_returns_all_data(client: TestClient) -> None:
-
-    book1 = _create_book(client)
-    book2 = _create_book(client)
-    book3 = _create_book(client)
-    book4 = _create_book(client)
-
-    engagement1 = _create_engagement(
-        client, book1["id"], started_on="2026-01-01", edition_format="audio"
-    )
-    engagement2 = _create_engagement(
-        client, book2["id"], started_on="2026-02-01", edition_format="print"
-    )
-    engagement3 = _create_engagement(
-        client, book3["id"], started_on="2026-01-01", edition_format="audio"
-    )
-    _create_engagement(
-        client,
-        book2["id"],
-        finished_on="2026-01-01",
-        edition_format="print",
-        status="finished",
-    )
-    _create_engagement(
-        client,
-        book4["id"],
-        finished_on="2026-02-15",
-        edition_format="print",
-        status="finished",
-    )
-    _create_engagement(
-        client,
-        book4["id"],
-        finished_on="2026-02-20",
-        edition_format="print",
-        status="finished",
-    )
-    _create_engagement(
-        client,
-        book4["id"],
-        finished_on="2026-04-01",
-        edition_format="print",
-        status="finished",
-    )
-
-    _log_audio_progress(client, engagement1["id"], 20, logged_on="2026-01-15")
-    _log_audio_progress(client, engagement1["id"], 30, logged_on="2026-01-25")
-    _log_progress(client, engagement2["id"], 30, logged_on="2026-02-15")
-    _log_audio_progress(client, engagement3["id"], 20, logged_on="2026-01-10")
-    _log_audio_progress(client, engagement3["id"], 70, logged_on="2026-02-20")
-    client.post(
-        "/api/engagements",
-        json={
-            "id": engagement3["id"],
-            "status": "finished",
-            "effective_on": "2026-02-28",
-        },
-    )
-
-    response = client.get("/api/insights/totals?year=2026")
-
-    assert response.status_code == 200
-    assert len(response.json()["months"]) == 12
-    assert response.json()["months"][1] == {
-        "books": 3,
-        "minutes": 580,
-        "pages": 30,
-    }
-    assert response.json()["year"] == {
-        "books": 5,
-        "minutes": 630,
-        "pages": 30,
-    }
-
-
-# def test_get_streak_single_log_today_returns_1_and_logged_today_true(
-#     client: TestClient,
-# ) -> None:
-#     book = _create_book(client)
-#     engagement = _create_engagement(client, book["id"], started_on="2026-01-01")
-#     _log_progress(
-#         client, engagement["id"], 20, logged_on=datetime.date.today().isoformat()
-#     )
-
-#     date = datetime.date.today().isoformat()
-#     response = client.get(f"/api/insights/streak?date={date}")
-
-#     assert response.status_code == 200
-#     assert response.json() == {"count": 1, "logged_today": True}
-
-
-# def test_get_streak_five_logs_ending_today_returns_5_and_logged_today_true(
-#     client: TestClient,
-# ) -> None:
-#     book = _create_book(client)
-#     engagement = _create_engagement(client, book["id"], started_on="2026-01-01")
-#     today = datetime.date.today()
-#     for day in reversed(range(5)):
-#         _log_progress(
-#             client,
-#             engagement["id"],
-#             20 * (5 - day + 1),
-#             logged_on=(today - datetime.timedelta(days=day)).isoformat(),
-#         )
-
-#     response = client.get(f"/api/insights/streak?date={today.isoformat()}")
-
-#     assert response.status_code == 200
-#     assert response.json() == {"count": 5, "logged_today": True}
-
-
-# def test_get_streak_five_logs_ending_yesterday_returns_5_and_logged_today_false(
-#     client: TestClient,
-# ) -> None:
-#     book = _create_book(client)
-#     engagement = _create_engagement(client, book["id"], started_on="2026-01-01")
-#     today = datetime.date.today()
-#     for day in reversed(range(5)):
-#         _log_progress(
-#             client,
-#             engagement["id"],
-#             20 * (5 - day + 1),
-#             logged_on=(today - datetime.timedelta(days=(day + 1))).isoformat(),
-#         )
-
-#     response = client.get(f"/api/insights/streak?date={today.isoformat()}")
-
-#     assert response.status_code == 200
-#     assert response.json() == {"count": 5, "logged_today": False}
-
-
-# def test_get_streak_five_logs_ending_two_days_ago_returns_0_and_logged_today_false(
-#     client: TestClient,
-# ) -> None:
-#     book = _create_book(client)
-#     engagement = _create_engagement(client, book["id"], started_on="2026-01-01")
-#     today = datetime.date.today()
-#     for day in reversed(range(5)):
-#         _log_progress(
-#             client,
-#             engagement["id"],
-#             20 * (5 - day + 1),
-#             logged_on=(today - datetime.timedelta(days=(day + 2))).isoformat(),
-#         )
-
-#     response = client.get(f"/api/insights/streak?date={today.isoformat()}")
-
-#     assert response.status_code == 200
-#     assert response.json() == {"count": 0, "logged_today": False}
-
-
-# def test_get_streak_four_logs_two_same_day_returns_3(
-#     client: TestClient,
-# ) -> None:
-#     book = _create_book(client)
-#     engagement = _create_engagement(client, book["id"], started_on="2026-01-01")
-#     today = datetime.date.today()
-#     _log_progress(
-#         client,
-#         engagement["id"],
-#         20,
-#         logged_on=(today - datetime.timedelta(2)).isoformat(),
-#     )
-#     _log_progress(
-#         client,
-#         engagement["id"],
-#         40,
-#         logged_on=(today - datetime.timedelta(2)).isoformat(),
-#     )
-#     _log_progress(
-#         client,
-#         engagement["id"],
-#         60,
-#         logged_on=(today - datetime.timedelta(1)).isoformat(),
-#     )
-#     _log_progress(client, engagement["id"], 80, logged_on=(today).isoformat())
-
-#     response = client.get(f"/api/insights/streak?date={today.isoformat()}")
-
-#     assert response.status_code == 200
-#     assert response.json() == {"count": 3, "logged_today": True}
-
-
-# def test_finished_auto_log_counts_in_streak(
-#     client: TestClient,
-# ) -> None:
-#     book = _create_book(client)
-#     engagement = _create_engagement(client, book["id"], started_on="2026-01-01")
-#     today = datetime.date.today()
-#     _log_progress(
-#         client,
-#         engagement["id"],
-#         20,
-#         logged_on=(today - datetime.timedelta(2)).isoformat(),
-#     )
-#     _log_progress(
-#         client,
-#         engagement["id"],
-#         60,
-#         logged_on=(today - datetime.timedelta(1)).isoformat(),
-#     )
-#     client.post(
-#         "/api/engagements",
-#         json={"id": engagement["id"], "status": "finished"},
-#     )
-
-#     response = client.get(f"/api/insights/streak?date={today.isoformat()}")
-
-#     assert response.status_code == 200
-#     assert response.json() == {"count": 3, "logged_today": True}
+    assert totals["months"][0] == {**ZERO, "books": 2}
+    assert totals["months"][11] == {**ZERO, "books": 1}
+    assert totals["year"] == {**ZERO, "books": 3}
