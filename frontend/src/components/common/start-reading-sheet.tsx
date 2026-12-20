@@ -10,6 +10,7 @@ import {
   getEngagementsListEngagementsQueryKey,
   useEngagementsWriteEngagement,
 } from '@/api/generated/engagements/engagements';
+import { getInsightsGetTotalsQueryKey } from '@/api/generated/insights/insights';
 import {
   Format,
   ReadingStatus,
@@ -250,11 +251,13 @@ function useStartReadingForm({
 
   const writeEngagement = useEngagementsWriteEngagement<DetailError>({
     mutation: {
-      onSuccess: async () => {
+      onSuccess: async (read) => {
         await Promise.all([
           queryClient.invalidateQueries({ queryKey: getEngagementsListEngagementsQueryKey() }),
           queryClient.invalidateQueries({ queryKey: getBooksListBookEngagementsQueryKey(book.id) }),
           queryClient.invalidateQueries({ queryKey: getBooksListBooksQueryKey() }),
+          read.finished_on &&
+            queryClient.invalidateQueries({ queryKey: getInsightsGetTotalsQueryKey() }),
         ]);
         onClose();
         onStarted?.();
