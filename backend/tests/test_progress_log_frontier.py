@@ -292,10 +292,10 @@ def test_session_crossing_frontier_is_stored_as_recoverage_then_new_ground(
     client: TestClient,
     ruler: Ruler,
 ) -> None:
-    _, engagement_id = _read_with_length(client, ruler, 400)
-    ruler.log_progress(client, engagement_id, 200)
+    _, engagement_id = _read_with_length(client, ruler, 400, started_on="2024-01-01")
+    ruler.log_progress(client, engagement_id, 200, logged_on="2024-01-01")
 
-    new_ground = ruler.log_span(client, engagement_id, 180, 250)
+    new_ground = ruler.log_span(client, engagement_id, 180, 250, logged_on="2024-02-01")
 
     response = client.get(f"/api/engagements/{engagement_id}/progress-logs")
     assert response.status_code == 200
@@ -305,12 +305,13 @@ def test_session_crossing_frontier_is_stored_as_recoverage_then_new_ground(
             log[ruler.log_start_field],
             log[ruler.log_end_field],
             log["new_ground"],
+            log["logged_on"],
         )
         for log in logs
     ] == [
-        (0, 200, True),
-        (180, 200, False),
-        (200, 250, True),
+        (0, 200, True, "2024-01-01"),
+        (180, 200, False, "2024-02-01"),
+        (200, 250, True, "2024-02-01"),
     ]
     assert new_ground["id"] == logs[-1]["id"]
     assert logs[-2]["created_at"] == logs[-1]["created_at"]

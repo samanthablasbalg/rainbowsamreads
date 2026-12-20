@@ -9,6 +9,8 @@ import {
   type EngagementRead,
   type MinuteProgressLogRead,
   type PageProgressLogRead,
+  type ReadingTotalsRead,
+  type YearlyTotalsRead,
 } from '@/api/generated/readingTracker.schemas';
 import type { EntryView } from '@/features/reads/utils/entry-view';
 
@@ -170,5 +172,22 @@ export function buildEntryView(overrides: Partial<EntryView> = {}): EntryView {
     coveredPct: 25,
     note: null,
     ...overrides,
+  };
+}
+
+export function buildYearlyTotals(months: Partial<ReadingTotalsRead>[] = []): YearlyTotalsRead {
+  const records = Array.from({ length: 12 }, (_, index) => ({
+    pages: 0,
+    minutes: 0,
+    books: 0,
+    ...months[index],
+  }));
+  return {
+    months: records,
+    year: records.reduce((sum, month) => ({
+      pages: sum.pages + month.pages,
+      minutes: sum.minutes + month.minutes,
+      books: sum.books + month.books,
+    })),
   };
 }

@@ -7,6 +7,7 @@ import {
   getEngagementsListEngagementsQueryKey,
   useEngagementsDeleteEngagement,
 } from '@/api/generated/engagements/engagements';
+import { getInsightsGetTotalsQueryKey } from '@/api/generated/insights/insights';
 import { ReadingStatus, type EngagementRead } from '@/api/generated/readingTracker.schemas';
 import { BookRow } from '@/components/common/book-row';
 import { ConfirmDialog } from '@/components/common/confirm-dialog';
@@ -29,7 +30,10 @@ export function EndedReadRow({ engagement }: { engagement: EngagementRead }) {
   const deleteEngagement = useEngagementsDeleteEngagement({
     mutation: {
       onSuccess: () =>
-        queryClient.invalidateQueries({ queryKey: getEngagementsListEngagementsQueryKey() }),
+        Promise.all([
+          queryClient.invalidateQueries({ queryKey: getEngagementsListEngagementsQueryKey() }),
+          queryClient.invalidateQueries({ queryKey: getInsightsGetTotalsQueryKey() }),
+        ]),
     },
   });
 

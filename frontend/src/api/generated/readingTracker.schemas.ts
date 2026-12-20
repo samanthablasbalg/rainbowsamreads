@@ -322,6 +322,12 @@ export interface ProgressLogUpdate {
   note?: string | null;
 }
 
+export interface ReadingTotalsRead {
+  books: number;
+  pages: number;
+  minutes: number;
+}
+
 export interface ReviewUpsert {
   rating?: number | string | null;
   body?: string | null;
@@ -347,6 +353,15 @@ export interface TestLoginRequest {
    * @maximum 15
    */
   worker_index?: number;
+}
+
+export interface YearlyTotalsRead {
+  year: ReadingTotalsRead;
+  /**
+   * @minItems 12
+   * @maxItems 12
+   */
+  months: ReadingTotalsRead[];
 }
 
 export type CreatableReadingStatus =
@@ -403,4 +418,8 @@ export type EngagementsListEngagementsParams = {
 
 export type InsightsGetStreakParams = {
   date: string;
+};
+
+export type InsightsGetTotalsParams = {
+  year: number;
 };

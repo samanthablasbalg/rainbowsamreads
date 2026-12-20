@@ -6,12 +6,22 @@
  */
 import { faker } from '@faker-js/faker';
 
-import type { StreakRead } from '../readingTracker.schemas';
+import type { StreakRead, YearlyTotalsRead } from '../readingTracker.schemas';
 
 export const getInsightsGetStreakResponseMock = (
   overrideResponse: Partial<Extract<StreakRead, object>> = {}
 ): StreakRead => ({
   count: faker.number.int(),
   logged_today: faker.datatype.boolean(),
+  ...overrideResponse,
+});
+
+export const getInsightsGetTotalsResponseMock = (
+  overrideResponse: Partial<Extract<YearlyTotalsRead, object>> = {}
+): YearlyTotalsRead => ({
+  year: { books: faker.number.int(), pages: faker.number.int(), minutes: faker.number.int() },
+  months: Array.from({ length: faker.number.int({ min: 12, max: 12 }) }, (_, i) => i + 1).map(
+    () => ({ books: faker.number.int(), pages: faker.number.int(), minutes: faker.number.int() })
+  ),
   ...overrideResponse,
 });

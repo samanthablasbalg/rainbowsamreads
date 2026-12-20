@@ -26,7 +26,9 @@ import type {
 import type {
   HTTPValidationError,
   InsightsGetStreakParams,
+  InsightsGetTotalsParams,
   StreakRead,
+  YearlyTotalsRead,
 } from '../readingTracker.schemas';
 
 import { customInstance } from '../../mutator/axios-instance';
@@ -261,6 +263,227 @@ export function useInsightsGetStreakSuspense<
   queryClient?: QueryClient
 ): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
   const queryOptions = getInsightsGetStreakSuspenseQueryOptions(params, options);
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+/**
+ * @summary Get Totals
+ */
+export const insightsGetTotals = (
+  params: InsightsGetTotalsParams,
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal
+) => {
+  return customInstance<YearlyTotalsRead>(
+    { url: `/api/insights/totals`, method: 'GET', params, signal },
+    options
+  );
+};
+
+export const getInsightsGetTotalsQueryKey = (params?: InsightsGetTotalsParams) => {
+  return [`/api/insights/totals`, ...(params ? [params] : [])] as const;
+};
+
+export const getInsightsGetTotalsQueryOptions = <
+  TData = Awaited<ReturnType<typeof insightsGetTotals>>,
+  TError = ErrorType<HTTPValidationError>,
+>(
+  params: InsightsGetTotalsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof insightsGetTotals>>, TError, TData>>;
+    request?: SecondParameter<typeof customInstance>;
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getInsightsGetTotalsQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof insightsGetTotals>>> = ({ signal }) =>
+    insightsGetTotals(params, requestOptions, signal);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof insightsGetTotals>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type InsightsGetTotalsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof insightsGetTotals>>
+>;
+export type InsightsGetTotalsQueryError = ErrorType<HTTPValidationError>;
+
+/** @summary Get Totals */
+export function useInsightsGetTotals<
+  TData = Awaited<ReturnType<typeof insightsGetTotals>>,
+  TError = ErrorType<HTTPValidationError>,
+>(
+  params: InsightsGetTotalsParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof insightsGetTotals>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof insightsGetTotals>>,
+          TError,
+          Awaited<ReturnType<typeof insightsGetTotals>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customInstance>;
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Get Totals */
+export function useInsightsGetTotals<
+  TData = Awaited<ReturnType<typeof insightsGetTotals>>,
+  TError = ErrorType<HTTPValidationError>,
+>(
+  params: InsightsGetTotalsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof insightsGetTotals>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof insightsGetTotals>>,
+          TError,
+          Awaited<ReturnType<typeof insightsGetTotals>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customInstance>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Get Totals */
+export function useInsightsGetTotals<
+  TData = Awaited<ReturnType<typeof insightsGetTotals>>,
+  TError = ErrorType<HTTPValidationError>,
+>(
+  params: InsightsGetTotalsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof insightsGetTotals>>, TError, TData>>;
+    request?: SecondParameter<typeof customInstance>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Get Totals */
+export function useInsightsGetTotals<
+  TData = Awaited<ReturnType<typeof insightsGetTotals>>,
+  TError = ErrorType<HTTPValidationError>,
+>(
+  params: InsightsGetTotalsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof insightsGetTotals>>, TError, TData>>;
+    request?: SecondParameter<typeof customInstance>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getInsightsGetTotalsQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getInsightsGetTotalsSuspenseQueryOptions = <
+  TData = Awaited<ReturnType<typeof insightsGetTotals>>,
+  TError = ErrorType<HTTPValidationError>,
+>(
+  params: InsightsGetTotalsParams,
+  options?: {
+    query?: Partial<
+      UseSuspenseQueryOptions<Awaited<ReturnType<typeof insightsGetTotals>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customInstance>;
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getInsightsGetTotalsQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof insightsGetTotals>>> = ({ signal }) =>
+    insightsGetTotals(params, requestOptions, signal);
+
+  return queryOptionsBuilder({
+    queryKey,
+    ...queryOptions,
+    queryFn: queryOptions?.queryFn ?? queryFn,
+  }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof insightsGetTotals>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  } & {
+    throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
+  };
+};
+
+export type InsightsGetTotalsSuspenseQueryResult = NonNullable<
+  Awaited<ReturnType<typeof insightsGetTotals>>
+>;
+export type InsightsGetTotalsSuspenseQueryError = ErrorType<HTTPValidationError>;
+
+/** @summary Get Totals */
+export function useInsightsGetTotalsSuspense<
+  TData = Awaited<ReturnType<typeof insightsGetTotals>>,
+  TError = ErrorType<HTTPValidationError>,
+>(
+  params: InsightsGetTotalsParams,
+  options: {
+    query: Partial<
+      UseSuspenseQueryOptions<Awaited<ReturnType<typeof insightsGetTotals>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customInstance>;
+  },
+  queryClient?: QueryClient
+): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Get Totals */
+export function useInsightsGetTotalsSuspense<
+  TData = Awaited<ReturnType<typeof insightsGetTotals>>,
+  TError = ErrorType<HTTPValidationError>,
+>(
+  params: InsightsGetTotalsParams,
+  options?: {
+    query?: Partial<
+      UseSuspenseQueryOptions<Awaited<ReturnType<typeof insightsGetTotals>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customInstance>;
+  },
+  queryClient?: QueryClient
+): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Get Totals */
+export function useInsightsGetTotalsSuspense<
+  TData = Awaited<ReturnType<typeof insightsGetTotals>>,
+  TError = ErrorType<HTTPValidationError>,
+>(
+  params: InsightsGetTotalsParams,
+  options?: {
+    query?: Partial<
+      UseSuspenseQueryOptions<Awaited<ReturnType<typeof insightsGetTotals>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customInstance>;
+  },
+  queryClient?: QueryClient
+): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Get Totals */
+export function useInsightsGetTotalsSuspense<
+  TData = Awaited<ReturnType<typeof insightsGetTotals>>,
+  TError = ErrorType<HTTPValidationError>,
+>(
+  params: InsightsGetTotalsParams,
+  options?: {
+    query?: Partial<
+      UseSuspenseQueryOptions<Awaited<ReturnType<typeof insightsGetTotals>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customInstance>;
+  },
+  queryClient?: QueryClient
+): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getInsightsGetTotalsSuspenseQueryOptions(params, options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,

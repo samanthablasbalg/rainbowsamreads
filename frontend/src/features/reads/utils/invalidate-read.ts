@@ -4,9 +4,12 @@ import {
   getEngagementsListEngagementsQueryKey,
   getEngagementsListProgressLogsQueryKey,
 } from '@/api/generated/engagements/engagements';
-import { getInsightsGetStreakQueryKey } from '@/api/generated/insights/insights';
+import {
+  getInsightsGetStreakQueryKey,
+  getInsightsGetTotalsQueryKey,
+} from '@/api/generated/insights/insights';
 
-// None of the three keys is a prefix of another -- they differ at their first element --
+// None of these keys is a prefix of another -- they differ at their first element --
 // so one invalidation cannot stand in for the rest.
 export function invalidateRead(queryClient: QueryClient, engagementId: string) {
   return Promise.all([
@@ -18,5 +21,6 @@ export function invalidateRead(queryClient: QueryClient, engagementId: string) {
     queryClient.invalidateQueries({
       queryKey: getInsightsGetStreakQueryKey(),
     }),
+    queryClient.invalidateQueries({ queryKey: getInsightsGetTotalsQueryKey() }),
   ]);
 }
