@@ -9,16 +9,17 @@ class StreakRead(BaseModel):
     count: int
     logged_today: bool
 
+
 class ReadingTotalsRead(BaseModel):
-    model_config=ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid")
 
     books: int
     pages: int
-    minutes: int 
+    minutes: int
 
 
 class YearlyTotalsRead(BaseModel):
-    model_config=ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid")
 
     year: ReadingTotalsRead
     months: list[ReadingTotalsRead] = Field(min_length=12, max_length=12)
