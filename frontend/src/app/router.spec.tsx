@@ -12,17 +12,21 @@ import {
   getEngagementsListEngagementsMockHandler,
   getEngagementsListProgressLogsMockHandler,
 } from '@/api/generated/engagements/engagements.msw';
-import { getInsightsGetStreakMockHandler } from '@/api/generated/insights/insights.msw';
+import {
+  getInsightsGetStreakMockHandler,
+  getInsightsGetTotalsMockHandler,
+} from '@/api/generated/insights/insights.msw';
 import { getRecommendersListRecommendersMockHandler } from '@/api/generated/recommenders/recommenders.msw';
 import { destinations } from '@/config/destinations';
 import { expectConsoleError } from '@/test/setup';
 import { server } from '@/test/msw-server';
-import { renderRoute, screen, waitFor } from '@/test/render';
+import { renderRoute, screen, waitFor, within } from '@/test/render';
 import {
   buildBook,
   buildCatalogBook,
   buildCatalogPage,
   buildEngagement,
+  buildYearlyTotals,
 } from '@/test/data-generators';
 import { ReadingStatus, type AllowedPageSize } from '@/api/generated/readingTracker.schemas';
 
@@ -49,13 +53,27 @@ describe('the route tree', () => {
       getAuthMeMockHandler(),
       getBooksListBooksMockHandler(),
       getEngagementsListEngagementsMockHandler(),
-      getInsightsGetStreakMockHandler()
+      getInsightsGetStreakMockHandler(),
+      getInsightsGetTotalsMockHandler(buildYearlyTotals())
     );
 
     renderRoute(to);
 
     const heading = await screen.findByRole('heading', { level: 1 }, { timeout: 3_000 });
     expect(heading).not.toHaveTextContent('Page not found');
+  });
+
+  it('/insights renders the reading chart with the requested totals', async () => {
+    server.use(
+      getAuthMeMockHandler(),
+      getInsightsGetTotalsMockHandler(buildYearlyTotals([{ minutes: 75 }]))
+    );
+
+    renderRoute('/insights');
+
+    expect(await screen.findByRole('heading', { name: 'Reading by month' })).toBeVisible();
+    const audio = await screen.findByRole('group', { name: 'audio' });
+    expect(within(audio).getByText('1h 15m')).toBeVisible();
   });
 
   it('/library/catalog renders its book list under the library nav', async () => {

@@ -1,12 +1,13 @@
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { ChartContainer, type ChartConfig } from '@/components/ui/chart';
-import { memo, useState } from 'react';
+import { memo, useId, useState } from 'react';
 import {
   Area,
   AreaChart,
   Bar,
   BarChart,
   CartesianGrid,
+  Dot,
   LabelList,
   Rectangle,
   Tooltip,
@@ -14,6 +15,7 @@ import {
   useActiveTooltipLabel,
   XAxis,
   YAxis,
+  type ActiveDotProps,
   type BarShapeProps,
 } from 'recharts';
 import { useInsightsGetTotalsSuspense } from '@/api/generated/insights/insights';
@@ -59,10 +61,17 @@ export function YearlyTotalsChart() {
           config={areaChartConfig}
           className="grid grid-cols-1 aspect-[3.5/1] min-h-[200px] max-h-[350px] w-full"
         >
-          <AreaChart accessibilityLayer data={chartData} syncId="yearly-totals" syncMethod="value">
+          <AreaChart
+            aria-label="Pages and audio"
+            accessibilityLayer
+            data={chartData}
+            syncId="yearly-totals"
+            syncMethod="value"
+          >
             <CartesianGrid vertical={false} yAxisId="left" />
             <Area
               dataKey="pages"
+              activeDot={(props) => <ActivePoint {...props} unit="page" />}
               type="bump"
               fill="var(--color-pages)"
               fillOpacity={0.25}
@@ -72,6 +81,7 @@ export function YearlyTotalsChart() {
             />
             <Area
               dataKey="minutes"
+              activeDot={(props) => <ActivePoint {...props} unit="minute" />}
               type="bump"
               fill="var(--color-audio)"
               fillOpacity={0.25}
@@ -109,7 +119,7 @@ export function YearlyTotalsChart() {
             <Tooltip
               portal={tooltipContainer}
               wrapperStyle={{ visibility: 'visible' }}
-              content={() => <Summary {...allData} />}
+              content={() => <Summary allData={allData} year={year} />}
             />
           </AreaChart>
         </ChartContainer>
@@ -118,6 +128,7 @@ export function YearlyTotalsChart() {
           className="grid grid-cols-1 min-h-[100px] max-h-32 sm:max-h-[200px] w-full"
         >
           <BarChart
+            aria-label="Books finished"
             accessibilityLayer
             data={chartData}
             margin={{
@@ -139,6 +150,8 @@ export function YearlyTotalsChart() {
               background={({ isActive, x, y, width, height }) =>
                 isActive ? (
                   <Rectangle
+                    role="img"
+                    aria-label="Selected month"
                     x={x}
                     y={y}
                     width={width}
@@ -186,8 +199,15 @@ function formatMinutesToHoursAndMinutes(totalMinutes: number): string {
   return `${hours}h ${String(minutes).padStart(2, '0')}m`;
 }
 
+function ActivePoint({ value, unit, ...props }: ActiveDotProps & { unit: 'page' | 'minute' }) {
+  const [, amount] = value; // Recharts supplies [baseline, plotted value] for an area.
+  return <Dot {...props} role="img" aria-label={`${amount} ${unit}${amount === 1 ? '' : 's'}`} />;
+}
+
 const StackBar = (props: BarShapeProps) => {
   const { x, y, width, height, value, fill } = props;
+  if (value === 0) return null;
+
   const slotHeight = height / Number(value);
   const bookHeight = slotHeight * 0.7;
   const bookWidth = Math.min(width, Math.max(16, width * 0.5), 28);
@@ -195,7 +215,7 @@ const StackBar = (props: BarShapeProps) => {
   const books = Array.from({ length: Number(value) }, (_, index) => index);
 
   return (
-    <g>
+    <g role="img" aria-label={`${props.payload.month}, ${value} ${value === 1 ? 'book' : 'books'}`}>
       {books.map((num) => (
         <rect
           key={num}
@@ -211,35 +231,57 @@ const StackBar = (props: BarShapeProps) => {
   );
 };
 
-const Summary = memo(function Summary(allData: YearlyTotalsRead) {
+function SummaryValue({
+  label,
+  value,
+  className,
+}: {
+  label: string;
+  value: string;
+  className: string;
+}) {
+  const labelId = useId();
+  return (
+    <div role="group" aria-labelledby={labelId} className={className}>
+      <div className="font-heading text-xl sm:text-3xl font-semibold">{value}</div>
+      <div id={labelId} className="text-xs sm:text-sm font-medium">
+        {label}
+      </div>
+    </div>
+  );
+}
+
+const Summary = memo(function Summary({
+  allData,
+  year,
+}: {
+  allData: YearlyTotalsRead;
+  year: number;
+}) {
   const month = useActiveTooltipLabel();
   const [monthData] = useActiveTooltipDataPoints<ReadingTotalsRead>() ?? [];
   const usFormatter = new Intl.NumberFormat('en-US');
+  const totals = monthData ?? allData.year;
   return (
-    <>
-      <div className="pt-3 pb-4 space-y-2 sm:pt-4 sm:pb-8 sm:space-y-3">
-        <h2 className="text-center text-lg font-semibold">{month ?? '2026'} Totals</h2>
-        <div className="grid grid-cols-3 text-center divide-x divide-border w-full">
-          <div className="text-category-1">
-            <div className="font-heading text-xl sm:text-3xl font-semibold">
-              {usFormatter.format(monthData?.pages ?? allData.year.pages)}
-            </div>
-            <div className="text-xs sm:text-sm font-medium">pages</div>
-          </div>
-          <div className="text-category-3">
-            <div className="font-heading text-xl sm:text-3xl font-semibold">
-              {formatMinutesToHoursAndMinutes(monthData?.minutes ?? allData.year.minutes)}
-            </div>
-            <div className="text-xs sm:text-sm font-medium">audio</div>
-          </div>
-          <div className="text-category-4">
-            <div className="font-heading text-xl sm:text-3xl font-semibold">
-              {usFormatter.format(monthData?.books ?? allData.year.books)}
-            </div>
-            <div className="text-xs sm:text-sm font-medium">books</div>
-          </div>
-        </div>
+    <div className="pt-3 pb-4 space-y-2 sm:pt-4 sm:pb-8 sm:space-y-3">
+      <h2 className="text-center text-lg font-semibold">{month ?? year} Totals</h2>
+      <div className="grid grid-cols-3 text-center divide-x divide-border w-full">
+        <SummaryValue
+          label="pages"
+          value={usFormatter.format(totals.pages)}
+          className="text-category-1"
+        />
+        <SummaryValue
+          label="audio"
+          value={formatMinutesToHoursAndMinutes(totals.minutes)}
+          className="text-category-3"
+        />
+        <SummaryValue
+          label="books"
+          value={usFormatter.format(totals.books)}
+          className="text-category-4"
+        />
       </div>
-    </>
+    </div>
   );
 });
