@@ -39,6 +39,9 @@ const barChartConfig = {
   },
 } satisfies ChartConfig;
 
+const bookChartPadding = { top: 30, bottom: 20 };
+const maxBookWidth = 28;
+
 export function YearlyTotalsChart() {
   const isMobile = useMediaQuery('(width < 640px)');
   const [tooltipContainer, setTooltipContainer] = useState<HTMLDivElement | null>(null);
@@ -51,6 +54,9 @@ export function YearlyTotalsChart() {
       month: 'long',
     }),
   }));
+  const mostBooks = Math.max(...chartData.map((month) => month.books));
+  const bookChartHeight =
+    bookChartPadding.top + mostBooks * (maxBookWidth / 2) + bookChartPadding.bottom;
 
   return (
     <>
@@ -125,6 +131,7 @@ export function YearlyTotalsChart() {
         </ChartContainer>
         <ChartContainer
           config={barChartConfig}
+          style={{ height: bookChartHeight }}
           className="grid grid-cols-1 min-h-[100px] max-h-32 sm:max-h-[200px] w-full"
         >
           <BarChart
@@ -181,7 +188,7 @@ export function YearlyTotalsChart() {
               orientation="top"
               mirror
             />
-            <YAxis hide padding={{ top: 30, bottom: 20 }} />
+            <YAxis hide padding={bookChartPadding} />
             <Tooltip wrapperStyle={{ visibility: 'hidden' }}></Tooltip>
           </BarChart>
         </ChartContainer>
@@ -208,10 +215,11 @@ const StackBar = (props: BarShapeProps) => {
   const { x, y, width, height, value, fill } = props;
   if (value === 0) return null;
 
-  const slotHeight = height / Number(value);
+  const bookWidth = Math.min(width, Math.max(16, width * 0.5), maxBookWidth);
+  const slotHeight = Math.min(height / Number(value), bookWidth / 2);
   const bookHeight = slotHeight * 0.7;
-  const bookWidth = Math.min(width, Math.max(16, width * 0.5), 28);
   const bookX = x + (width - bookWidth) / 2;
+  const baseline = y + height;
   const books = Array.from({ length: Number(value) }, (_, index) => index);
 
   return (
@@ -220,10 +228,10 @@ const StackBar = (props: BarShapeProps) => {
         <rect
           key={num}
           x={bookX}
-          y={y + slotHeight * num}
+          y={baseline - bookHeight - slotHeight * num}
           width={bookWidth}
           height={bookHeight}
-          rx="5"
+          rx={bookHeight / 4}
           fill={fill}
         />
       ))}

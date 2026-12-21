@@ -50,7 +50,7 @@ export default defineConfig({
           name: 'storybook',
           // Must live on the project: Vitest reads project.config.maxWorkers for the
           // browser pool, so `--maxWorkers` on the CLI is silently ignored.
-          maxWorkers: 3,
+          maxWorkers: 2,
           api: {
             host: process.env.VITEST_BROWSER_HOST,
             allowExec: false,
@@ -63,11 +63,7 @@ export default defineConfig({
                 wsEndpoint: 'ws://browsers:5000/',
               },
             }),
-            instances: [
-              {
-                browser: 'chromium',
-              },
-            ],
+            instances: [{ browser: 'chromium' }, { browser: 'firefox' }, { browser: 'webkit' }],
           },
         },
       },

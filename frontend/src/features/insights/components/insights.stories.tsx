@@ -81,6 +81,20 @@ export const MonthHovered: Story = {
   },
 };
 
+export const MonthClicked: Story = {
+  async play({ canvas }) {
+    const books = await canvas.findByRole('application', { name: 'Books finished' });
+    const stack = await canvas.findByRole('img', { name: 'February, 5 books' });
+
+    await userEvent.click(stack);
+
+    // Recharts 3.8 drew a focus outline around the entire SVG layer on click.
+    const focused = books.ownerDocument.activeElement;
+    expect(books.contains(focused)).toBe(true);
+    expect(focused).toHaveStyle('outline-style: none');
+  },
+};
+
 export const Mobile: Story = {
   globals: { viewport: { value: 'pixel8Pro' }, theme: 'dark' },
   async play({ canvas }) {
@@ -97,12 +111,20 @@ export const EmptyYear: Story = {
 };
 
 export const SparseYear: Story = {
+  globals: { viewport: { value: 'pixel8Pro' }, theme: 'dark' },
   async beforeEach({ msw }) {
     msw.use(
       getInsightsGetTotalsMockHandler(
-        buildYearlyTotals([{ pages: 12 }, {}, { minutes: 7 }, {}, { books: 1 }])
+        buildYearlyTotals([{ pages: 12 }, {}, { minutes: 7 }, {}, { books: 1 }, { books: 3 }])
       )
     );
+  },
+  async play({ canvas }) {
+    const single = await canvas.findByRole('img', { name: 'May, 1 book' });
+    const stack = canvas.getByRole('img', { name: 'June, 3 books' });
+    const book = single.getBoundingClientRect();
+    expect(book.height).toBeLessThan(book.width / 2);
+    expect(stack.getBoundingClientRect().bottom).toBeCloseTo(book.bottom, 0);
   },
 };
 
