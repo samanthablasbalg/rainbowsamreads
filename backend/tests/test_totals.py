@@ -38,7 +38,11 @@ def test_get_totals_requires_an_integer_year(
 
 
 def test_get_totals_empty_year_has_twelve_zero_months(client: TestClient) -> None:
-    assert _get_totals(client, 2024) == {"year": ZERO, "months": [ZERO] * 12}
+    assert _get_totals(client, 2024) == {
+        "year": ZERO,
+        "months": [ZERO] * 12,
+        "days": [],
+    }
 
 
 @pytest.mark.parametrize("ruler", RULERS)

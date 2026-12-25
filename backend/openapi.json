@@ -2191,6 +2191,31 @@
         "title": "CurrentUser",
         "description": "The session's view of the signed-in user.\n\nNot a read model for the users table: `picture` comes from the OAuth\nuserinfo and is held only in the session, never persisted."
       },
+      "DailyLogTotalsRead": {
+        "properties": {
+          "logged_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Logged On"
+          },
+          "pages": {
+            "type": "integer",
+            "title": "Pages"
+          },
+          "minutes": {
+            "type": "integer",
+            "title": "Minutes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "logged_on",
+          "pages",
+          "minutes"
+        ],
+        "title": "DailyLogTotalsRead"
+      },
       "DatePrecision": {
         "type": "string",
         "enum": [
@@ -3298,13 +3323,22 @@
             "maxItems": 12,
             "minItems": 12,
             "title": "Months"
+          },
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/DailyLogTotalsRead"
+            },
+            "type": "array",
+            "maxItems": 366,
+            "title": "Days"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
           "year",
-          "months"
+          "months",
+          "days"
         ],
         "title": "YearlyTotalsRead"
       },

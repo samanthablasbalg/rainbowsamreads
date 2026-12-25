@@ -207,6 +207,12 @@ export interface CurrentUser {
   picture: string | null;
 }
 
+export interface DailyLogTotalsRead {
+  logged_on: string;
+  pages: number;
+  minutes: number;
+}
+
 export interface EditionCreate {
   book_id: string;
   format: Format;
@@ -362,6 +368,8 @@ export interface YearlyTotalsRead {
    * @maxItems 12
    */
   months: ReadingTotalsRead[];
+  /** @maxItems 366 */
+  days: DailyLogTotalsRead[];
 }
 
 export type CreatableReadingStatus =

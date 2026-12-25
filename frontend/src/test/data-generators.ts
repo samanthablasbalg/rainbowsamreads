@@ -183,6 +183,7 @@ export function buildYearlyTotals(months: Partial<ReadingTotalsRead>[] = []): Ye
     ...months[index],
   }));
   return {
+    days: [],
     months: records,
     year: records.reduce((sum, month) => ({
       pages: sum.pages + month.pages,

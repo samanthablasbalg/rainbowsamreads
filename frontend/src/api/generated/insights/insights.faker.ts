@@ -23,5 +23,10 @@ export const getInsightsGetTotalsResponseMock = (
   months: Array.from({ length: faker.number.int({ min: 12, max: 12 }) }, (_, i) => i + 1).map(
     () => ({ books: faker.number.int(), pages: faker.number.int(), minutes: faker.number.int() })
   ),
+  days: Array.from({ length: faker.number.int({ min: 1, max: 366 }) }, (_, i) => i + 1).map(() => ({
+    logged_on: faker.date.past().toISOString().slice(0, 10),
+    pages: faker.number.int(),
+    minutes: faker.number.int(),
+  })),
   ...overrideResponse,
 });
