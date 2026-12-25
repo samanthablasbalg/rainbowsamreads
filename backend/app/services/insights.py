@@ -3,14 +3,14 @@ from __future__ import annotations
 import calendar
 import datetime
 
-from sqlalchemy import Integer, cast, func, select
+from sqlalchemy import Integer, cast, extract, func, select
 from sqlalchemy.orm import Session
 
 from app.models.engagement import Engagement
 from app.models.enums import LogUnit
 from app.models.progress_log import ProgressLog
 from app.schemas import StreakRead
-from app.schemas.insights import ReadingTotalsRead
+from app.schemas.insights import DailyLogTotalsRead, ReadingTotalsRead
 
 
 def _last_day_of_month(d: datetime.date) -> datetime.date:
@@ -93,3 +93,29 @@ def calculate_reading_totals(
     ).scalar_one()
 
     return ReadingTotalsRead(books=books, minutes=minutes, pages=pages)
+
+
+def get_daily_log_totals(db: Session, year: int) -> list[DailyLogTotalsRead]:
+    logs = db.execute(
+        select(
+            ProgressLog.logged_on,
+            func.coalesce(
+                func.sum(ProgressLog.end - ProgressLog.start).filter(
+                    ProgressLog.unit == LogUnit.pages
+                ),
+                0,
+            ).label("pages"),
+            func.coalesce(
+                func.sum(ProgressLog.end - ProgressLog.start).filter(
+                    ProgressLog.unit == LogUnit.minutes
+                ),
+                0,
+            ).label("minutes"),
+        )
+        .where(extract("YEAR", ProgressLog.logged_on) == year)
+        .group_by(ProgressLog.logged_on)
+    ).all()
+
+    return [
+        DailyLogTotalsRead.model_validate(log, from_attributes=True) for log in logs
+    ]

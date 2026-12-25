@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import datetime
+
 from pydantic import BaseModel, ConfigDict, Field
 
 
@@ -8,6 +10,14 @@ class StreakRead(BaseModel):
 
     count: int
     logged_today: bool
+
+
+class DailyLogTotalsRead(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    logged_on: datetime.date
+    pages: int
+    minutes: int
 
 
 class ReadingTotalsRead(BaseModel):
