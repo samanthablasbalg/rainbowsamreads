@@ -46,6 +46,29 @@ def test_get_totals_empty_year_has_twelve_zero_months(client: TestClient) -> Non
     }
 
 
+def test_get_totals_returns_only_days_with_logs(client: TestClient) -> None:
+    _, first = _read_with_length(client, PAGES, 300, started_on="2023-12-31")
+    _, second = _read_with_length(client, MINUTES, 200, started_on="2024-01-01")
+
+    PAGES.log_span(client, first, 0, 5, logged_on="2023-12-31")
+    PAGES.log_span(client, first, 5, 15, logged_on="2024-01-01")
+    PAGES.log_span(client, first, 15, 25, logged_on="2024-01-31")
+    MINUTES.log_span(client, second, 0, 15, logged_on="2024-01-31")
+    PAGES.log_span(client, first, 25, 50, logged_on="2024-02-29")
+    MINUTES.log_span(client, second, 15, 55, logged_on="2024-12-31")
+    MINUTES.log_span(client, second, 55, 62, logged_on="2025-01-01")
+
+    totals = _get_totals(client, 2024)
+
+    assert len(totals["days"]) == 4
+    assert totals["days"] == [
+        {"logged_on": "2024-01-01", "pages": 10, "minutes": 0},
+        {"logged_on": "2024-01-31", "pages": 10, "minutes": 15},
+        {"logged_on": "2024-02-29", "pages": 25, "minutes": 0},
+        {"logged_on": "2024-12-31", "pages": 0, "minutes": 40},
+    ]
+
+
 @pytest.mark.parametrize("ruler", RULERS)
 def test_get_totals_sums_every_range_across_reads_by_log_month(
     client: TestClient, ruler: Ruler
