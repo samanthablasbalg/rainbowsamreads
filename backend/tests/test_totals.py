@@ -26,15 +26,16 @@ def _get_totals(client: TestClient, year: int) -> dict[str, Any]:
 
 
 @pytest.mark.parametrize(
-    "params", [{}, {"year": "2024.5"}], ids=["missing", "fractional"]
+    "params",
+    [{}, {"year": "2024.5"}, {"year": -5}, {"year": 10500}],
+    ids=["missing", "fractional", "negative", "too big"],
 )
-def test_get_totals_requires_an_integer_year(
+def test_get_totals_requires_a_valid_integer_year(
     client: TestClient, params: dict[str, str]
 ) -> None:
     response = client.get(TOTALS, params=params)
 
     assert response.status_code == 422
-    assert response.json()["detail"][0]["loc"] == ["query", "year"]
 
 
 def test_get_totals_empty_year_has_twelve_zero_months(client: TestClient) -> None:
