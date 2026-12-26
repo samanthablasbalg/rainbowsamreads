@@ -61,7 +61,7 @@ export function YearlyTotalsChart() {
   return (
     <>
       <section>
-        <h1 className="text-2xl font-semibold">Reading by month</h1>
+        <h2 className="text-2xl font-semibold">Reading by month</h2>
         <div ref={setTooltipContainer} />
         <ChartContainer
           config={areaChartConfig}
