@@ -136,3 +136,28 @@ def test_get_totals_counts_each_read_of_the_same_book_by_finish_date(
     assert totals["months"][0] == {**ZERO, "books": 2}
     assert totals["months"][11] == {**ZERO, "books": 1}
     assert totals["year"] == {**ZERO, "books": 3}
+
+
+def test_get_totals_places_finishes_in_their_calendar_months(
+    client: TestClient,
+) -> None:
+    book = _create_book(client)
+    for day in ("2024-03-31", "2024-07-01", "2024-07-18"):
+        _create_engagement(client, book["id"], status="finished", finished_on=day)
+
+    totals = _get_totals(client, 2024)
+
+    assert [month["books"] for month in totals["months"]] == [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+    ]

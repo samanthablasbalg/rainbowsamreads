@@ -20,10 +20,15 @@ class DailyLogTotalsRead(BaseModel):
     minutes: int
 
 
-class ReadingTotalsRead(BaseModel):
+class MonthlyBookTotalsRead(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     books: int
+
+
+class ReadingTotalsRead(MonthlyBookTotalsRead):
+    model_config = ConfigDict(extra="forbid")
+
     pages: int
     minutes: int
 
