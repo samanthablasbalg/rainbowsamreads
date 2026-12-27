@@ -8,7 +8,10 @@ import './styles.css';
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <AppProvider>
-      <RouterProvider router={router} />
+      <RouterProvider
+        router={router}
+        onError={import.meta.env.DEV ? (error) => console.error(error) : undefined}
+      />
     </AppProvider>
   </StrictMode>
 );

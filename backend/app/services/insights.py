@@ -3,14 +3,18 @@ from __future__ import annotations
 import calendar
 import datetime
 
-from sqlalchemy import Integer, cast, func, select
+from sqlalchemy import DateTime, Integer, cast, column, extract, func, select
 from sqlalchemy.orm import Session
 
 from app.models.engagement import Engagement
 from app.models.enums import LogUnit
 from app.models.progress_log import ProgressLog
 from app.schemas import StreakRead
-from app.schemas.insights import ReadingTotalsRead
+from app.schemas.insights import (
+    DailyLogTotalsRead,
+    MonthlyBookTotalsRead,
+    ReadingTotalsRead,
+)
 
 
 def _last_day_of_month(d: datetime.date) -> datetime.date:
@@ -59,37 +63,70 @@ def calculate_streak(db: Session, date: datetime.date) -> StreakRead:
     return StreakRead(count=streaks[0].consecutive_days, logged_today=logged_today)
 
 
-def calculate_reading_totals(
-    db: Session, first_date: datetime.date
-) -> ReadingTotalsRead:
-    # error check: make sure date is the first day of a month
+def calculate_monthly_reading_totals(
+    days: list[DailyLogTotalsRead],
+    books: list[MonthlyBookTotalsRead],
+) -> list[ReadingTotalsRead]:
 
-    last_date = _last_day_of_month(first_date)
+    months = [
+        ReadingTotalsRead(books=month.books, pages=0, minutes=0) for month in books
+    ]
 
-    pages, minutes = db.execute(
+    for day in days:
+        month = months[day.logged_on.month - 1]
+        month.pages += day.pages
+        month.minutes += day.minutes
+
+    return months
+
+
+def get_daily_log_totals(db: Session, year: int) -> list[DailyLogTotalsRead]:
+    logs = db.execute(
         select(
+            ProgressLog.logged_on,
             func.coalesce(
                 func.sum(ProgressLog.end - ProgressLog.start).filter(
                     ProgressLog.unit == LogUnit.pages
                 ),
                 0,
-            ),
+            ).label("pages"),
             func.coalesce(
                 func.sum(ProgressLog.end - ProgressLog.start).filter(
                     ProgressLog.unit == LogUnit.minutes
                 ),
                 0,
-            ),
+            ).label("minutes"),
         )
-        .where(ProgressLog.logged_on >= first_date)
-        .where(ProgressLog.logged_on <= last_date)
-    ).one()
+        .where(extract("YEAR", ProgressLog.logged_on) == year)
+        .group_by(ProgressLog.logged_on)
+        .order_by(ProgressLog.logged_on)
+    ).all()
+
+    return [
+        DailyLogTotalsRead.model_validate(log, from_attributes=True) for log in logs
+    ]
+
+
+def get_monthly_book_totals(db: Session, year: int) -> list[MonthlyBookTotalsRead]:
+    start_date = datetime.date(year, 1, 1)
+    end_date = datetime.date(year, 12, 31)
+
+    date_list = func.generate_series(start_date, end_date, "1 month").alias("month")
+    month = column("month", DateTime)
 
     books = db.execute(
-        select(func.count())
-        .select_from(Engagement)
-        .where(Engagement.finished_on >= first_date)
-        .where(Engagement.finished_on <= last_date)
-    ).scalar_one()
+        select(
+            func.count(Engagement.id).label("books"),
+        )
+        .select_from(date_list)
+        .outerjoin(
+            Engagement, func.date_trunc("month", Engagement.finished_on) == month
+        )
+        .group_by(month)
+        .order_by(month)
+    ).all()
 
-    return ReadingTotalsRead(books=books, minutes=minutes, pages=pages)
+    return [
+        MonthlyBookTotalsRead.model_validate(book, from_attributes=True)
+        for book in books
+    ]

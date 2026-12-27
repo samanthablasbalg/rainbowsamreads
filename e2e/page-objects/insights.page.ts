@@ -6,7 +6,7 @@ export class InsightsPage {
 
   constructor(readonly page: Page) {
     this.main = page.getByRole('main');
-    this.summaryHeading = this.main.getByRole('heading', { level: 2 });
+    this.summaryHeading = this.main.getByRole('heading', { level: 2, name: / Totals$/ });
   }
 
   async goto() {

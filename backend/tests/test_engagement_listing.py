@@ -44,7 +44,6 @@ def test_list_includes_only_the_requested_status(
     _create_engagement(client, books["dnf"]["id"], status="dnf")
 
     response = client.get(f"/api/engagements?status={requested_status}")
-    print(response.json())
 
     assert response.status_code == 200
     assert [item["book"]["title"] for item in response.json()["items"]] == [
