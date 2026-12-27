@@ -7,17 +7,47 @@
 import { HttpResponse, http } from 'msw';
 import type { HttpResponseResolver, RequestHandlerOptions } from 'msw';
 
-import type { StreakRead, YearlyTotalsRead } from '../readingTracker.schemas';
+import type {
+  RecommendersTotalsRead,
+  StreakRead,
+  YearlyTotalsRead,
+} from '../readingTracker.schemas';
 
 import {
+  getInsightsGetRecommendersResponseMock,
   getInsightsGetStreakResponseMock,
   getInsightsGetTotalsResponseMock,
 } from './insights.faker';
 
 export {
+  getInsightsGetRecommendersResponseMock,
   getInsightsGetStreakResponseMock,
   getInsightsGetTotalsResponseMock,
 } from './insights.faker';
+
+export const getInsightsGetRecommendersMockHandler = (
+  overrideResponse?:
+    | RecommendersTotalsRead[]
+    | ((
+        info: Parameters<HttpResponseResolver>[0]
+      ) => Promise<RecommendersTotalsRead[]> | RecommendersTotalsRead[]),
+  options?: RequestHandlerOptions
+) => {
+  return http.get(
+    '*/api/insights/recommenders',
+    async (info: Parameters<HttpResponseResolver>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getInsightsGetRecommendersResponseMock(),
+        { status: 200 }
+      );
+    },
+    options
+  );
+};
 
 export const getInsightsGetStreakMockHandler = (
   overrideResponse?:
@@ -62,6 +92,7 @@ export const getInsightsGetTotalsMockHandler = (
   );
 };
 export const getInsightsMock = () => [
+  getInsightsGetRecommendersMockHandler(),
   getInsightsGetStreakMockHandler(),
   getInsightsGetTotalsMockHandler(),
 ];

@@ -25,8 +25,10 @@ import type {
 
 import type {
   HTTPValidationError,
+  InsightsGetRecommendersParams,
   InsightsGetStreakParams,
   InsightsGetTotalsParams,
+  RecommendersTotalsRead,
   StreakRead,
   YearlyTotalsRead,
 } from '../readingTracker.schemas';
@@ -50,6 +52,241 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+/**
+ * @summary Get Recommenders
+ */
+export const insightsGetRecommenders = (
+  params: InsightsGetRecommendersParams,
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal
+) => {
+  return customInstance<RecommendersTotalsRead[]>(
+    { url: `/api/insights/recommenders`, method: 'GET', params, signal },
+    options
+  );
+};
+
+export const getInsightsGetRecommendersQueryKey = (params?: InsightsGetRecommendersParams) => {
+  return [`/api/insights/recommenders`, ...(params ? [params] : [])] as const;
+};
+
+export const getInsightsGetRecommendersQueryOptions = <
+  TData = Awaited<ReturnType<typeof insightsGetRecommenders>>,
+  TError = ErrorType<HTTPValidationError>,
+>(
+  params: InsightsGetRecommendersParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof insightsGetRecommenders>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customInstance>;
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getInsightsGetRecommendersQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof insightsGetRecommenders>>> = ({
+    signal,
+  }) => insightsGetRecommenders(params, requestOptions, signal);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof insightsGetRecommenders>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type InsightsGetRecommendersQueryResult = NonNullable<
+  Awaited<ReturnType<typeof insightsGetRecommenders>>
+>;
+export type InsightsGetRecommendersQueryError = ErrorType<HTTPValidationError>;
+
+/** @summary Get Recommenders */
+export function useInsightsGetRecommenders<
+  TData = Awaited<ReturnType<typeof insightsGetRecommenders>>,
+  TError = ErrorType<HTTPValidationError>,
+>(
+  params: InsightsGetRecommendersParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof insightsGetRecommenders>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof insightsGetRecommenders>>,
+          TError,
+          Awaited<ReturnType<typeof insightsGetRecommenders>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customInstance>;
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Get Recommenders */
+export function useInsightsGetRecommenders<
+  TData = Awaited<ReturnType<typeof insightsGetRecommenders>>,
+  TError = ErrorType<HTTPValidationError>,
+>(
+  params: InsightsGetRecommendersParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof insightsGetRecommenders>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof insightsGetRecommenders>>,
+          TError,
+          Awaited<ReturnType<typeof insightsGetRecommenders>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customInstance>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Get Recommenders */
+export function useInsightsGetRecommenders<
+  TData = Awaited<ReturnType<typeof insightsGetRecommenders>>,
+  TError = ErrorType<HTTPValidationError>,
+>(
+  params: InsightsGetRecommendersParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof insightsGetRecommenders>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customInstance>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Get Recommenders */
+export function useInsightsGetRecommenders<
+  TData = Awaited<ReturnType<typeof insightsGetRecommenders>>,
+  TError = ErrorType<HTTPValidationError>,
+>(
+  params: InsightsGetRecommendersParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof insightsGetRecommenders>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customInstance>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getInsightsGetRecommendersQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getInsightsGetRecommendersSuspenseQueryOptions = <
+  TData = Awaited<ReturnType<typeof insightsGetRecommenders>>,
+  TError = ErrorType<HTTPValidationError>,
+>(
+  params: InsightsGetRecommendersParams,
+  options?: {
+    query?: Partial<
+      UseSuspenseQueryOptions<Awaited<ReturnType<typeof insightsGetRecommenders>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customInstance>;
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getInsightsGetRecommendersQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof insightsGetRecommenders>>> = ({
+    signal,
+  }) => insightsGetRecommenders(params, requestOptions, signal);
+
+  return queryOptionsBuilder({
+    queryKey,
+    ...queryOptions,
+    queryFn: queryOptions?.queryFn ?? queryFn,
+  }) as UseSuspenseQueryOptions<
+    Awaited<ReturnType<typeof insightsGetRecommenders>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> } & {
+    throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
+  };
+};
+
+export type InsightsGetRecommendersSuspenseQueryResult = NonNullable<
+  Awaited<ReturnType<typeof insightsGetRecommenders>>
+>;
+export type InsightsGetRecommendersSuspenseQueryError = ErrorType<HTTPValidationError>;
+
+/** @summary Get Recommenders */
+export function useInsightsGetRecommendersSuspense<
+  TData = Awaited<ReturnType<typeof insightsGetRecommenders>>,
+  TError = ErrorType<HTTPValidationError>,
+>(
+  params: InsightsGetRecommendersParams,
+  options: {
+    query: Partial<
+      UseSuspenseQueryOptions<Awaited<ReturnType<typeof insightsGetRecommenders>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customInstance>;
+  },
+  queryClient?: QueryClient
+): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Get Recommenders */
+export function useInsightsGetRecommendersSuspense<
+  TData = Awaited<ReturnType<typeof insightsGetRecommenders>>,
+  TError = ErrorType<HTTPValidationError>,
+>(
+  params: InsightsGetRecommendersParams,
+  options?: {
+    query?: Partial<
+      UseSuspenseQueryOptions<Awaited<ReturnType<typeof insightsGetRecommenders>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customInstance>;
+  },
+  queryClient?: QueryClient
+): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Get Recommenders */
+export function useInsightsGetRecommendersSuspense<
+  TData = Awaited<ReturnType<typeof insightsGetRecommenders>>,
+  TError = ErrorType<HTTPValidationError>,
+>(
+  params: InsightsGetRecommendersParams,
+  options?: {
+    query?: Partial<
+      UseSuspenseQueryOptions<Awaited<ReturnType<typeof insightsGetRecommenders>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customInstance>;
+  },
+  queryClient?: QueryClient
+): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Get Recommenders */
+export function useInsightsGetRecommendersSuspense<
+  TData = Awaited<ReturnType<typeof insightsGetRecommenders>>,
+  TError = ErrorType<HTTPValidationError>,
+>(
+  params: InsightsGetRecommendersParams,
+  options?: {
+    query?: Partial<
+      UseSuspenseQueryOptions<Awaited<ReturnType<typeof insightsGetRecommenders>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customInstance>;
+  },
+  queryClient?: QueryClient
+): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getInsightsGetRecommendersSuspenseQueryOptions(params, options);
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
 
 /**
  * @summary Get Streak

@@ -1359,6 +1359,52 @@
         }
       }
     },
+    "/api/insights/recommenders": {
+      "get": {
+        "tags": [
+          "insights"
+        ],
+        "summary": "Get Recommenders",
+        "operationId": "insights-get_recommenders",
+        "parameters": [
+          {
+            "name": "year",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Year"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RecommendersTotalsRead"
+                  },
+                  "title": "Response Insights-Get Recommenders"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/insights/streak": {
       "get": {
         "tags": [
@@ -3165,6 +3211,25 @@
           "name"
         ],
         "title": "RecommenderRead"
+      },
+      "RecommendersTotalsRead": {
+        "properties": {
+          "recommender": {
+            "type": "string",
+            "title": "Recommender"
+          },
+          "total_books": {
+            "type": "integer",
+            "title": "Total Books"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "recommender",
+          "total_books"
+        ],
+        "title": "RecommendersTotalsRead"
       },
       "ReviewRead": {
         "properties": {

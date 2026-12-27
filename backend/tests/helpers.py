@@ -251,6 +251,25 @@ def _log_audio_progress(
     return cast(dict[str, Any], response.json())
 
 
+def _add_recommender_to_book(
+    client: TestClient,
+    book_id: str,
+    name: str,
+    *,
+    note: str | None = None,
+) -> dict[str, Any]:
+
+    response = client.post(
+        f"/api/books/{book_id}/recommendations",
+        json={
+            "name": name,
+            "note": note,
+        },
+    )
+
+    return cast(dict[str, Any], response.json())
+
+
 PAGES = Ruler(
     edition_format="print",
     unit=LogUnit.pages,

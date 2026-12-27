@@ -6,14 +6,17 @@ import datetime
 from sqlalchemy import DateTime, Integer, cast, column, extract, func, select
 from sqlalchemy.orm import Session
 
+from app.models.book import BookRecommendation
 from app.models.engagement import Engagement
 from app.models.enums import LogUnit
 from app.models.progress_log import ProgressLog
+from app.models.recommender import Recommender
 from app.schemas import StreakRead
 from app.schemas.insights import (
     DailyLogTotalsRead,
     MonthlyBookTotalsRead,
     ReadingTotalsRead,
+    RecommendersTotalsRead,
 )
 
 
@@ -129,4 +132,25 @@ def get_monthly_book_totals(db: Session, year: int) -> list[MonthlyBookTotalsRea
     return [
         MonthlyBookTotalsRead.model_validate(book, from_attributes=True)
         for book in books
+    ]
+
+
+def get_recommender_totals(db: Session, year: int) -> list[RecommendersTotalsRead]:
+    recommenders = db.execute(
+        select(
+            Recommender.name.label("recommender"),
+            func.count(Engagement.id).label("total_books"),
+        )
+        .select_from(Recommender)
+        .join(BookRecommendation, Recommender.id == BookRecommendation.recommender_id)
+        .join(Engagement, BookRecommendation.book_id == Engagement.book_id)
+        .where(
+            func.date_trunc("year", Engagement.finished_on) == datetime.date(year, 1, 1)
+        )
+        .group_by(Recommender.name)
+    ).all()
+
+    return [
+        RecommendersTotalsRead.model_validate(recommender, from_attributes=True)
+        for recommender in recommenders
     ]

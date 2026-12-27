@@ -39,3 +39,10 @@ class YearlyTotalsRead(BaseModel):
     year: ReadingTotalsRead
     months: list[ReadingTotalsRead] = Field(min_length=12, max_length=12)
     days: list[DailyLogTotalsRead] = Field(max_length=366)
+
+
+class RecommendersTotalsRead(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    recommender: str
+    total_books: int

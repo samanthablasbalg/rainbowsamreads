@@ -334,6 +334,11 @@ export interface ReadingTotalsRead {
   minutes: number;
 }
 
+export interface RecommendersTotalsRead {
+  recommender: string;
+  total_books: number;
+}
+
 export interface ReviewUpsert {
   rating?: number | string | null;
   body?: string | null;
@@ -422,6 +427,10 @@ export type EngagementsListEngagementsParams = {
    */
   page?: number;
   page_size?: AllowedPageSize;
+};
+
+export type InsightsGetRecommendersParams = {
+  year: number;
 };
 
 export type InsightsGetStreakParams = {
