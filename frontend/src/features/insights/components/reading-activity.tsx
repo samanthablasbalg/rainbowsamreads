@@ -42,7 +42,9 @@ export function ReadingActivityChart() {
           <span>Pages</span>
           <Switch
             className="data-unchecked:bg-category-1 dark:data-unchecked:bg-category-1 data-checked:bg-category-3"
-            aria-label="Show minutes instead of pages"
+            aria-label={
+              metric === 'pages' ? 'Show minutes instead of pages' : 'Show pages instead of minutes'
+            }
             checked={metric === 'minutes'}
             onCheckedChange={(checked) => setMetric(checked ? 'minutes' : 'pages')}
           />

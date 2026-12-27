@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { getInsightsGetTotalsMockHandler } from '@/api/generated/insights/insights.msw';
 import { Pending } from '@/components/common/pending';
 import { buildYearlyTotals } from '@/test/data-generators';
-import { Insights } from './insights';
+import { YearlyTotalsChart } from './yearly-totals';
 
 const typical = buildYearlyTotals([
   { pages: 842, minutes: 627, books: 4 },
@@ -18,7 +18,7 @@ const typical = buildYearlyTotals([
 ]);
 
 const meta = {
-  component: Insights,
+  component: YearlyTotalsChart,
   decorators: [
     (Story) => (
       <Suspense fallback={<Pending />}>
@@ -30,9 +30,9 @@ const meta = {
     msw.use(getInsightsGetTotalsMockHandler(typical));
   },
   async play({ canvas }) {
-    await canvas.findByRole('heading', { level: 2 });
+    await canvas.findByRole('heading', { name: 'Reading by month' });
   },
-} satisfies Meta<typeof Insights>;
+} satisfies Meta<typeof YearlyTotalsChart>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -40,7 +40,7 @@ type Story = StoryObj<typeof meta>;
 export const Desktop: Story = {
   globals: { viewport: { value: 'xl' } },
   async play({ canvas }) {
-    await canvas.findByRole('heading', { level: 2 });
+    await canvas.findByRole('heading', { name: 'Reading by month' });
     const volume = canvas.getByRole('application', { name: 'Pages and audio' });
     const books = canvas.getByRole('application', { name: 'Books finished' });
     const bounds = volume.getBoundingClientRect();
