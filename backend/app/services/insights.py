@@ -99,6 +99,7 @@ def get_daily_log_totals(db: Session, year: int) -> list[DailyLogTotalsRead]:
         )
         .where(extract("YEAR", ProgressLog.logged_on) == year)
         .group_by(ProgressLog.logged_on)
+        .order_by(ProgressLog.logged_on)
     ).all()
 
     return [
