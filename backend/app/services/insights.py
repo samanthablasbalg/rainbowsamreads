@@ -3,7 +3,7 @@ from __future__ import annotations
 import calendar
 import datetime
 
-from sqlalchemy import DateTime, Integer, cast, column, extract, func, select
+from sqlalchemy import DateTime, Integer, cast, column, desc, extract, func, select
 from sqlalchemy.orm import Session
 
 from app.models.book import BookRecommendation
@@ -163,6 +163,7 @@ def get_recommender_totals(db: Session, year: int) -> list[RecommendersTotalsRea
             func.date_trunc("year", Engagement.finished_on) == datetime.date(year, 1, 1)
         )
         .group_by(Recommender.name)
+        .order_by(desc("total_books"))
     ).all()
 
     return [

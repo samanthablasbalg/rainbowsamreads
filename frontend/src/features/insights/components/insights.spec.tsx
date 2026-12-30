@@ -1,6 +1,7 @@
 import { userEvent } from '@testing-library/user-event';
 import { delay } from 'msw';
 import {
+  getInsightsGetRecommendersMockHandler,
   getInsightsGetTotalsMockHandler,
   getInsightsGetYearsMockHandler,
 } from '@/api/generated/insights/insights.msw';
@@ -10,6 +11,10 @@ import { render, screen, within } from '@/test/render';
 import { Insights } from './insights';
 
 describe('Insights', () => {
+  beforeEach(() => {
+    server.use(getInsightsGetRecommendersMockHandler([]));
+  });
+
   afterEach(() => {
     vi.useRealTimers();
     vi.unstubAllEnvs();

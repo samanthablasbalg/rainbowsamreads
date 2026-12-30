@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/select';
 import { ReadingActivityChart } from './reading-activity';
 import { YearlyTotalsChart } from './yearly-totals';
+import { RecommenderTotalsChart } from './recommender-totals';
 
 export function Insights() {
   const currentYear = new Date().getFullYear();
@@ -44,6 +45,7 @@ export function Insights() {
       <Suspense fallback={<Pending />}>
         <YearlyTotalsChart key={year} year={year} />
         <ReadingActivityChart year={year} />
+        <RecommenderTotalsChart year={year} />
       </Suspense>
     </div>
   );

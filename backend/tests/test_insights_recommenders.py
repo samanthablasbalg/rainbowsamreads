@@ -3,7 +3,7 @@ from fastapi.testclient import TestClient
 from tests.helpers import _add_recommender_to_book, _create_book, _create_engagement
 
 
-def test_get_recommender_totals_returns_all_existing_recommender(
+def test_get_recommender_totals_orders_by_count_descending_then_name(
     client: TestClient,
 ) -> None:
     book1 = _create_book(client)
@@ -17,9 +17,7 @@ def test_get_recommender_totals_returns_all_existing_recommender(
     _add_recommender_to_book(
         client, book2["id"], "Daffy Duck", note="Sufferin' succotash!"
     )
-    _add_recommender_to_book(
-        client, book3["id"], "Bugs Bunny", note="Ain't I a stinker?"
-    )
+    _add_recommender_to_book(client, book3["id"], "Daffy Duck")
 
     for book in (book1, book2, book3):
         _create_engagement(
@@ -30,8 +28,8 @@ def test_get_recommender_totals_returns_all_existing_recommender(
 
     assert response.status_code == 200
     assert response.json() == [
-        {"recommender": "Bugs Bunny", "total_books": 2},
-        {"recommender": "Daffy Duck", "total_books": 1},
+        {"recommender": "Daffy Duck", "total_books": 2},
+        {"recommender": "Bugs Bunny", "total_books": 1},
         {"recommender": "Elmer Fudd", "total_books": 1},
     ]
 
