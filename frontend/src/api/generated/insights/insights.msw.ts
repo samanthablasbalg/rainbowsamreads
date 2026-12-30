@@ -17,12 +17,14 @@ import {
   getInsightsGetRecommendersResponseMock,
   getInsightsGetStreakResponseMock,
   getInsightsGetTotalsResponseMock,
+  getInsightsGetYearsResponseMock,
 } from './insights.faker';
 
 export {
   getInsightsGetRecommendersResponseMock,
   getInsightsGetStreakResponseMock,
   getInsightsGetTotalsResponseMock,
+  getInsightsGetYearsResponseMock,
 } from './insights.faker';
 
 export const getInsightsGetRecommendersMockHandler = (
@@ -91,8 +93,30 @@ export const getInsightsGetTotalsMockHandler = (
     options
   );
 };
+
+export const getInsightsGetYearsMockHandler = (
+  overrideResponse?:
+    number[] | ((info: Parameters<HttpResponseResolver>[0]) => Promise<number[]> | number[]),
+  options?: RequestHandlerOptions
+) => {
+  return http.get(
+    '*/api/insights/years',
+    async (info: Parameters<HttpResponseResolver>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getInsightsGetYearsResponseMock(),
+        { status: 200 }
+      );
+    },
+    options
+  );
+};
 export const getInsightsMock = () => [
   getInsightsGetRecommendersMockHandler(),
   getInsightsGetStreakMockHandler(),
   getInsightsGetTotalsMockHandler(),
+  getInsightsGetYearsMockHandler(),
 ];

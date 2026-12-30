@@ -1490,6 +1490,54 @@
         }
       }
     },
+    "/api/insights/years": {
+      "get": {
+        "tags": [
+          "insights"
+        ],
+        "summary": "Get Years",
+        "operationId": "insights-get_years",
+        "parameters": [
+          {
+            "name": "current_year",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2500,
+              "minimum": 1900,
+              "title": "Current Year"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "title": "Response Insights-Get Years"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/recommenders/": {
       "get": {
         "tags": [

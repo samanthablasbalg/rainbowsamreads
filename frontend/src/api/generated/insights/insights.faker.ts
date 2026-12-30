@@ -43,3 +43,7 @@ export const getInsightsGetTotalsResponseMock = (
   })),
   ...overrideResponse,
 });
+
+export const getInsightsGetYearsResponseMock = (overrideResponse?: number[]): number[] =>
+  overrideResponse ??
+  Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, () => faker.number.int());

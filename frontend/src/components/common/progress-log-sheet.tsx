@@ -41,10 +41,8 @@ import { FORMATS } from '@/utils/format';
 import { formatMinutesAsHhmm } from '@/utils/format-minutes';
 import { localIsoDate } from '@/utils/local-date';
 import { formatPosition, parsePosition } from '@/utils/position';
-import {
-  getInsightsGetStreakQueryKey,
-  getInsightsGetTotalsQueryKey,
-} from '@/api/generated/insights/insights';
+import { getInsightsGetStreakQueryKey } from '@/api/generated/insights/insights';
+import { invalidateYearlyInsights } from '@/lib/invalidate-yearly-insights';
 
 type ProgressLogSheetProps = {
   engagement: EngagementRead;
@@ -456,7 +454,7 @@ function useProgressLogForm(engagement: EngagementRead, onClose: () => void) {
           queryClient.invalidateQueries({
             queryKey: getInsightsGetStreakQueryKey({ date: localIsoDate() }),
           }),
-          queryClient.invalidateQueries({ queryKey: getInsightsGetTotalsQueryKey() }),
+          invalidateYearlyInsights(queryClient),
         ]);
 
         onClose();

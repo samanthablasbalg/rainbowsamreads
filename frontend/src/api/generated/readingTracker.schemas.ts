@@ -440,3 +440,11 @@ export type InsightsGetStreakParams = {
 export type InsightsGetTotalsParams = {
   year: number;
 };
+
+export type InsightsGetYearsParams = {
+  /**
+   * @minimum 1900
+   * @maximum 2500
+   */
+  current_year: number;
+};

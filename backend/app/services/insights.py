@@ -19,6 +19,21 @@ from app.schemas.insights import (
     RecommendersTotalsRead,
 )
 
+MIN_YEAR = 1900
+MAX_YEAR = 2500
+
+
+def get_insight_years(db: Session, current_year: int) -> list[int]:
+    first_log = select(func.min(ProgressLog.logged_on)).scalar_subquery()
+    first_finish = select(func.min(Engagement.finished_on)).scalar_subquery()
+    # PostgreSQL LEAST ignores nulls, so either chart can supply the first date.
+    first_date: datetime.date | None = db.scalar(
+        select(func.least(first_log, first_finish))
+    )
+    first_year = first_date.year if first_date else current_year
+    start = max(MIN_YEAR, min(first_year, current_year))
+    return list(range(start, current_year + 1))
+
 
 def _last_day_of_month(d: datetime.date) -> datetime.date:
     days_in_month = calendar.monthrange(d.year, d.month)[1]

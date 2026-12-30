@@ -26,10 +26,8 @@ import { authorNames, coverSrc } from '@/utils/book';
 import { statusUpdateBody } from '@/utils/status';
 import { ProgressLogSheet } from '@/components/common/progress-log-sheet';
 import { AddFormatSheet } from './add-format-sheet';
-import {
-  getInsightsGetStreakQueryKey,
-  getInsightsGetTotalsQueryKey,
-} from '@/api/generated/insights/insights';
+import { getInsightsGetStreakQueryKey } from '@/api/generated/insights/insights';
+import { invalidateYearlyInsights } from '@/lib/invalidate-yearly-insights';
 import { localIsoDate } from '@/utils/local-date';
 
 const CONFIRMATIONS = {
@@ -72,7 +70,7 @@ export function CurrentReadRow({ engagement }: { engagement: EngagementRead }) {
           queryClient.invalidateQueries({
             queryKey: getInsightsGetStreakQueryKey({ date: localIsoDate() }),
           }),
-          queryClient.invalidateQueries({ queryKey: getInsightsGetTotalsQueryKey() }),
+          invalidateYearlyInsights(queryClient),
         ]);
       },
     },

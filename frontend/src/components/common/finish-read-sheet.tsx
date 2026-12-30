@@ -34,10 +34,8 @@ import {
 import { authorNames } from '@/utils/book';
 import { FORMATS } from '@/utils/format';
 import { localIsoDate } from '@/utils/local-date';
-import {
-  getInsightsGetStreakQueryKey,
-  getInsightsGetTotalsQueryKey,
-} from '@/api/generated/insights/insights';
+import { getInsightsGetStreakQueryKey } from '@/api/generated/insights/insights';
+import { invalidateYearlyInsights } from '@/lib/invalidate-yearly-insights';
 
 type FinishableEngagement = Pick<EngagementRead, 'id' | 'formats' | 'cover_url'>;
 
@@ -185,7 +183,7 @@ function useFinishReadForm(book: BookRead, engagement: FinishableEngagement, onC
           queryClient.invalidateQueries({
             queryKey: getInsightsGetStreakQueryKey({ date: localIsoDate() }),
           }),
-          queryClient.invalidateQueries({ queryKey: getInsightsGetTotalsQueryKey() }),
+          invalidateYearlyInsights(queryClient),
         ]);
         onClose();
       },

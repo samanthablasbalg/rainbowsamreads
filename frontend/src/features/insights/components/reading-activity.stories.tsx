@@ -10,6 +10,7 @@ const year = new Date().getFullYear();
 
 const meta = {
   component: ReadingActivityChart,
+  args: { year },
   decorators: [
     (Story) => (
       <Suspense fallback={<Pending />}>

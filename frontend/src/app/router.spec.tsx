@@ -15,6 +15,7 @@ import {
 import {
   getInsightsGetStreakMockHandler,
   getInsightsGetTotalsMockHandler,
+  getInsightsGetYearsMockHandler,
 } from '@/api/generated/insights/insights.msw';
 import { getRecommendersListRecommendersMockHandler } from '@/api/generated/recommenders/recommenders.msw';
 import { destinations } from '@/config/destinations';
@@ -54,6 +55,7 @@ describe('the route tree', () => {
       getBooksListBooksMockHandler(),
       getEngagementsListEngagementsMockHandler(),
       getInsightsGetStreakMockHandler(),
+      getInsightsGetYearsMockHandler([new Date().getFullYear()]),
       getInsightsGetTotalsMockHandler(buildYearlyTotals())
     );
 
@@ -66,6 +68,7 @@ describe('the route tree', () => {
   it('/insights renders the reading chart with the requested totals', async () => {
     server.use(
       getAuthMeMockHandler(),
+      getInsightsGetYearsMockHandler([new Date().getFullYear()]),
       getInsightsGetTotalsMockHandler(buildYearlyTotals([{ minutes: 75 }]))
     );
 

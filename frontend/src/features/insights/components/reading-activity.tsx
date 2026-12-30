@@ -24,9 +24,8 @@ const chartConfig = {
   },
 } satisfies ChartConfig;
 
-export function ReadingActivityChart() {
-  const year = new Date().getFullYear();
-  const { data: allData } = useInsightsGetTotalsSuspense({ year: year });
+export function ReadingActivityChart({ year }: { year: number }) {
+  const { data: allData } = useInsightsGetTotalsSuspense({ year });
 
   const [metric, setMetric] = useState<'pages' | 'minutes'>('pages');
   const chartData: HeatmapDatum[] = allData.days.map((day) => ({
