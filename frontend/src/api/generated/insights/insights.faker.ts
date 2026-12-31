@@ -14,16 +14,13 @@ import type {
 } from '../readingTracker.schemas';
 
 export const getInsightsGetFormatsResponseMock = (
-  overrideResponse: Partial<Extract<FormatTotalsRead, object>> = {}
-): FormatTotalsRead => ({
-  print: faker.number.int(),
-  digital_print: faker.number.int(),
-  digital: faker.number.int(),
-  audio_digital: faker.number.int(),
-  audio: faker.number.int(),
-  audio_print: faker.number.int(),
-  ...overrideResponse,
-});
+  overrideResponse?: FormatTotalsRead[]
+): FormatTotalsRead[] =>
+  overrideResponse ??
+  Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+    format: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    count: faker.number.int(),
+  }));
 
 export const getInsightsGetRecommendersResponseMock = (
   overrideResponse?: RecommendersTotalsRead[]

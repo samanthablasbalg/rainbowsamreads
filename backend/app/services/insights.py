@@ -185,7 +185,7 @@ def get_recommender_totals(db: Session, year: int) -> list[RecommendersTotalsRea
     ]
 
 
-def get_format_totals(db: Session, year: int) -> FormatTotalsRead:
+def get_format_totals(db: Session, year: int) -> list[FormatTotalsRead]:
 
     engagements_by_format = (
         select(
@@ -226,4 +226,7 @@ def get_format_totals(db: Session, year: int) -> FormatTotalsRead:
         format_key = "_".join(formats)
         results[format_key] = count
 
-    return FormatTotalsRead.model_validate(results, from_attributes=True)
+    return [
+        FormatTotalsRead(format=format_key, count=count)
+        for format_key, count in results.items()
+    ]

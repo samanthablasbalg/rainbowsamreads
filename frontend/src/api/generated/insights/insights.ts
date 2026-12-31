@@ -64,7 +64,7 @@ export const insightsGetFormats = (
   options?: SecondParameter<typeof customInstance>,
   signal?: AbortSignal
 ) => {
-  return customInstance<FormatTotalsRead>(
+  return customInstance<FormatTotalsRead[]>(
     { url: `/api/insights/formats`, method: 'GET', params, signal },
     options
   );

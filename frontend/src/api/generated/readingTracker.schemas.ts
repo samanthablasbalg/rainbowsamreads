@@ -275,12 +275,8 @@ export interface EngagementWrite {
 }
 
 export interface FormatTotalsRead {
-  print: number;
-  digital_print: number;
-  digital: number;
-  audio_digital: number;
-  audio: number;
-  audio_print: number;
+  format: string;
+  count: number;
 }
 
 export type ValidationErrorCtx = { [key: string]: unknown };

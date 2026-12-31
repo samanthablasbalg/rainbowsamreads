@@ -1383,7 +1383,11 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/FormatTotalsRead"
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FormatTotalsRead"
+                  },
+                  "title": "Response Insights-Get Formats"
                 }
               }
             }
@@ -2968,40 +2972,20 @@
       },
       "FormatTotalsRead": {
         "properties": {
-          "print": {
-            "type": "integer",
-            "title": "Print"
+          "format": {
+            "type": "string",
+            "title": "Format"
           },
-          "digital_print": {
+          "count": {
             "type": "integer",
-            "title": "Digital Print"
-          },
-          "digital": {
-            "type": "integer",
-            "title": "Digital"
-          },
-          "audio_digital": {
-            "type": "integer",
-            "title": "Audio Digital"
-          },
-          "audio": {
-            "type": "integer",
-            "title": "Audio"
-          },
-          "audio_print": {
-            "type": "integer",
-            "title": "Audio Print"
+            "title": "Count"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "print",
-          "digital_print",
-          "digital",
-          "audio_digital",
-          "audio",
-          "audio_print"
+          "format",
+          "count"
         ],
         "title": "FormatTotalsRead"
       },

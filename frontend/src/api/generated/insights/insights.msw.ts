@@ -32,8 +32,10 @@ export {
 
 export const getInsightsGetFormatsMockHandler = (
   overrideResponse?:
-    | FormatTotalsRead
-    | ((info: Parameters<HttpResponseResolver>[0]) => Promise<FormatTotalsRead> | FormatTotalsRead),
+    | FormatTotalsRead[]
+    | ((
+        info: Parameters<HttpResponseResolver>[0]
+      ) => Promise<FormatTotalsRead[]> | FormatTotalsRead[]),
   options?: RequestHandlerOptions
 ) => {
   return http.get(

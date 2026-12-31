@@ -50,9 +50,14 @@ def test_get_format_totals_orders_by_format_order(
     response = client.get("/api/insights/formats?year=2025")
 
     assert response.status_code == 200
-    assert response.json()["audio"] == 1
-    assert response.json()["digital"] == 1
-    assert response.json()["print"] == 2
+    assert response.json() == [
+        {"format": "print", "count": 2},
+        {"format": "digital_print", "count": 0},
+        {"format": "digital", "count": 1},
+        {"format": "audio_digital", "count": 0},
+        {"format": "audio", "count": 1},
+        {"format": "audio_print", "count": 0},
+    ]
 
 
 def test_get_format_totals_accommodates_multi_format_reads(client: TestClient) -> None:
@@ -107,10 +112,14 @@ def test_get_format_totals_accommodates_multi_format_reads(client: TestClient) -
     response = client.get("/api/insights/formats?year=2025")
 
     assert response.status_code == 200
-    assert response.json()["audio"] == 1
-    assert response.json()["digital"] == 0
-    assert response.json()["print"] == 1
-    assert response.json()["audio_print"] == 1
+    assert response.json() == [
+        {"format": "print", "count": 1},
+        {"format": "digital_print", "count": 0},
+        {"format": "digital", "count": 0},
+        {"format": "audio_digital", "count": 0},
+        {"format": "audio", "count": 1},
+        {"format": "audio_print", "count": 1},
+    ]
 
 
 @pytest.mark.parametrize(
@@ -180,4 +189,4 @@ def test_get_format_totals_accumulates_multi_formats_regardless_of_order(
     response = client.get("/api/insights/formats?year=2025")
 
     assert response.status_code == 200
-    assert response.json()[expected_key] == 2
+    assert {"format": expected_key, "count": 2} in response.json()

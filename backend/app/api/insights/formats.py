@@ -11,11 +11,11 @@ from app.services.insights import MAX_YEAR, MIN_YEAR, get_format_totals
 router = APIRouter()
 
 
-@router.get("/formats", response_model=FormatTotalsRead)
+@router.get("/formats", response_model=list[FormatTotalsRead])
 def get_formats(
     year: int,
     db: Session = Depends(get_db),
-) -> FormatTotalsRead:
+) -> list[FormatTotalsRead]:
     if year < MIN_YEAR or year > MAX_YEAR:
         raise InvalidOperationError("Year must be between 1900 and 2500")
 
