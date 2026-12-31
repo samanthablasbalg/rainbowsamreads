@@ -11,6 +11,7 @@ import {
 import { ReadingActivityChart } from './reading-activity';
 import { YearlyTotalsChart } from './yearly-totals';
 import { RecommenderTotalsChart } from './recommender-totals';
+import { FormatTotalsChart } from './format-totals';
 
 export function Insights() {
   const currentYear = new Date().getFullYear();
@@ -45,7 +46,10 @@ export function Insights() {
       <Suspense fallback={<Pending />}>
         <YearlyTotalsChart key={year} year={year} />
         <ReadingActivityChart year={year} />
-        <RecommenderTotalsChart year={year} />
+        <div className="grid gap-8 md:grid-cols-2 items-start">
+          <RecommenderTotalsChart year={year} />
+          <FormatTotalsChart year={year} />
+        </div>
       </Suspense>
     </div>
   );
