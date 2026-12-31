@@ -7,6 +7,7 @@ import {
   type CatalogBookRead,
   type AppPageCatalogBookRead,
   type EngagementRead,
+  type FormatTotalsRead,
   type MinuteProgressLogRead,
   type PageProgressLogRead,
   type ReadingTotalsRead,
@@ -173,6 +174,24 @@ export function buildEntryView(overrides: Partial<EntryView> = {}): EntryView {
     note: null,
     ...overrides,
   };
+}
+
+const emptyFormatTotals = {
+  print: 0,
+  digital_print: 0,
+  digital: 0,
+  audio_digital: 0,
+  audio: 0,
+  audio_print: 0,
+};
+
+export function buildFormatTotals(
+  counts: Partial<typeof emptyFormatTotals> = {}
+): FormatTotalsRead[] {
+  return Object.entries({ ...emptyFormatTotals, ...counts }).map(([format, count]) => ({
+    format,
+    count,
+  }));
 }
 
 export function buildYearlyTotals(months: Partial<ReadingTotalsRead>[] = []): YearlyTotalsRead {
