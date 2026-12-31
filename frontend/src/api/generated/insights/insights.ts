@@ -24,7 +24,9 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  FormatTotalsRead,
   HTTPValidationError,
+  InsightsGetFormatsParams,
   InsightsGetRecommendersParams,
   InsightsGetStreakParams,
   InsightsGetTotalsParams,
@@ -53,6 +55,229 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+/**
+ * @summary Get Formats
+ */
+export const insightsGetFormats = (
+  params: InsightsGetFormatsParams,
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal
+) => {
+  return customInstance<FormatTotalsRead>(
+    { url: `/api/insights/formats`, method: 'GET', params, signal },
+    options
+  );
+};
+
+export const getInsightsGetFormatsQueryKey = (params?: InsightsGetFormatsParams) => {
+  return [`/api/insights/formats`, ...(params ? [params] : [])] as const;
+};
+
+export const getInsightsGetFormatsQueryOptions = <
+  TData = Awaited<ReturnType<typeof insightsGetFormats>>,
+  TError = ErrorType<HTTPValidationError>,
+>(
+  params: InsightsGetFormatsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof insightsGetFormats>>, TError, TData>>;
+    request?: SecondParameter<typeof customInstance>;
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getInsightsGetFormatsQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof insightsGetFormats>>> = ({ signal }) =>
+    insightsGetFormats(params, requestOptions, signal);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof insightsGetFormats>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type InsightsGetFormatsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof insightsGetFormats>>
+>;
+export type InsightsGetFormatsQueryError = ErrorType<HTTPValidationError>;
+
+/** @summary Get Formats */
+export function useInsightsGetFormats<
+  TData = Awaited<ReturnType<typeof insightsGetFormats>>,
+  TError = ErrorType<HTTPValidationError>,
+>(
+  params: InsightsGetFormatsParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof insightsGetFormats>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof insightsGetFormats>>,
+          TError,
+          Awaited<ReturnType<typeof insightsGetFormats>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customInstance>;
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Get Formats */
+export function useInsightsGetFormats<
+  TData = Awaited<ReturnType<typeof insightsGetFormats>>,
+  TError = ErrorType<HTTPValidationError>,
+>(
+  params: InsightsGetFormatsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof insightsGetFormats>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof insightsGetFormats>>,
+          TError,
+          Awaited<ReturnType<typeof insightsGetFormats>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customInstance>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Get Formats */
+export function useInsightsGetFormats<
+  TData = Awaited<ReturnType<typeof insightsGetFormats>>,
+  TError = ErrorType<HTTPValidationError>,
+>(
+  params: InsightsGetFormatsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof insightsGetFormats>>, TError, TData>>;
+    request?: SecondParameter<typeof customInstance>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Get Formats */
+export function useInsightsGetFormats<
+  TData = Awaited<ReturnType<typeof insightsGetFormats>>,
+  TError = ErrorType<HTTPValidationError>,
+>(
+  params: InsightsGetFormatsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof insightsGetFormats>>, TError, TData>>;
+    request?: SecondParameter<typeof customInstance>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getInsightsGetFormatsQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getInsightsGetFormatsSuspenseQueryOptions = <
+  TData = Awaited<ReturnType<typeof insightsGetFormats>>,
+  TError = ErrorType<HTTPValidationError>,
+>(
+  params: InsightsGetFormatsParams,
+  options?: {
+    query?: Partial<
+      UseSuspenseQueryOptions<Awaited<ReturnType<typeof insightsGetFormats>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customInstance>;
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getInsightsGetFormatsQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof insightsGetFormats>>> = ({ signal }) =>
+    insightsGetFormats(params, requestOptions, signal);
+
+  return queryOptionsBuilder({
+    queryKey,
+    ...queryOptions,
+    queryFn: queryOptions?.queryFn ?? queryFn,
+  }) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof insightsGetFormats>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  } & {
+    throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never };
+  };
+};
+
+export type InsightsGetFormatsSuspenseQueryResult = NonNullable<
+  Awaited<ReturnType<typeof insightsGetFormats>>
+>;
+export type InsightsGetFormatsSuspenseQueryError = ErrorType<HTTPValidationError>;
+
+/** @summary Get Formats */
+export function useInsightsGetFormatsSuspense<
+  TData = Awaited<ReturnType<typeof insightsGetFormats>>,
+  TError = ErrorType<HTTPValidationError>,
+>(
+  params: InsightsGetFormatsParams,
+  options: {
+    query: Partial<
+      UseSuspenseQueryOptions<Awaited<ReturnType<typeof insightsGetFormats>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customInstance>;
+  },
+  queryClient?: QueryClient
+): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Get Formats */
+export function useInsightsGetFormatsSuspense<
+  TData = Awaited<ReturnType<typeof insightsGetFormats>>,
+  TError = ErrorType<HTTPValidationError>,
+>(
+  params: InsightsGetFormatsParams,
+  options?: {
+    query?: Partial<
+      UseSuspenseQueryOptions<Awaited<ReturnType<typeof insightsGetFormats>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customInstance>;
+  },
+  queryClient?: QueryClient
+): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Get Formats */
+export function useInsightsGetFormatsSuspense<
+  TData = Awaited<ReturnType<typeof insightsGetFormats>>,
+  TError = ErrorType<HTTPValidationError>,
+>(
+  params: InsightsGetFormatsParams,
+  options?: {
+    query?: Partial<
+      UseSuspenseQueryOptions<Awaited<ReturnType<typeof insightsGetFormats>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customInstance>;
+  },
+  queryClient?: QueryClient
+): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** @summary Get Formats */
+export function useInsightsGetFormatsSuspense<
+  TData = Awaited<ReturnType<typeof insightsGetFormats>>,
+  TError = ErrorType<HTTPValidationError>,
+>(
+  params: InsightsGetFormatsParams,
+  options?: {
+    query?: Partial<
+      UseSuspenseQueryOptions<Awaited<ReturnType<typeof insightsGetFormats>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customInstance>;
+  },
+  queryClient?: QueryClient
+): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getInsightsGetFormatsSuspenseQueryOptions(params, options);
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
 
 /**
  * @summary Get Recommenders

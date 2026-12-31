@@ -3,10 +3,22 @@ from __future__ import annotations
 import calendar
 import datetime
 
-from sqlalchemy import DateTime, Integer, cast, column, desc, extract, func, select
+from sqlalchemy import (
+    DateTime,
+    Integer,
+    cast,
+    column,
+    desc,
+    distinct,
+    extract,
+    func,
+    select,
+)
+from sqlalchemy.dialects.postgresql import aggregate_order_by
 from sqlalchemy.orm import Session
 
 from app.models.book import BookRecommendation
+from app.models.edition import Edition, EngagementEdition
 from app.models.engagement import Engagement
 from app.models.enums import LogUnit
 from app.models.progress_log import ProgressLog
@@ -14,6 +26,7 @@ from app.models.recommender import Recommender
 from app.schemas import StreakRead
 from app.schemas.insights import (
     DailyLogTotalsRead,
+    FormatTotalsRead,
     MonthlyBookTotalsRead,
     ReadingTotalsRead,
     RecommendersTotalsRead,
@@ -170,3 +183,47 @@ def get_recommender_totals(db: Session, year: int) -> list[RecommendersTotalsRea
         RecommendersTotalsRead.model_validate(recommender, from_attributes=True)
         for recommender in recommenders
     ]
+
+
+def get_format_totals(db: Session, year: int) -> FormatTotalsRead:
+
+    engagements_by_format = (
+        select(
+            EngagementEdition.engagement_id.label("id"),
+            # TODO: Refactor when upgrade to sqlalchemy 2.1 is complete
+            func.array_agg(
+                aggregate_order_by(distinct(Edition.format), Edition.format.desc())
+            ).label("formats"),
+        )
+        .select_from(Engagement)
+        .join(EngagementEdition, Engagement.id == EngagementEdition.engagement_id)
+        .join(Edition, Edition.id == EngagementEdition.edition_id)
+        .where(
+            func.date_trunc("year", Engagement.finished_on) == datetime.date(year, 1, 1)
+        )
+        .group_by(EngagementEdition.engagement_id)
+    ).cte("engagements_by_format")
+
+    format_counts = db.execute(
+        select(
+            engagements_by_format.c.formats.label("formats"),
+            func.count(engagements_by_format.c.id).label("count"),
+        ).group_by(engagements_by_format.c.formats)
+    ).all()
+
+    print(format_counts)
+
+    results = {
+        "print": 0,
+        "digital_print": 0,
+        "digital": 0,
+        "audio_digital": 0,
+        "audio": 0,
+        "audio_print": 0,
+    }
+
+    for formats, count in format_counts:
+        format_key = "_".join(formats)
+        results[format_key] = count
+
+    return FormatTotalsRead.model_validate(results, from_attributes=True)

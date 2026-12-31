@@ -8,12 +8,14 @@ import { HttpResponse, http } from 'msw';
 import type { HttpResponseResolver, RequestHandlerOptions } from 'msw';
 
 import type {
+  FormatTotalsRead,
   RecommendersTotalsRead,
   StreakRead,
   YearlyTotalsRead,
 } from '../readingTracker.schemas';
 
 import {
+  getInsightsGetFormatsResponseMock,
   getInsightsGetRecommendersResponseMock,
   getInsightsGetStreakResponseMock,
   getInsightsGetTotalsResponseMock,
@@ -21,11 +23,34 @@ import {
 } from './insights.faker';
 
 export {
+  getInsightsGetFormatsResponseMock,
   getInsightsGetRecommendersResponseMock,
   getInsightsGetStreakResponseMock,
   getInsightsGetTotalsResponseMock,
   getInsightsGetYearsResponseMock,
 } from './insights.faker';
+
+export const getInsightsGetFormatsMockHandler = (
+  overrideResponse?:
+    | FormatTotalsRead
+    | ((info: Parameters<HttpResponseResolver>[0]) => Promise<FormatTotalsRead> | FormatTotalsRead),
+  options?: RequestHandlerOptions
+) => {
+  return http.get(
+    '*/api/insights/formats',
+    async (info: Parameters<HttpResponseResolver>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getInsightsGetFormatsResponseMock(),
+        { status: 200 }
+      );
+    },
+    options
+  );
+};
 
 export const getInsightsGetRecommendersMockHandler = (
   overrideResponse?:
@@ -115,6 +140,7 @@ export const getInsightsGetYearsMockHandler = (
   );
 };
 export const getInsightsMock = () => [
+  getInsightsGetFormatsMockHandler(),
   getInsightsGetRecommendersMockHandler(),
   getInsightsGetStreakMockHandler(),
   getInsightsGetTotalsMockHandler(),

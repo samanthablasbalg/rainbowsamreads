@@ -1359,6 +1359,48 @@
         }
       }
     },
+    "/api/insights/formats": {
+      "get": {
+        "tags": [
+          "insights"
+        ],
+        "summary": "Get Formats",
+        "operationId": "insights-get_formats",
+        "parameters": [
+          {
+            "name": "year",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Year"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormatTotalsRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/insights/recommenders": {
       "get": {
         "tags": [
@@ -2923,6 +2965,45 @@
           "audio"
         ],
         "title": "Format"
+      },
+      "FormatTotalsRead": {
+        "properties": {
+          "print": {
+            "type": "integer",
+            "title": "Print"
+          },
+          "digital_print": {
+            "type": "integer",
+            "title": "Digital Print"
+          },
+          "digital": {
+            "type": "integer",
+            "title": "Digital"
+          },
+          "audio_digital": {
+            "type": "integer",
+            "title": "Audio Digital"
+          },
+          "audio": {
+            "type": "integer",
+            "title": "Audio"
+          },
+          "audio_print": {
+            "type": "integer",
+            "title": "Audio Print"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "print",
+          "digital_print",
+          "digital",
+          "audio_digital",
+          "audio",
+          "audio_print"
+        ],
+        "title": "FormatTotalsRead"
       },
       "HTTPValidationError": {
         "properties": {

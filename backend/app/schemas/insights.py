@@ -46,3 +46,14 @@ class RecommendersTotalsRead(BaseModel):
 
     recommender: str
     total_books: int
+
+
+class FormatTotalsRead(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    print: int
+    digital_print: int
+    digital: int
+    audio_digital: int
+    audio: int
+    audio_print: int

@@ -274,6 +274,15 @@ export interface EngagementWrite {
   unit?: LogUnit | null;
 }
 
+export interface FormatTotalsRead {
+  print: number;
+  digital_print: number;
+  digital: number;
+  audio_digital: number;
+  audio: number;
+  audio_print: number;
+}
+
 export type ValidationErrorCtx = { [key: string]: unknown };
 
 export interface ValidationError {
@@ -427,6 +436,10 @@ export type EngagementsListEngagementsParams = {
    */
   page?: number;
   page_size?: AllowedPageSize;
+};
+
+export type InsightsGetFormatsParams = {
+  year: number;
 };
 
 export type InsightsGetRecommendersParams = {

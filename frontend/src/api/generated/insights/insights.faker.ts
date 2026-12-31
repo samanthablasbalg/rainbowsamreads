@@ -7,10 +7,23 @@
 import { faker } from '@faker-js/faker';
 
 import type {
+  FormatTotalsRead,
   RecommendersTotalsRead,
   StreakRead,
   YearlyTotalsRead,
 } from '../readingTracker.schemas';
+
+export const getInsightsGetFormatsResponseMock = (
+  overrideResponse: Partial<Extract<FormatTotalsRead, object>> = {}
+): FormatTotalsRead => ({
+  print: faker.number.int(),
+  digital_print: faker.number.int(),
+  digital: faker.number.int(),
+  audio_digital: faker.number.int(),
+  audio: faker.number.int(),
+  audio_print: faker.number.int(),
+  ...overrideResponse,
+});
 
 export const getInsightsGetRecommendersResponseMock = (
   overrideResponse?: RecommendersTotalsRead[]
