@@ -46,7 +46,9 @@ describe('the route guards', () => {
 
     renderRoute('/');
 
-    expect(await screen.findByRole('heading', { name: 'Currently Reading' })).toBeVisible();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Currently Reading' })
+    ).toBeVisible();
   });
 
   it('leaves the landing page alone when signed out', async () => {

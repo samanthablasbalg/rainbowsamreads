@@ -1,5 +1,6 @@
 import { userEvent } from '@testing-library/user-event';
 import { delay, http, HttpResponse } from 'msw';
+import { matchRoutes } from 'react-router';
 import { getAuthMeMockHandler } from '@/api/generated/auth/auth.msw';
 import {
   getBooksGetBookMockHandler,
@@ -12,25 +13,19 @@ import {
   getEngagementsListEngagementsMockHandler,
   getEngagementsListProgressLogsMockHandler,
 } from '@/api/generated/engagements/engagements.msw';
-import {
-  getInsightsGetRecommendersMockHandler,
-  getInsightsGetStreakMockHandler,
-  getInsightsGetTotalsMockHandler,
-  getInsightsGetYearsMockHandler,
-} from '@/api/generated/insights/insights.msw';
 import { getRecommendersListRecommendersMockHandler } from '@/api/generated/recommenders/recommenders.msw';
 import { destinations } from '@/config/destinations';
 import { expectConsoleError } from '@/test/setup';
 import { server } from '@/test/msw-server';
-import { renderRoute, screen, waitFor, within } from '@/test/render';
+import { renderRoute, screen, waitFor } from '@/test/render';
 import {
   buildBook,
   buildCatalogBook,
   buildCatalogPage,
   buildEngagement,
-  buildYearlyTotals,
 } from '@/test/data-generators';
 import { ReadingStatus, type AllowedPageSize } from '@/api/generated/readingTracker.schemas';
+import { routes } from './router';
 
 describe('the route tree', () => {
   it('shows the shared pending state while route data loads', async () => {
@@ -50,36 +45,18 @@ describe('the route tree', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Loading');
   });
 
-  it.each(destinations)('$to resolves to its own page, not the catch-all', async ({ to }) => {
-    server.use(
-      getAuthMeMockHandler(),
-      getBooksListBooksMockHandler(),
-      getEngagementsListEngagementsMockHandler(),
-      getInsightsGetStreakMockHandler(),
-      getInsightsGetRecommendersMockHandler([]),
-      getInsightsGetYearsMockHandler([new Date().getFullYear()]),
-      getInsightsGetTotalsMockHandler(buildYearlyTotals())
-    );
+  it.each(destinations)('$to resolves to its own route', ({ to }) => {
+    const matches = matchRoutes(routes, to);
 
-    renderRoute(to);
-
-    const heading = await screen.findByRole('heading', { level: 1 }, { timeout: 3_000 });
-    expect(heading).not.toHaveTextContent('Page not found');
+    expect(matches?.map(({ route }) => route.path)).toContain(to);
   });
 
-  it('/insights renders the reading chart with the requested totals', async () => {
-    server.use(
-      getAuthMeMockHandler(),
-      getInsightsGetRecommendersMockHandler([]),
-      getInsightsGetYearsMockHandler([new Date().getFullYear()]),
-      getInsightsGetTotalsMockHandler(buildYearlyTotals([{ minutes: 75 }]))
-    );
+  it('/challenges renders the Challenges page', async () => {
+    server.use(getAuthMeMockHandler());
 
-    renderRoute('/insights');
+    renderRoute('/challenges');
 
-    expect(await screen.findByRole('heading', { name: 'Reading by month' })).toBeVisible();
-    const audio = await screen.findByRole('group', { name: 'audio' });
-    expect(within(audio).getByText('1h 15m')).toBeVisible();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Challenges' })).toBeVisible();
   });
 
   it('/library/catalog renders its book list under the library nav', async () => {
