@@ -4,10 +4,8 @@ import {
   getEngagementsListEngagementsQueryKey,
   getEngagementsListProgressLogsQueryKey,
 } from '@/api/generated/engagements/engagements';
-import {
-  getInsightsGetStreakQueryKey,
-  getInsightsGetTotalsQueryKey,
-} from '@/api/generated/insights/insights';
+import { getInsightsGetStreakQueryKey } from '@/api/generated/insights/insights';
+import { invalidateYearlyInsights } from '@/lib/invalidate-yearly-insights';
 
 // None of these keys is a prefix of another -- they differ at their first element --
 // so one invalidation cannot stand in for the rest.
@@ -21,6 +19,6 @@ export function invalidateRead(queryClient: QueryClient, engagementId: string) {
     queryClient.invalidateQueries({
       queryKey: getInsightsGetStreakQueryKey(),
     }),
-    queryClient.invalidateQueries({ queryKey: getInsightsGetTotalsQueryKey() }),
+    invalidateYearlyInsights(queryClient),
   ]);
 }

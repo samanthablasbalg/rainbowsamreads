@@ -7,17 +7,76 @@
 import { HttpResponse, http } from 'msw';
 import type { HttpResponseResolver, RequestHandlerOptions } from 'msw';
 
-import type { StreakRead, YearlyTotalsRead } from '../readingTracker.schemas';
+import type {
+  FormatTotalsRead,
+  RecommendersTotalsRead,
+  StreakRead,
+  YearlyTotalsRead,
+} from '../readingTracker.schemas';
 
 import {
+  getInsightsGetFormatsResponseMock,
+  getInsightsGetRecommendersResponseMock,
   getInsightsGetStreakResponseMock,
   getInsightsGetTotalsResponseMock,
+  getInsightsGetYearsResponseMock,
 } from './insights.faker';
 
 export {
+  getInsightsGetFormatsResponseMock,
+  getInsightsGetRecommendersResponseMock,
   getInsightsGetStreakResponseMock,
   getInsightsGetTotalsResponseMock,
+  getInsightsGetYearsResponseMock,
 } from './insights.faker';
+
+export const getInsightsGetFormatsMockHandler = (
+  overrideResponse?:
+    | FormatTotalsRead[]
+    | ((
+        info: Parameters<HttpResponseResolver>[0]
+      ) => Promise<FormatTotalsRead[]> | FormatTotalsRead[]),
+  options?: RequestHandlerOptions
+) => {
+  return http.get(
+    '*/api/insights/formats',
+    async (info: Parameters<HttpResponseResolver>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getInsightsGetFormatsResponseMock(),
+        { status: 200 }
+      );
+    },
+    options
+  );
+};
+
+export const getInsightsGetRecommendersMockHandler = (
+  overrideResponse?:
+    | RecommendersTotalsRead[]
+    | ((
+        info: Parameters<HttpResponseResolver>[0]
+      ) => Promise<RecommendersTotalsRead[]> | RecommendersTotalsRead[]),
+  options?: RequestHandlerOptions
+) => {
+  return http.get(
+    '*/api/insights/recommenders',
+    async (info: Parameters<HttpResponseResolver>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getInsightsGetRecommendersResponseMock(),
+        { status: 200 }
+      );
+    },
+    options
+  );
+};
 
 export const getInsightsGetStreakMockHandler = (
   overrideResponse?:
@@ -61,7 +120,31 @@ export const getInsightsGetTotalsMockHandler = (
     options
   );
 };
+
+export const getInsightsGetYearsMockHandler = (
+  overrideResponse?:
+    number[] | ((info: Parameters<HttpResponseResolver>[0]) => Promise<number[]> | number[]),
+  options?: RequestHandlerOptions
+) => {
+  return http.get(
+    '*/api/insights/years',
+    async (info: Parameters<HttpResponseResolver>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getInsightsGetYearsResponseMock(),
+        { status: 200 }
+      );
+    },
+    options
+  );
+};
 export const getInsightsMock = () => [
+  getInsightsGetFormatsMockHandler(),
+  getInsightsGetRecommendersMockHandler(),
   getInsightsGetStreakMockHandler(),
   getInsightsGetTotalsMockHandler(),
+  getInsightsGetYearsMockHandler(),
 ];

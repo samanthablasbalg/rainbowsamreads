@@ -10,7 +10,7 @@ import {
   getEngagementsListEngagementsQueryKey,
   useEngagementsWriteEngagement,
 } from '@/api/generated/engagements/engagements';
-import { getInsightsGetTotalsQueryKey } from '@/api/generated/insights/insights';
+import { invalidateYearlyInsights } from '@/lib/invalidate-yearly-insights';
 import {
   Format,
   ReadingStatus,
@@ -256,8 +256,7 @@ function useStartReadingForm({
           queryClient.invalidateQueries({ queryKey: getEngagementsListEngagementsQueryKey() }),
           queryClient.invalidateQueries({ queryKey: getBooksListBookEngagementsQueryKey(book.id) }),
           queryClient.invalidateQueries({ queryKey: getBooksListBooksQueryKey() }),
-          read.finished_on &&
-            queryClient.invalidateQueries({ queryKey: getInsightsGetTotalsQueryKey() }),
+          read.finished_on && invalidateYearlyInsights(queryClient),
         ]);
         onClose();
         onStarted?.();

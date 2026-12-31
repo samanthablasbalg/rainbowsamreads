@@ -11,6 +11,14 @@ const week = [
 ];
 const activeWeeks = [3, 1, 4, 2, 3, 0, 2, 4, 1, 3, 2, 4];
 
+export const recommenderTotals = [
+  { recommender: 'Maya', total_books: 8 },
+  { recommender: 'Book club', total_books: 5 },
+  { recommender: 'Jordan', total_books: 3 },
+  { recommender: 'Local library', total_books: 2 },
+  { recommender: 'Sam', total_books: 1 },
+];
+
 export const readingYear = {
   ...buildYearlyTotals(
     activeWeeks.map((weeks) => ({ pages: 185 * weeks, minutes: 160 * weeks, books: weeks }))

@@ -274,6 +274,11 @@ export interface EngagementWrite {
   unit?: LogUnit | null;
 }
 
+export interface FormatTotalsRead {
+  format: string;
+  count: number;
+}
+
 export type ValidationErrorCtx = { [key: string]: unknown };
 
 export interface ValidationError {
@@ -332,6 +337,11 @@ export interface ReadingTotalsRead {
   books: number;
   pages: number;
   minutes: number;
+}
+
+export interface RecommendersTotalsRead {
+  recommender: string;
+  total_books: number;
 }
 
 export interface ReviewUpsert {
@@ -424,10 +434,26 @@ export type EngagementsListEngagementsParams = {
   page_size?: AllowedPageSize;
 };
 
+export type InsightsGetFormatsParams = {
+  year: number;
+};
+
+export type InsightsGetRecommendersParams = {
+  year: number;
+};
+
 export type InsightsGetStreakParams = {
   date: string;
 };
 
 export type InsightsGetTotalsParams = {
   year: number;
+};
+
+export type InsightsGetYearsParams = {
+  /**
+   * @minimum 1900
+   * @maximum 2500
+   */
+  current_year: number;
 };

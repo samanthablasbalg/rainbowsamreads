@@ -224,3 +224,35 @@ test('Adding a finished book from global search updates Insights while it stays 
     await expect(insights.getTotal('pages', 0)).toBeVisible();
   });
 });
+
+test('Adding a past finish while Insights is open makes its year and book total available', async ({
+  page,
+}) => {
+  const insights = new InsightsPage(page);
+  const search = new SearchPanelPage(page);
+  const sheet = new StartReadingSheetPage(page);
+  const { title } = E2E_CATALOG.cartographersQuietRoom;
+
+  await test.step('Open Insights in the current year with no history', async () => {
+    await insights.goto();
+    await expect(insights.year).toHaveText('2024');
+    await expect(insights.getTotal('books', 0)).toBeVisible();
+  });
+
+  await test.step('Add a book finished two years ago through global search', async () => {
+    await search.searchFor(title);
+    await search.addBook(title);
+    await sheet.chooseStatus(title, 'Finished');
+    await sheet.addAs(title, 'Print', 'Finished', { endedOn: '2022-12-14' });
+    await expect(sheet.sheet).toHaveCount(0);
+  });
+
+  await test.step('Select the newly available finish year', async () => {
+    await insights.selectYear(2022);
+  });
+
+  await test.step('Check the book is counted in its finish year', async () => {
+    await expect(insights.summaryHeading).toHaveText('2022 Totals');
+    await expect(insights.getTotal('books', 1)).toBeVisible();
+  });
+});

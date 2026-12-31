@@ -12,32 +12,10 @@ function expectSummary(pages: string, audio: string, books: string) {
 }
 
 describe('YearlyTotalsChart', () => {
-  afterEach(() => {
-    vi.useRealTimers();
-    vi.unstubAllEnvs();
-  });
-
-  it('requests and displays the local calendar year at the UTC year boundary', async () => {
-    vi.stubEnv('TZ', 'America/New_York');
-    vi.setSystemTime(new Date('2032-01-01T02:00:00Z'));
-    let requestedYear: string | null = null;
-    server.use(
-      getInsightsGetTotalsMockHandler(({ request }) => {
-        requestedYear = new URL(request.url).searchParams.get('year');
-        return buildYearlyTotals();
-      })
-    );
-
-    render(<YearlyTotalsChart />);
-
-    expect(await screen.findByRole('heading', { name: '2031 Totals' })).toBeVisible();
-    expect(requestedYear).toBe('2031');
-  });
-
   it('shows both charts and all twelve months in order for an empty year', async () => {
     server.use(getInsightsGetTotalsMockHandler(buildYearlyTotals()));
 
-    render(<YearlyTotalsChart />);
+    render(<YearlyTotalsChart year={2024} />);
 
     expect(await screen.findByRole('application', { name: 'Pages and audio' })).toBeVisible();
     const books = screen.getByRole('application', { name: 'Books finished' });
@@ -51,7 +29,6 @@ describe('YearlyTotalsChart', () => {
 
   it('shows annual totals until either chart selects a month, including an empty month', async () => {
     const user = userEvent.setup();
-    vi.setSystemTime(new Date(2024, 6, 1));
     server.use(
       getInsightsGetTotalsMockHandler(
         buildYearlyTotals([
@@ -61,7 +38,7 @@ describe('YearlyTotalsChart', () => {
       )
     );
 
-    render(<YearlyTotalsChart />);
+    render(<YearlyTotalsChart year={2024} />);
 
     expect(await screen.findByRole('heading', { name: '2024 Totals' })).toBeVisible();
     expectSummary('1,284', '1h 15m', '3');
@@ -84,7 +61,7 @@ describe('YearlyTotalsChart', () => {
   it('omits the minutes for an exact hour of audio', async () => {
     server.use(getInsightsGetTotalsMockHandler(buildYearlyTotals([{ minutes: 60 }])));
 
-    render(<YearlyTotalsChart />);
+    render(<YearlyTotalsChart year={2024} />);
 
     const audio = await screen.findByRole('group', { name: 'audio' });
     expect(within(audio).getByText('1h')).toBeVisible();

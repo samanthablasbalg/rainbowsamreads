@@ -6,7 +6,30 @@
  */
 import { faker } from '@faker-js/faker';
 
-import type { StreakRead, YearlyTotalsRead } from '../readingTracker.schemas';
+import type {
+  FormatTotalsRead,
+  RecommendersTotalsRead,
+  StreakRead,
+  YearlyTotalsRead,
+} from '../readingTracker.schemas';
+
+export const getInsightsGetFormatsResponseMock = (
+  overrideResponse?: FormatTotalsRead[]
+): FormatTotalsRead[] =>
+  overrideResponse ??
+  Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+    format: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    count: faker.number.int(),
+  }));
+
+export const getInsightsGetRecommendersResponseMock = (
+  overrideResponse?: RecommendersTotalsRead[]
+): RecommendersTotalsRead[] =>
+  overrideResponse ??
+  Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+    recommender: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    total_books: faker.number.int(),
+  }));
 
 export const getInsightsGetStreakResponseMock = (
   overrideResponse: Partial<Extract<StreakRead, object>> = {}
@@ -30,3 +53,7 @@ export const getInsightsGetTotalsResponseMock = (
   })),
   ...overrideResponse,
 });
+
+export const getInsightsGetYearsResponseMock = (overrideResponse?: number[]): number[] =>
+  overrideResponse ??
+  Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, () => faker.number.int());

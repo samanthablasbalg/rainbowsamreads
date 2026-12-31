@@ -19,6 +19,7 @@ const typical = buildYearlyTotals([
 
 const meta = {
   component: YearlyTotalsChart,
+  args: { year: new Date().getFullYear() },
   decorators: [
     (Story) => (
       <Suspense fallback={<Pending />}>

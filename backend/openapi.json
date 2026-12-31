@@ -1359,6 +1359,98 @@
         }
       }
     },
+    "/api/insights/formats": {
+      "get": {
+        "tags": [
+          "insights"
+        ],
+        "summary": "Get Formats",
+        "operationId": "insights-get_formats",
+        "parameters": [
+          {
+            "name": "year",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Year"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FormatTotalsRead"
+                  },
+                  "title": "Response Insights-Get Formats"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/insights/recommenders": {
+      "get": {
+        "tags": [
+          "insights"
+        ],
+        "summary": "Get Recommenders",
+        "operationId": "insights-get_recommenders",
+        "parameters": [
+          {
+            "name": "year",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Year"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RecommendersTotalsRead"
+                  },
+                  "title": "Response Insights-Get Recommenders"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/insights/streak": {
       "get": {
         "tags": [
@@ -1427,6 +1519,54 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/YearlyTotalsRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/insights/years": {
+      "get": {
+        "tags": [
+          "insights"
+        ],
+        "summary": "Get Years",
+        "operationId": "insights-get_years",
+        "parameters": [
+          {
+            "name": "current_year",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2500,
+              "minimum": 1900,
+              "title": "Current Year"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "title": "Response Insights-Get Years"
                 }
               }
             }
@@ -2830,6 +2970,25 @@
         ],
         "title": "Format"
       },
+      "FormatTotalsRead": {
+        "properties": {
+          "format": {
+            "type": "string",
+            "title": "Format"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "format",
+          "count"
+        ],
+        "title": "FormatTotalsRead"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -3165,6 +3324,25 @@
           "name"
         ],
         "title": "RecommenderRead"
+      },
+      "RecommendersTotalsRead": {
+        "properties": {
+          "recommender": {
+            "type": "string",
+            "title": "Recommender"
+          },
+          "total_books": {
+            "type": "integer",
+            "title": "Total Books"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "recommender",
+          "total_books"
+        ],
+        "title": "RecommendersTotalsRead"
       },
       "ReviewRead": {
         "properties": {

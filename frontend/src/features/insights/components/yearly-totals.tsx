@@ -42,12 +42,11 @@ const barChartConfig = {
 const bookChartPadding = { top: 30, bottom: 20 };
 const maxBookWidth = 28;
 
-export function YearlyTotalsChart() {
+export function YearlyTotalsChart({ year }: { year: number }) {
   const isMobile = useMediaQuery('(width < 640px)');
   const [tooltipContainer, setTooltipContainer] = useState<HTMLDivElement | null>(null);
 
-  const year = new Date().getFullYear();
-  const { data: allData } = useInsightsGetTotalsSuspense({ year: year });
+  const { data: allData } = useInsightsGetTotalsSuspense({ year });
   const chartData = allData.months.map((totals, index) => ({
     ...totals,
     month: new Date(year, index, 1).toLocaleDateString('en-US', {
