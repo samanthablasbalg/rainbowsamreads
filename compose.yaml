@@ -45,7 +45,7 @@ x-dev: &dev
 
 services:
   db:
-    image: postgres:18
+    image: postgres:19
     environment:
       # Matches Railway, where the database user you are handed is a `postgres`
       # superuser. Same owner role name in every environment.
